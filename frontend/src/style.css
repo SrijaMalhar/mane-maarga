@@ -349,19 +349,45 @@ html:lang(kn) .l-close-line { font-family: var(--font-kn-display); font-size: cl
 .auth-form-wrap { margin: auto 0; display: grid; gap: var(--s4); max-width: 440px; width: 100%; padding: var(--s6) 0; }
 .auth-form-wrap h1 { font-family: var(--font-display); font-weight: 450; font-size: 36px; color: var(--forest); }
 .auth-ctas { display: grid; gap: 10px; }
-/* The explore page's map: the demo's villages, one lamp per family. */
-.vmap { margin: var(--s7) 0 0; max-width: 560px; }
-.vmap svg { width: 100%; height: auto; display: block; overflow: visible; }
-.vm-road { fill: none; stroke: rgba(244, 239, 228, .22); stroke-width: 1.4; stroke-dasharray: 2 7; stroke-linecap: round; }
-.vm-blr path { fill: none; stroke: rgba(244, 239, 228, .4); stroke-width: 1.3; }
-.vm-blr text { font: 500 12px var(--font-ui); fill: rgba(244, 239, 228, .55); }
-.vm-fam circle:not([fill]) { fill: none; stroke: var(--sand); stroke-width: 1.6; }
-.vm-fam.home circle:not([fill]) { fill: var(--mustard); stroke: var(--mustard-tint); }
-.vm-fam.building circle:not([fill]) { stroke: var(--mustard); }
-.vm-half { fill: var(--mustard); }
-.vm-name { font: 600 13px var(--font-ui); fill: var(--ivory); letter-spacing: .01em; }
-.vmap figcaption { margin-top: var(--s4); font-size: 13.5px; line-height: 1.55; color: var(--sand); max-width: 50ch; }
-@media (max-width: 960px) { .vmap { display: none; } }
+/* The explore page: pick a role; the drawing on the left follows it. */
+.auth-role-art { margin: var(--s7) 0 0; max-width: 520px; }
+.ra { width: 100%; height: auto; display: block; overflow: visible; }
+.ra-off { opacity: 0; transition: opacity .25s; }
+.ra-on { opacity: 1; transition: opacity .35s .1s; }
+.ra-draw { fill: none; stroke: rgba(244, 239, 228, .82); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.ra-on .ra-draw { animation: ra-trace 1.2s var(--ease) both; }
+@keyframes ra-trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.ra-accent { stroke: var(--mustard); stroke-width: 2.2; }
+.ra-red { stroke: #E2704F; stroke-width: 2.4; }
+.ra-soft { fill: none; stroke: rgba(244, 239, 228, .3); stroke-width: 1.2; }
+.ra-laterite rect { fill: #B8673F; stroke: #6E3A24; stroke-width: 1; }
+.ra-plinth { fill: #8C7B64; }
+.ra-small { font-size: 12.5px; }
+.ra-ring { fill: none; stroke: rgba(242, 193, 78, .35); stroke-width: 1.2; stroke-dasharray: 3 5; }
+.ra-dot { fill: var(--mustard); }
+.ra-t { font: 500 14px var(--font-ui); fill: rgba(244, 239, 228, .7); }
+.ra-head { font-size: 19px; font-weight: 600; fill: var(--ivory); }
+.ra-v { font-size: 18px; font-weight: 600; fill: var(--ivory); }
+.ra-big { font-family: var(--font-display); font-size: 38px; font-weight: 450; fill: var(--mustard-tint); }
+.ra-accent-t { fill: var(--mustard-tint); font-weight: 600; }
+.ra-red-t { fill: #F08C6E; font-weight: 600; }
+.ra-btn { fill: var(--mustard); }
+.ra-btn-t { fill: var(--forest); font-size: 16px; font-weight: 700; }
+.auth-role-art figcaption { margin-top: var(--s4); font-size: 15px; line-height: 1.55; color: var(--sand); max-width: 46ch; animation: fadeUp .4s var(--ease); }
+.auth-roles { list-style: none; padding: 0; margin: var(--s2) 0 0; border-top: 1px solid var(--line-strong); }
+.auth-roles li { border-bottom: 1px solid var(--line-strong); }
+.auth-roles button { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: var(--s4); padding: 18px 4px; background: none; border: 0; font: inherit; text-align: left; cursor: pointer; color: var(--ink); }
+.auth-roles span { display: grid; gap: 3px; }
+.auth-roles b { font-family: var(--font-display); font-weight: 500; font-size: 23px; letter-spacing: -.01em; color: var(--forest); }
+.auth-roles small { font-size: 14.5px; color: var(--ink-2); }
+.auth-roles svg { color: var(--ink-3); flex-shrink: 0; transition: transform .25s var(--ease), color .25s; }
+.auth-roles button.on b { color: var(--terracotta); }
+.auth-roles button.on svg { color: var(--terracotta); transform: translateX(4px); }
+.auth-roles button:focus-visible { outline: 2px solid var(--forest); outline-offset: 2px; }
+.auth-more { font-size: 14.5px; color: var(--ink-3); }
+.auth-more .link-btn { font-size: 14.5px; }
+@media (max-width: 960px) { .auth-role-art { display: none; } }
+@media (prefers-reduced-motion: reduce) { .ra-on .ra-draw, .auth-role-art figcaption { animation: none; } }
 .auth-note { display: flex; gap: 8px; font-size: 12.5px; color: var(--ink-3); }
 .auth-note svg { flex-shrink: 0; margin-top: 3px; }
 

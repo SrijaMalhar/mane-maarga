@@ -2,6 +2,8 @@
    followed by an example answer. The waveform is drawn live from the audio being played. */
 import { useEffect, useRef, useState } from 'react'
 import { Pause, Play, RotateCcw, Volume2 } from 'lucide-react'
+import { useI18n } from '../lib/i18n'
+import { digits, tr } from '../lib/lang'
 
 const LINES: Array<{ key: string; kn: string; en: string; reply: string; replyEn: string }> = [
   { key: 'start', kn: 'ನಮಸ್ಕಾರ. ನಿಮ್ಮ ಮನೆ ಕೆಲಸಕ್ಕೆ ಸಹಾಯ ಮಾಡೋಕೆ ಕೆಲವು ವಿಷಯ ಕೇಳ್ತೀನಿ. ಮೊದಲು, ನಿಮ್ಮ ಹೆಸರು ಹೇಳಿ.', en: 'Namaskara. I will ask a few things so we can help with your house. First, tell me your name.', reply: 'ಲಕ್ಷ್ಮಮ್ಮ', replyEn: 'Lakshmamma' },
@@ -16,6 +18,7 @@ const LINES: Array<{ key: string; kn: string; en: string; reply: string; replyEn
 const BARS = 28
 
 export default function VoiceConversation() {
+  const { lang } = useI18n()
   const [at, setAt] = useState(-1) // line being spoken; -1 before start
   const [playing, setPlaying] = useState(false)
   const [shown, setShown] = useState(0) // how many lines are visible
@@ -90,29 +93,29 @@ export default function VoiceConversation() {
   return (
     <section className="l-voice" id="voice" aria-labelledby="voice-title">
       <div className="vc-intro">
-        <p className="eyebrow">Hear it in Kannada</p>
-        <h2 id="voice-title" className="display-2">A conversation, not a form.</h2>
-        <p>Families answer by talking. The questions are written the way people speak in a village and recorded in a warm voice, so the first contact feels like a neighbour asking, not an office.</p>
+        <p className="eyebrow">{tr('Hear it in Kannada', 'ಕನ್ನಡದಲ್ಲಿ ಕೇಳಿ')}</p>
+        <h2 id="voice-title" className="display-2">{tr('A conversation, not a form.', 'ಅರ್ಜಿ ಅಲ್ಲ, ಮಾತುಕತೆ.')}</h2>
+        <p>{tr('Families answer by talking. The questions are written the way people speak in a village and recorded in a warm voice, so the first contact feels like a neighbour asking, not an office.', 'ಕುಟುಂಬಗಳು ಮಾತನಾಡಿ ಉತ್ತರಿಸುತ್ತಾರೆ. ಪ್ರಶ್ನೆಗಳನ್ನು ಹಳ್ಳಿಯಲ್ಲಿ ಮಾತನಾಡುವಂತೆ ಬರೆದು ಆತ್ಮೀಯ ಧ್ವನಿಯಲ್ಲಿ ಧ್ವನಿಮುದ್ರಿಸಲಾಗಿದೆ, ಹಾಗಾಗಿ ಮೊದಲ ಭೇಟಿ ಕಚೇರಿಯಂತಲ್ಲ, ನೆರೆಯವರು ಕೇಳಿದಂತೆ ಅನಿಸುತ್ತದೆ.')}</p>
         <div className="vc-controls">
           <button className="vc-play" onClick={toggle} aria-pressed={playing}>
             {playing ? <Pause size={22} /> : <Play size={22} />}
-            <span>{playing ? 'Pause' : at >= 0 ? 'Resume' : 'Play the conversation'}<small>{LINES.length} questions · about a minute</small></span>
+            <span>{playing ? tr('Pause', 'ನಿಲ್ಲಿಸಿ') : at >= 0 ? tr('Resume', 'ಮುಂದುವರಿಸಿ') : tr('Play the conversation', 'ಮಾತುಕತೆ ಕೇಳಿ')}<small>{tr(`${LINES.length} questions · about a minute`, digits(`${LINES.length} ಪ್ರಶ್ನೆಗಳು · ಸುಮಾರು ಒಂದು ನಿಮಿಷ`))}</small></span>
           </button>
-          {shown > 0 && <button className="vc-restart" onClick={restart} aria-label="Start again"><RotateCcw size={18} /></button>}
+          {shown > 0 && <button className="vc-restart" onClick={restart} aria-label={tr('Start again', 'ಮತ್ತೆ ಆರಂಭಿಸಿ')}><RotateCcw size={18} /></button>}
         </div>
         <div className={`vc-wave${playing ? ' on' : ''}${fallback || !ctx.current ? ' pulse' : ''}`} aria-hidden>{Array.from({ length: BARS }, (_, i) => <span key={i} ref={el => { if (el) bars.current[i] = el }} />)}</div>
-        <p className="vc-credit"><Volume2 size={14} /> Voice: Indic Parler-TTS (AI4Bharat), speaker Anu. Answers can be spoken back; Bhashini turns them into text.</p>
+        <p className="vc-credit"><Volume2 size={14} /> {tr('Voice: Indic Parler-TTS (AI4Bharat), speaker Anu. Answers can be spoken back; Bhashini turns them into text.', 'ಧ್ವನಿ: Indic Parler-TTS (AI4Bharat), ಧ್ವನಿಗಾರ್ತಿ ಅನು. ಉತ್ತರಗಳನ್ನು ಮಾತನಾಡಿ ಹೇಳಬಹುದು; ಭಾಷಿಣಿ ಅವುಗಳನ್ನು ಬರಹಕ್ಕೆ ಇಳಿಸುತ್ತದೆ.')}</p>
       </div>
       <ol className="vc-chat" ref={list} aria-live="polite">
         {LINES.slice(0, Math.max(shown, 1)).map((l, i) => (
           <li key={l.key} className={`vc-line${i === at ? ' now' : ''}${shown === 0 ? ' ghost' : ''}`}>
             <div className="vc-q">
-              <p lang="kn">{l.kn}</p>
-              <p className="vc-en">{l.en}</p>
+              {/* The audio is Kannada; in English the line shows as an English subtitle. */}
+              <p lang={lang}>{tr(l.en, l.kn)}</p>
               {i === at && <span className="vc-progress" aria-hidden><i style={{ width: `${progress * 100}%` }} /></span>}
             </div>
             {l.reply && (i < at || (i === at && progress >= 1) || (!playing && i < shown - 1)) && (
-              <div className="vc-a"><p lang="kn">{l.reply}</p><p className="vc-en">{l.replyEn}</p></div>
+              <div className="vc-a"><p lang={lang}>{tr(l.replyEn, l.reply)}</p></div>
             )}
           </li>
         ))}

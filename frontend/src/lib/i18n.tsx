@@ -145,8 +145,13 @@ const kn: Partial<Record<Key, string>> = {
 type Ctx = { lang: Lang; setLang: (l: Lang) => void; t: (k: Key, vars?: Record<string, string | number>) => string; tr: (en: string, kn: string) => string }
 const I18n = createContext<Ctx>({ lang: 'en', setLang: () => {}, t: k => en[k], tr: en => en })
 
-export function I18nProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Lang>(getLang)
+/** `fallback` is the language to start in when this browser has no saved choice yet:
+ *  the family's pages start in Kannada, the workspace in English. */
+export function I18nProvider({ children, fallback }: { children: ReactNode; fallback?: Lang }) {
+  const [lang, setLangState] = useState<Lang>(() => {
+    try { if (fallback && !localStorage.getItem('mm_lang')) return fallback } catch { /* storage unavailable */ }
+    return getLang()
+  })
   const setLang = (l: Lang) => { setLangValue(l); setLangState(l) }
   setLangValue(lang)
   useEffect(() => {

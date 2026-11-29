@@ -148,9 +148,9 @@ export default function App() {
   const [hash, setHash] = useState(() => window.location.hash)
   useEffect(() => { const on = () => setHash(window.location.hash); window.addEventListener('hashchange', on); return () => window.removeEventListener('hashchange', on) }, [])
   const approve = hash.match(/^#\/approve\/([\w-]+)/)
-  if (approve) return <I18nProvider><PublicApproval key={approve[1]} token={approve[1]} /></I18nProvider>
+  if (approve) return <I18nProvider fallback="kn"><PublicApproval key={approve[1]} token={approve[1]} /></I18nProvider>
   const progress = hash.match(/^#\/progress\/([\w-]+)/)
-  if (progress) return <PublicProgress key={progress[1]} token={progress[1]} />
+  if (progress) return <I18nProvider fallback="kn"><PublicProgress key={progress[1]} token={progress[1]} /></I18nProvider>
   if (import.meta.env.DEV && hash === '#/kit') return <Kit />
   return <I18nProvider><Workspace /></I18nProvider>
 }

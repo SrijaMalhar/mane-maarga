@@ -2,38 +2,14 @@ import { ArrowRight } from 'lucide-react'
 import Mascot from '../components/Mascot'
 import VillageScene, { Photo } from '../components/VillageScene'
 import { LanguageSwitch, useI18n } from '../lib/i18n'
-import { inr } from '../lib/format'
 import VoiceConversation from '../components/VoiceConversation'
+import BuildStory from '../components/BuildStory'
 import { citeLabel, digits, num, tr } from '../lib/lang'
 import KA from '../generated/public/ka_pmayg_progress.json'
 
 const K = KA.latest.karnataka
 const LS = KA.sources.LS3722
 const UNFINISHED = K.sanctioned - K.completed
-
-// Real photographs of village houses in laterite, ordered by stage (urbzoo, CC BY 2.0).
-// Each frame stands a little taller than the last, the way the house rises.
-const house = () => [
-  { img: '/demo/families/manjunath-plot.jpg', at: '50% 70%', stage: tr('The plot', 'ನಿವೇಶನ'),
-    does: tr('A first visit in Kannada. Eight questions asked aloud, and consent recorded before anything else.', 'ಕನ್ನಡದಲ್ಲಿ ಮೊದಲ ಭೇಟಿ. ಎಂಟು ಪ್ರಶ್ನೆಗಳನ್ನು ಗಟ್ಟಿಯಾಗಿ ಕೇಳಲಾಗುತ್ತದೆ; ಎಲ್ಲಕ್ಕಿಂತ ಮೊದಲು ಒಪ್ಪಿಗೆ ದಾಖಲಾಗುತ್ತದೆ.') },
-  { img: '/demo/families/gowramma-walls.jpg', at: '30% 60%', stage: tr('Stones on site', 'ಸ್ಥಳದಲ್ಲಿ ಕಲ್ಲು'),
-    does: tr('The land record is read and checked against the case, field by field. A person decides every mismatch.', 'ಭೂ ದಾಖಲೆಯನ್ನು ಓದಿ ಕಡತದೊಂದಿಗೆ ಒಂದೊಂದೇ ಅಂಶ ಹೋಲಿಸಲಾಗುತ್ತದೆ. ಪ್ರತಿ ವ್ಯತ್ಯಾಸವನ್ನು ವ್ಯಕ್ತಿ ತೀರ್ಮಾನಿಸುತ್ತಾರೆ.') },
-  { img: '/demo/families/saroja-plinth.jpg', at: '50% 65%', stage: tr('Plinth', 'ತಳಪಾಯ'),
-    does: tr('The money ladder shows the cash the family must find before the first instalment lands.', 'ಮೊದಲ ಕಂತು ಬರುವ ಮೊದಲು ಕುಟುಂಬ ಹೊಂದಿಸಬೇಕಾದ ಹಣವನ್ನು ಹಣದ ಏಣಿ ತೋರಿಸುತ್ತದೆ.') },
-  { img: '/demo/families/saroja-walls.jpg', at: '55% 60%', stage: tr('Walls', 'ಗೋಡೆ'),
-    does: tr('A site photo proves the stage: where it was taken, when, and whether it was filed before.', 'ಸ್ಥಳದ ಫೋಟೋ ಹಂತವನ್ನು ಸಾಬೀತುಪಡಿಸುತ್ತದೆ: ಎಲ್ಲಿ, ಯಾವಾಗ ತೆಗೆದದ್ದು, ಮತ್ತು ಹಿಂದೆ ಸೇರಿತ್ತೇ.') },
-  { img: '/demo/families/lakshmamma-roof.jpg', at: '45% 50%', stage: tr('Roof', 'ಚಾವಣಿ'),
-    does: tr('A loan for the gap waits for the family’s own yes, by a one-time code on their phone.', 'ಕೊರತೆಯ ಸಾಲ ಕುಟುಂಬದ ಒಪ್ಪಿಗೆಗೆ ಕಾಯುತ್ತದೆ, ಅವರ ಫೋನ್‌ಗೆ ಬರುವ ಒಂದು ಬಾರಿಯ ಸಂಕೇತದಿಂದ.') },
-  { img: '/demo/families/gowramma-finishing.jpg', at: '45% 55%', stage: tr('Keys', 'ಕೀಲಿ'),
-    does: tr('The case closes with every rupee, paper and decision on record.', 'ಪ್ರತಿ ರೂಪಾಯಿ, ದಾಖಲೆ ಮತ್ತು ತೀರ್ಮಾನ ದಾಖಲೆಯಲ್ಲಿರುವಂತೆ ಕಡತ ಮುಚ್ಚುತ್ತದೆ.') },
-]
-
-// Illustrative split of ₹1,20,000: share of the cost each stage needs, and the instalment already in hand.
-const ASSIST = 120000
-const rungs = () => [
-  { l: tr('Plinth', 'ತಳಪಾಯ'), c: 25, i: 0 }, { l: tr('Lintel', 'ಲಿಂಟಲ್'), c: 30, i: 25 },
-  { l: tr('Roof', 'ಚಾವಣಿ'), c: 30, i: 35 }, { l: tr('Finishing', 'ಅಂತಿಮ ಕೆಲಸ'), c: 15, i: 25 },
-]
 
 const refusals = () => [
   { no: tr('It never moves money without the family.', 'ಕುಟುಂಬವಿಲ್ಲದೆ ಹಣ ಎಂದೂ ಚಲಿಸದು.'),
@@ -56,7 +32,7 @@ export default function Landing({ onEnter, onTour }: { onEnter: () => void; onTo
           <span><b>{tr('Mane Maarga', 'ಮನೆ ಮಾರ್ಗ')}</b></span>
         </a>
         <nav className="l-links" aria-label={tr('Page sections', 'ಪುಟದ ಭಾಗಗಳು')}>
-          <a href="#journey">{tr('The house', 'ಮನೆ')}</a><a href="#voice">{tr('Voice', 'ಧ್ವನಿ')}</a><a href="#money">{tr('Money', 'ಹಣ')}</a><a href="#trust">{tr('Safeguards', 'ಸುರಕ್ಷತೆ')}</a>
+          <a href="#journey">{tr('The house', 'ಮನೆ')}</a><a href="#voice">{tr('Voice', 'ಧ್ವನಿ')}</a><a href="#trust">{tr('Safeguards', 'ಸುರಕ್ಷತೆ')}</a>
         </nav>
         <div className="l-nav-right"><LanguageSwitch /><button className="btn primary small" onClick={onEnter}>{t('landing.cta.access')}</button></div>
       </header>
@@ -105,51 +81,9 @@ export default function Landing({ onEnter, onTour }: { onEnter: () => void; onTo
         </div>
       </section>
 
-      <section className="l-house" id="journey" aria-labelledby="house-title">
-        <header className="l-house-head">
-          <h2 id="house-title" className="display-2">{tr('From an empty plot to the keys.', 'ಖಾಲಿ ನಿವೇಶನದಿಂದ ಕೀಲಿಯವರೆಗೆ.')}</h2>
-          <p>{tr('Housing assistance passes through many hands and many offices. Mane Maarga keeps one honest record of the whole path, and at every stage it does one specific job.', 'ವಸತಿ ನೆರವು ಹಲವು ಕೈಗಳು ಮತ್ತು ಕಚೇರಿಗಳ ಮೂಲಕ ಸಾಗುತ್ತದೆ. ಮನೆ ಮಾರ್ಗ ಇಡೀ ದಾರಿಯ ಒಂದು ಪ್ರಾಮಾಣಿಕ ದಾಖಲೆ ಇಡುತ್ತದೆ, ಮತ್ತು ಪ್ರತಿ ಹಂತದಲ್ಲಿ ಒಂದು ನಿರ್ದಿಷ್ಟ ಕೆಲಸ ಮಾಡುತ್ತದೆ.')}</p>
-        </header>
-        <ol className="l-rise">
-          {house().map((h, i) => (
-            <li key={h.img} style={{ ['--i' as string]: i }}>
-              <figure><img src={h.img} alt="" loading="lazy" style={{ objectPosition: h.at }} /></figure>
-              <h3>{h.stage}</h3>
-              <p>{h.does}</p>
-            </li>
-          ))}
-        </ol>
-        <p className="l-house-credit">{tr('Real village houses in laterite, by stage. Photos: urbzoo, CC BY 2.0, Wikimedia Commons.', 'ಹಂತವಾರು, ಲ್ಯಾಟರೈಟ್ ಕಲ್ಲಿನ ನಿಜವಾದ ಹಳ್ಳಿ ಮನೆಗಳು. ಫೋಟೋ: urbzoo, CC BY 2.0, ವಿಕಿಮೀಡಿಯಾ ಕಾಮನ್ಸ್.')}</p>
-      </section>
+      <BuildStory />
 
       <VoiceConversation />
-
-      <section className="l-money" id="money" aria-labelledby="money-title">
-        <div className="l-money-copy">
-          <h2 id="money-title" className="display-2">{tr('The subsidy arrives after each stage. The bills arrive before it.', 'ಸಹಾಯಧನ ಪ್ರತಿ ಹಂತದ ನಂತರ ಬರುತ್ತದೆ. ಬಿಲ್ಲುಗಳು ಅದಕ್ಕಿಂತ ಮೊದಲೇ ಬರುತ್ತವೆ.')}</h2>
-          <p>{tr(<>A family in the plains receives {inr(ASSIST)} under PMAY-G, released in instalments as construction is verified. The hardest month is the first: the plinth has to be paid for before any money arrives. Mane Maarga shows that timing gap, stage by stage, apart from the money the scheme never covers.</>, <>PMAY-G ಅಡಿ ಬಯಲು ಪ್ರದೇಶದ ಕುಟುಂಬಕ್ಕೆ {inr(ASSIST)} ಸಿಗುತ್ತದೆ, ನಿರ್ಮಾಣ ಪರಿಶೀಲಿತವಾದಂತೆ ಕಂತುಗಳಲ್ಲಿ. ಕಷ್ಟದ ತಿಂಗಳು ಮೊದಲನೆಯದು: ಯಾವ ಹಣ ಬರುವ ಮೊದಲೇ ತಳಪಾಯಕ್ಕೆ ಖರ್ಚು ಮಾಡಬೇಕು. ಈ ಸಮಯದ ಕೊರತೆಯನ್ನು ಮನೆ ಮಾರ್ಗ ಹಂತವಾರು, ಯೋಜನೆ ಎಂದೂ ಭರಿಸದ ಹಣದಿಂದ ಬೇರೆಯಾಗಿ ತೋರಿಸುತ್ತದೆ.</>)}</p>
-          <dl className="l-money-keys">
-            <div><dt><span className="key confirmed" />{tr('Confirmed', 'ಖಚಿತ')}</dt><dd>{tr('backed by a sanction order or a receipt', 'ಮಂಜೂರಾತಿ ಆದೇಶ ಅಥವಾ ರಸೀದಿಯ ಆಧಾರ')}</dd></div>
-            <div><dt><span className="key proposed" />{tr('Proposed', 'ಪ್ರಸ್ತಾಪಿತ')}</dt><dd>{tr('promised, not counted yet', 'ಭರವಸೆ ಮಾತ್ರ, ಇನ್ನೂ ಲೆಕ್ಕಕ್ಕಿಲ್ಲ')}</dd></div>
-            <div><dt><span className="key gap" />{tr('Gap', 'ಕೊರತೆ')}</dt><dd>{tr('what is still missing', 'ಇನ್ನೂ ಇಲ್ಲದ್ದು')}</dd></div>
-          </dl>
-        </div>
-        <figure className="l-ladder">
-          <figcaption>{tr('Cash the family must find before each instalment', 'ಪ್ರತಿ ಕಂತಿನ ಮೊದಲು ಕುಟುಂಬ ಹೊಂದಿಸಬೇಕಾದ ಹಣ')}</figcaption>
-          {rungs().map(r => {
-            const gap = Math.max(0, r.c - r.i) * ASSIST / 100
-            return (
-              <div className="rung" key={r.l}>
-                <span className="rung-label">{r.l}</span>
-                <span className="rung-bar"><i className="cost" style={{ width: `${r.c * 2.4}%` }} /><i className="inst" style={{ width: `${r.i * 2.4}%` }} /></span>
-                <span className={`rung-gap${gap ? '' : ' none'}`}>{gap ? inr(gap) : tr('covered', 'ಭರಿಸಿದೆ')}</span>
-              </div>
-            )
-          })}
-          <p className="rung-legend"><span><i className="cost" />{tr('Stage cost', 'ಹಂತದ ಖರ್ಚು')}</span><span><i className="inst" />{tr('Instalment already received', 'ಈಗಾಗಲೇ ಬಂದ ಕಂತು')}</span></p>
-          <p className="rung-note">{tr('Illustrative split. Check instalments against the current PMAY-G guidelines.', 'ಹಂಚಿಕೆ ಉದಾಹರಣೆ ಮಾತ್ರ. ಕಂತುಗಳನ್ನು ಈಗಿನ PMAY-G ಮಾರ್ಗಸೂಚಿಗಳೊಂದಿಗೆ ಪರಿಶೀಲಿಸಿ.')}</p>
-        </figure>
-      </section>
 
       <section className="l-never" id="trust" aria-labelledby="trust-title">
         <h2 id="trust-title" className="display-2">{tr('Technology that assists. People who decide.', 'ತಂತ್ರಜ್ಞಾನ ನೆರವಾಗುತ್ತದೆ. ಜನರು ತೀರ್ಮಾನಿಸುತ್ತಾರೆ.')}</h2>

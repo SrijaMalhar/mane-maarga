@@ -223,7 +223,7 @@ code { font-family: var(--font-mono); font-size: .88em; background: var(--sunken
 /* ==========================================================================
    Landing
    ========================================================================== */
-.landing { background: var(--ivory); overflow-x: hidden; }
+.landing { background: var(--ivory); overflow-x: clip; }
 .l-nav { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: var(--s5); padding: 14px clamp(20px, 5vw, 72px); background: var(--lime); border-bottom: 1px solid var(--line); }
 .l-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
 .l-brand span { display: grid; line-height: 1.1; }
@@ -270,44 +270,43 @@ code { font-family: var(--font-mono); font-size: .88em; background: var(--sunken
 .l-stake-why li b { color: var(--ivory); font-weight: 620; }
 .l-stake-close { padding-top: 18px; border-top: 1px solid rgba(244, 239, 228, .16); color: var(--mustard-tint); font-weight: 620; font-size: 17px; }
 
-/* From plot to keys: real photos of laterite houses, each frame taller than the last. */
-.l-house { padding: clamp(72px, 9vw, 128px) clamp(20px, 5vw, 72px) clamp(56px, 7vw, 96px); background: var(--paper); }
-.l-house > * { max-width: 1296px; margin-left: auto; margin-right: auto; }
-.l-house-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 80px); align-items: end; }
-.l-house-head .display-2 { color: var(--forest); max-width: 14ch; }
-.l-house-head p { color: var(--ink-2); font-size: 17px; max-width: 50ch; }
-.l-rise { list-style: none; padding: 0; margin-top: clamp(40px, 5vw, 72px); display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; align-items: start; }
-/* Every stage name sits on the same line; only the photos rise. */
-.l-rise li { display: grid; grid-template-rows: 350px auto 1fr; }
-.l-rise figure { align-self: end; margin: 0; height: calc(150px + var(--i) * 40px); overflow: hidden; border-radius: var(--r-data); background: var(--line); }
-.l-rise img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s var(--ease); }
-.l-rise li:hover img { transform: scale(1.04); }
-.l-rise h3 { margin-top: 14px; padding-top: 12px; border-top: 3px solid var(--terracotta); font-family: var(--font-display); font-weight: 500; font-size: 22px; color: var(--forest); letter-spacing: -.01em; }
-.l-rise p { margin-top: 6px; font-size: 14.5px; line-height: 1.55; color: var(--ink-2); }
-.l-house-credit { margin-top: var(--s6); font-size: 12.5px; color: var(--ink-3); }
-
-/* Money: the ladder carries the rupees a family must find. */
-.l-money { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); align-items: center; padding: clamp(24px, 3vw, 40px) clamp(20px, 5vw, 72px) clamp(72px, 9vw, 120px); max-width: 1440px; margin: 0 auto; }
-.l-money-copy .display-2 { color: var(--forest); max-width: 16ch; }
-.l-money-copy > p { color: var(--ink-2); font-size: 17px; max-width: 54ch; margin-top: var(--s5); }
-.l-money-keys { margin: var(--s6) 0 0; display: grid; gap: 10px; font-size: 15px; }
-.l-money-keys div { display: grid; grid-template-columns: 132px 1fr; gap: 12px; }
-.l-money-keys dt { font-weight: 650; }
-.l-money-keys dd { margin: 0; color: var(--ink-2); }
-.l-ladder { margin: 0; background: var(--forest); color: var(--ivory); padding: clamp(24px, 3.2vw, 44px); border-radius: var(--r-data); display: grid; gap: 18px; }
-.l-ladder figcaption { font-family: var(--font-display); font-size: 21px; color: var(--mustard-tint); margin-bottom: 6px; }
-.rung { display: grid; grid-template-columns: 84px minmax(0, 1fr) 104px; gap: 14px; align-items: center; }
-.rung-label { font-size: 14.5px; font-weight: 650; }
-.rung-bar { position: relative; height: 26px; background: rgba(255, 255, 255, .06); border-left: 2px solid var(--mustard); }
-.rung-bar i { position: absolute; left: 0; top: 0; bottom: 0; }
-.rung-bar .cost { background: repeating-linear-gradient(135deg, rgba(181, 87, 58, .9) 0 6px, rgba(181, 87, 58, .65) 6px 12px); }
-.rung-bar .inst { background: var(--forest-3); height: 8px; top: auto; }
-.rung-gap { text-align: right; font-family: var(--font-display); font-size: 20px; font-variant-numeric: tabular-nums; color: var(--mustard-tint); }
-.rung-gap.none { font-family: var(--font-ui); font-size: 14px; color: var(--sand); }
-.rung-legend { display: flex; flex-wrap: wrap; gap: 18px; font-size: 12.5px; color: var(--sand); margin-top: 4px; }
-.rung-legend i { display: inline-block; width: 12px; height: 10px; margin-right: 6px; }
-.rung-legend .cost { background: var(--terracotta); } .rung-legend .inst { background: var(--forest-3); }
-.rung-note { font-size: 12.5px; color: var(--sand); }
+/* One house, built by scrolling: an architect's elevation with the money of each stage. */
+.bs { position: relative; height: calc(var(--n) * 85vh); background: var(--paper); border-top: 1px solid var(--line); }
+.bs-stick { position: sticky; top: 68px; height: calc(100vh - 68px); max-width: 1440px; margin: 0 auto; padding: 0 clamp(20px, 5vw, 72px); display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
+.bs-svg { width: 100%; height: auto; max-height: calc(100vh - 140px); display: block; overflow: visible; }
+.bs-plan * { fill: none; stroke: #A39B8D; stroke-width: 1.3; stroke-dasharray: 5 5; }
+.bs-ground { stroke: var(--ink); stroke-width: 1.4; opacity: .55; }
+.bs-pegs { stroke: var(--terracotta); stroke-width: 2.4; }
+.bs-dim path { stroke: var(--ink-3); stroke-width: 1; }
+.bs-dim text { font: 500 13px var(--font-ui); fill: var(--ink-3); }
+.bs-part > * { opacity: 0; transition: opacity .5s var(--ease), transform .5s var(--ease); }
+.bs-part.on > * { opacity: 1; transform: none; }
+.bs-plinth rect { fill: #8C7B64; stroke: var(--ink); stroke-width: 1.2; }
+.bs-plinth path { stroke: rgba(35, 34, 31, .35); stroke-width: 1; }
+.bs-walls > rect { fill: #B8673F; stroke: #84432A; stroke-width: 1; transform: translateY(-10px); }
+.bs-walls .bs-lintel { fill: #8C7B64; stroke: var(--ink); }
+.bs-walls .bs-open { fill: var(--paper); stroke: var(--ink); stroke-width: 1.3; transform: none; transition-delay: .65s; }
+.bs-roof path:first-child { fill: #9E4430; stroke: var(--ink); stroke-width: 1.4; transform: translateY(-14px); }
+.bs-roof path + path { stroke: rgba(35, 20, 12, .35); stroke-width: 1.2; transition-delay: .25s; }
+.bs-home rect { fill: var(--mustard-tint); stroke: var(--ink); stroke-width: 1.2; }
+.bs-home .bs-door { fill: var(--forest); stroke: var(--ink); }
+.bs-title { font-family: var(--font-display); font-weight: 420; font-size: clamp(28px, 3vw, 42px); line-height: 1.08; letter-spacing: -.02em; color: var(--forest); max-width: 15ch; }
+.bs-steps { list-style: none; padding: 0; margin: var(--s6) 0 0; display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.bs-steps li { font-size: 14.5px; font-weight: 600; color: var(--ink-3); padding-bottom: 4px; border-bottom: 2px solid transparent; transition: color .3s, border-color .3s; }
+.bs-steps li.done { color: var(--ink-2); }
+.bs-steps li.now { color: var(--forest); border-bottom-color: var(--terracotta); }
+.bs-now { margin-top: var(--s6); min-height: 230px; animation: fadeUp .45s var(--ease); }
+.bs-does { font-size: clamp(19px, 1.55vw, 23px); line-height: 1.45; max-width: 34ch; }
+.bs-fig { margin-top: var(--s6); display: grid; gap: 4px; }
+.bs-fig b { font-family: var(--font-display); font-weight: 420; font-size: clamp(40px, 4.4vw, 60px); line-height: 1; letter-spacing: -.02em; color: var(--terracotta); font-variant-numeric: tabular-nums; }
+.bs-fig span { color: var(--ink-2); font-size: 15px; }
+.bs-hint { margin-top: var(--s5); font-size: 13px; color: var(--ink-3); }
+@media (max-width: 900px) {
+  .bs-stick { grid-template-columns: 1fr; align-content: center; gap: var(--s4); }
+  .bs-svg { max-height: 34vh; }
+  .bs-steps { margin-top: var(--s3); } .bs-now { margin-top: var(--s4); min-height: 0; } .bs-fig { margin-top: var(--s4); }
+}
+@media (prefers-reduced-motion: reduce) { .bs-part > *, .bs-steps li { transition: none; } .bs-now { animation: none; } }
 
 /* What it will never do: refusals set as statements, the mechanism beside each. */
 .l-never { padding: clamp(72px, 9vw, 120px) clamp(20px, 5vw, 72px); border-top: 1px solid var(--line); max-width: 1440px; margin: 0 auto; }
@@ -327,21 +326,10 @@ html:lang(kn) .l-close-line { font-family: var(--font-kn-display); font-size: cl
 .l-close-tour { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--mustard-tint); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
 .l-close > small { display: block; max-width: 1296px; margin: clamp(56px, 7vw, 96px) auto 0; padding-top: var(--s4); border-top: 1px solid rgba(244, 239, 228, .16); color: var(--sand); font-size: 12.5px; }
 .l-close a { color: var(--mustard-tint); }
-@media (max-width: 1100px) {
-  .l-rise { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(230px, 1fr); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 12px; }
-  .l-rise li { scroll-snap-align: start; grid-template-rows: 300px auto 1fr; }
-  .l-rise figure { height: calc(130px + var(--i) * 34px); }
-}
 @media (max-width: 960px) {
-  .l-stake-in, .l-house-head, .l-never li { grid-template-columns: 1fr; }
+  .l-stake-in, .l-never li { grid-template-columns: 1fr; }
   .l-never li { gap: 10px; }
 }
-@media (max-width: 720px) {
-  /* On a phone only two frames show at once, so the rise would read as a gap: frames share one height. */
-  .l-rise li { grid-template-rows: auto auto 1fr; }
-  .l-rise figure { height: 220px; }
-}
-@media (prefers-reduced-motion: reduce) { .l-rise img { transition: none; } }
 
 /* ==========================================================================
    Auth
@@ -361,13 +349,19 @@ html:lang(kn) .l-close-line { font-family: var(--font-kn-display); font-size: cl
 .auth-form-wrap { margin: auto 0; display: grid; gap: var(--s4); max-width: 440px; width: 100%; padding: var(--s6) 0; }
 .auth-form-wrap h1 { font-family: var(--font-display); font-weight: 450; font-size: 36px; color: var(--forest); }
 .auth-ctas { display: grid; gap: 10px; }
-.auth-fams { margin: var(--s2) 0 0; padding-top: var(--s5); border-top: 1px solid var(--line); }
-.auth-fams figcaption { font-size: 14px; color: var(--ink-2); }
-.auth-fams ul { list-style: none; padding: 0; margin: var(--s3) 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-.auth-fams li { display: grid; gap: 2px; align-content: start; }
-.auth-fams img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--r-data); margin-bottom: 6px; background: var(--line); }
-.auth-fams b { font-size: 13.5px; font-weight: 650; }
-.auth-fams small { font-size: 12px; line-height: 1.35; color: var(--ink-3); }
+/* The explore page's map: the demo's villages, one lamp per family. */
+.vmap { margin: var(--s7) 0 0; max-width: 560px; }
+.vmap svg { width: 100%; height: auto; display: block; overflow: visible; }
+.vm-road { fill: none; stroke: rgba(244, 239, 228, .22); stroke-width: 1.4; stroke-dasharray: 2 7; stroke-linecap: round; }
+.vm-blr path { fill: none; stroke: rgba(244, 239, 228, .4); stroke-width: 1.3; }
+.vm-blr text { font: 500 12px var(--font-ui); fill: rgba(244, 239, 228, .55); }
+.vm-fam circle:not([fill]) { fill: none; stroke: var(--sand); stroke-width: 1.6; }
+.vm-fam.home circle:not([fill]) { fill: var(--mustard); stroke: var(--mustard-tint); }
+.vm-fam.building circle:not([fill]) { stroke: var(--mustard); }
+.vm-half { fill: var(--mustard); }
+.vm-name { font: 600 13px var(--font-ui); fill: var(--ivory); letter-spacing: .01em; }
+.vmap figcaption { margin-top: var(--s4); font-size: 13.5px; line-height: 1.55; color: var(--sand); max-width: 50ch; }
+@media (max-width: 960px) { .vmap { display: none; } }
 .auth-note { display: flex; gap: 8px; font-size: 12.5px; color: var(--ink-3); }
 .auth-note svg { flex-shrink: 0; margin-top: 3px; }
 
@@ -696,7 +690,7 @@ html:lang(kn) .l-close-line { font-family: var(--font-kn-display); font-size: cl
   .fin-compose, .fin-sources, .fin-ladder, .fin-afford { grid-column: span 12; }
 }
 @media (max-width: 960px) {
-  .l-hero, .l-money { grid-template-columns: 1fr; }
+  .l-hero { grid-template-columns: 1fr; }
   .l-hero-mitra { right: 6px; }
   .l-links { display: none; }
   .l-links { display: none; }

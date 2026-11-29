@@ -6,6 +6,7 @@ import { href, useApp } from '../lib/app-context'
 import { useI18n } from '../lib/i18n'
 import { initials, inr } from '../lib/format'
 import { attentionFor } from './Overview'
+import { tr } from '../lib/lang'
 
 type View = 'compact' | 'detailed' | 'village'
 
@@ -34,16 +35,16 @@ export default function Beneficiaries() {
 
   return (
     <div>
-      <PageHead eyebrow={`${cases.length} households`} title={t('list.title')} lead={t('list.lead')}
+      <PageHead eyebrow={tr(`${cases.length} households`, `${cases.length} ಕುಟುಂಬಗಳು`)} title={t('list.title')} lead={t('list.lead')}
         actions={canEdit && <button className="btn primary" onClick={() => openCaseForm()}><Plus size={16} />{t('overview.add')}</button>} />
       {casesError && <Notice tone="error">{casesError} <button className="link-btn" onClick={() => void reloadCases()}>{t('common.retry')}</button></Notice>}
 
       <div className="toolbar" role="search">
         <label className="search"><Search size={16} aria-hidden /><span className="sr-only">{t('common.search')}</span><input value={q} onChange={e => setQ(e.target.value)} placeholder={t('list.searchPh')} /></label>
-        <select aria-label="Journey stage" value={stage} onChange={e => setStage(e.target.value as Status | '')}><option value="">{t('common.all')} · stage</option>{STATUSES.map(s => <option key={s} value={s}>{t(`status.${s}` as never)}</option>)}</select>
-        <select aria-label="Consent" value={consent} onChange={e => setConsent(e.target.value)}><option value="">{t('common.all')} · consent</option><option value="given">{t('consent.given')}</option><option value="pending">{t('consent.pending')}</option><option value="withdrawn">{t('consent.withdrawn')}</option></select>
-        <select aria-label="Taluk" value={taluk} onChange={e => setTaluk(e.target.value)}><option value="">{t('common.all')} · taluk</option>{taluks.map(x => <option key={x}>{x}</option>)}</select>
-        <div className="seg" role="group" aria-label="View">
+        <select aria-label={tr('Journey stage', 'ಪ್ರಯಾಣದ ಹಂತ')} value={stage} onChange={e => setStage(e.target.value as Status | '')}><option value="">{t('common.all')} · {tr('stage', 'ಹಂತ')}</option>{STATUSES.map(s => <option key={s} value={s}>{t(`status.${s}` as never)}</option>)}</select>
+        <select aria-label={tr('Consent', 'ಒಪ್ಪಿಗೆ')} value={consent} onChange={e => setConsent(e.target.value)}><option value="">{t('common.all')} · {tr('consent', 'ಒಪ್ಪಿಗೆ')}</option><option value="given">{t('consent.given')}</option><option value="pending">{t('consent.pending')}</option><option value="withdrawn">{t('consent.withdrawn')}</option></select>
+        <select aria-label={tr('Taluk', 'ತಾಲ್ಲೂಕು')} value={taluk} onChange={e => setTaluk(e.target.value)}><option value="">{t('common.all')} · {tr('taluk', 'ತಾಲ್ಲೂಕು')}</option>{taluks.map(x => <option key={x}>{x}</option>)}</select>
+        <div className="seg" role="group" aria-label={tr('View', 'ನೋಟ')}>
           <button aria-pressed={view === 'compact'} onClick={() => pickView('compact')}><Rows4 size={15} />{t('list.compact')}</button>
           <button aria-pressed={view === 'detailed'} onClick={() => pickView('detailed')}><Rows3 size={15} />{t('list.detailed')}</button>
           <button aria-pressed={view === 'village'} onClick={() => pickView('village')}><MapPinned size={15} />{t('list.byVillage')}</button>
@@ -66,7 +67,7 @@ export default function Beneficiaries() {
             ) : (
               <div className={`roster ${view}`}>
                 <div className="roster-head" aria-hidden>
-                  <span>Family</span><span>Location</span><span>Journey</span>{view === 'detailed' && <><span className="num">Estimate</span><span className="num">Gap</span></>}<span>Consent</span>
+                  <span>{tr('Family', 'ಕುಟುಂಬ')}</span><span>{tr('Location', 'ಸ್ಥಳ')}</span><span>{tr('Journey', 'ಪ್ರಯಾಣ')}</span>{view === 'detailed' && <><span className="num">{tr('Estimate', 'ಅಂದಾಜು')}</span><span className="num">{tr('Gap', 'ಕೊರತೆ')}</span></>}<span>{tr('Consent', 'ಒಪ್ಪಿಗೆ')}</span>
                 </div>
                 <ul>
                   {filtered.map(c => {

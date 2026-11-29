@@ -17,7 +17,7 @@ export function Journey({ status, compact = false }: { status: Status; compact?:
           <li key={s} className={state} aria-current={state === 'current' ? 'step' : undefined}>
             <span className="journey-node" aria-hidden>{state === 'done' ? <Check size={compact ? 10 : 13} strokeWidth={3} /> : i + 1}</span>
             {!compact && <span className="journey-label">{t(`status.${s}` as never)}</span>}
-            {compact && <span className="sr-only">{t(`status.${s}` as never)}: {state}</span>}
+            {compact && <span className="sr-only">{t(`status.${s}` as never)}: {state === 'done' ? tr('done', 'ಮುಗಿದಿದೆ') : state === 'current' ? tr('current', 'ಈಗಿನದು') : tr('next', 'ಮುಂದಿನದು')}</span>}
           </li>
         )
       })}

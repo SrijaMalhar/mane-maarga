@@ -8,10 +8,11 @@ import { useApp } from '../lib/app-context'
 import { distanceM, FAR_M, NEAR_M } from '../lib/photo-check'
 import { digipin, digipinDisplay } from '../lib/digipin'
 import type { LatLon, MapPhoto } from './PlotMap'
+import { digits, stage as stg, tr } from '../lib/lang'
 
 const PlotMap = lazy(() => import('./PlotMap'))
 
-export const fmtDistance = (m: number) => (m >= 1000 ? `${(m / 1000).toFixed(m >= 10000 ? 0 : 1)} km` : `${Math.round(m)} m`)
+export const fmtDistance = (m: number) => digits(m >= 1000 ? `${(m / 1000).toFixed(m >= 10000 ? 0 : 1)} ${tr('km', 'ಕಿ.ಮೀ')}` : `${Math.round(m)} ${tr('m', 'ಮೀ')}`)
 export const directionsUrl = (p: LatLon) => `https://www.google.com/maps/dir/?api=1&destination=${p[0]},${p[1]}`
 export const osmUrl = (p: LatLon) => `https://www.openstreetmap.org/?mlat=${p[0]}&mlon=${p[1]}#map=18/${p[0]}/${p[1]}`
 export const plotOf = (c: Pick<CaseItem, 'plot_lat' | 'plot_lon'>): LatLon | null => (c.plot_lat != null && c.plot_lon != null ? [Number(c.plot_lat), Number(c.plot_lon)] : null)
@@ -70,8 +71,8 @@ export default function PlotPanel({ c, stages, evidence, onOpenPhoto, onPinSaved
     const st = stages[i]
     const d = plot ? distanceM(plot, e.gps as LatLon) : null
     const state: MapPhoto['state'] = d == null ? 'no_plot' : d <= NEAR_M ? 'at_plot' : d <= FAR_M ? 'near' : 'far'
-    const status = e.verification_status === 'accepted' ? 'accepted' : e.verification_status === 'retake' ? 'retake asked' : 'waiting for review'
-    return { id: e.id, at: e.gps as LatLon, state, n: i + 1, label: `${st?.stage_name ?? 'Site'} photo, ${status}${d != null ? `, ${fmtDistance(d)} from the pin` : ''}` }
+    const status = e.verification_status === 'accepted' ? tr('accepted', 'ಒಪ್ಪಲಾಗಿದೆ') : e.verification_status === 'retake' ? tr('retake asked', 'ಮತ್ತೆ ತೆಗೆಯಲು ಕೇಳಲಾಗಿದೆ') : tr('waiting for review', 'ಪರಿಶೀಲನೆಗೆ ಕಾಯುತ್ತಿದೆ')
+    return { id: e.id, at: e.gps as LatLon, state, n: i + 1, label: tr(`${st?.stage_name ?? 'Site'} photo, ${status}${d != null ? `, ${fmtDistance(d)} from the pin` : ''}`, `${st ? stg(st.stage_name) : 'ಸ್ಥಳದ'} ಫೋಟೋ, ${status}${d != null ? `, ಗುರುತಿನಿಂದ ${fmtDistance(d)}` : ''}`) }
   }), [evidence, stages, plot?.[0], plot?.[1]]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const counts = { at: photos.filter(p => p.state === 'at_plot').length, near: photos.filter(p => p.state === 'near').length, far: photos.filter(p => p.state === 'far').length }
@@ -83,12 +84,12 @@ export default function PlotPanel({ c, stages, evidence, onOpenPhoto, onPinSaved
   function startMove() { setMoving(true); setCandidate(null); setAccuracy(null); setErr('') }
   function cancel() { setMoving(false); setCandidate(null); setAccuracy(null); setErr('') }
   function locate() {
-    if (!navigator.geolocation) { setErr('This browser cannot share its location. Tap the map instead.'); return }
+    if (!navigator.geolocation) { setErr(tr('This browser cannot share its location. Tap the map instead.', 'ಈ ಬ್ರೌಸರ್ ಸ್ಥಳವನ್ನು ಹಂಚಲು ಆಗದು. ಬದಲಿಗೆ ನಕ್ಷೆಯ ಮೇಲೆ ಒತ್ತಿ.')); return }
     setLocating(true); setErr('')
     navigator.geolocation.getCurrentPosition(p => {
       const at: LatLon = [+p.coords.latitude.toFixed(6), +p.coords.longitude.toFixed(6)]
       setCandidate(at); setAccuracy({ at, m: Math.round(p.coords.accuracy) }); setLocating(false)
-    }, () => { setErr('Location was not shared. Tap the map where the house stands instead.'); setLocating(false) }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 })
+    }, () => { setErr(tr('Location was not shared. Tap the map where the house stands instead.', 'ಸ್ಥಳ ಹಂಚಲಿಲ್ಲ. ಬದಲಿಗೆ ಮನೆ ಇರುವ ಜಾಗವನ್ನು ನಕ್ಷೆಯಲ್ಲಿ ಒತ್ತಿ.')); setLocating(false) }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 })
   }
   async function save() {
     if (!candidate) return
@@ -96,9 +97,9 @@ export default function PlotPanel({ c, stages, evidence, onOpenPhoto, onPinSaved
     try {
       await api.patch(`/api/cases/${c.id}`, { plot_lat: candidate[0], plot_lon: candidate[1] })
       await reloadCases(); onPinSaved?.()
-      toast(plot ? `Plot pin moved ${fmtDistance(moved ?? 0)}. Every photo was checked again.` : 'Plot pinned. Site photos are now checked against it.')
+      toast(plot ? tr(`Plot pin moved ${fmtDistance(moved ?? 0)}. Every photo was checked again.`, `ನಿವೇಶನದ ಗುರುತು ${fmtDistance(moved ?? 0)} ಸರಿಸಲಾಗಿದೆ. ಪ್ರತಿ ಫೋಟೋವನ್ನು ಮತ್ತೆ ಪರಿಶೀಲಿಸಲಾಗಿದೆ.`) : tr('Plot pinned. Site photos are now checked against it.', 'ನಿವೇಶನ ಗುರುತಿಸಲಾಗಿದೆ. ಈಗ ಸ್ಥಳದ ಫೋಟೋಗಳನ್ನು ಇದರ ಆಧಾರದಲ್ಲಿ ಪರಿಶೀಲಿಸಲಾಗುತ್ತದೆ.'))
       cancel()
-    } catch (e) { setErr(e instanceof Error ? e.message : 'Could not save the pin') } finally { setSaving(false) }
+    } catch (e) { setErr(e instanceof Error ? e.message : tr('Could not save the pin', 'ಗುರುತನ್ನು ಉಳಿಸಲು ಆಗಲಿಲ್ಲ')) } finally { setSaving(false) }
   }
 
   return (
@@ -106,16 +107,16 @@ export default function PlotPanel({ c, stages, evidence, onOpenPhoto, onPinSaved
       <div className="plot-map">
         <Suspense fallback={<div className="pm"><Skeleton lines={6} /></div>}>
           <PlotMap plot={plot} photos={photos} candidate={candidate} accuracy={accuracy} moving={moving}
-            onPick={moving ? p => { setCandidate(p); setAccuracy(null) } : undefined} onPhoto={onOpenPhoto} label={`Map of ${c.beneficiary_name}'s plot in ${c.village}`} />
+            onPick={moving ? p => { setCandidate(p); setAccuracy(null) } : undefined} onPhoto={onOpenPhoto} label={tr(`Map of ${c.beneficiary_name}'s plot in ${c.village}`, `${c.village} ನಲ್ಲಿ ${c.beneficiary_name} ಅವರ ನಿವೇಶನದ ನಕ್ಷೆ`)} />
         </Suspense>
         {moving && (
-          <div className="plot-move" role="group" aria-label="Move the plot pin">
-            <p><b>{candidate ? `New pin ${candidate[0].toFixed(5)}, ${candidate[1].toFixed(5)}` : 'Tap the map where the house stands, or drag the pin.'}</b>
+          <div className="plot-move" role="group" aria-label={tr('Move the plot pin', 'ನಿವೇಶನದ ಗುರುತನ್ನು ಸರಿಸಿ')}>
+            <p><b>{candidate ? tr(`New pin ${candidate[0].toFixed(5)}, ${candidate[1].toFixed(5)}`, digits(`ಹೊಸ ಗುರುತು ${candidate[0].toFixed(5)}, ${candidate[1].toFixed(5)}`)) : tr('Tap the map where the house stands, or drag the pin.', 'ಮನೆ ಇರುವ ಜಾಗವನ್ನು ನಕ್ಷೆಯಲ್ಲಿ ಒತ್ತಿ, ಅಥವಾ ಗುರುತನ್ನು ಎಳೆಯಿರಿ.')}</b>
               {moved != null && <span> Moved {fmtDistance(moved)}.</span>}{accuracy && <span> Your phone says it is accurate to about {fmtDistance(Math.max(1, accuracy.m))}.</span>}</p>
             <div className="plot-move-actions">
-              <button type="button" className="btn ghost small" onClick={locate} disabled={locating}><LocateFixed size={15} />{locating ? 'Locating…' : 'Use my location'}</button>
-              <button type="button" className="btn primary small" onClick={() => void save()} disabled={!candidate || saving}><Check size={15} />{saving ? 'Saving…' : 'Save pin'}</button>
-              <button type="button" className="btn ghost small" onClick={cancel}><X size={15} />Cancel</button>
+              <button type="button" className="btn ghost small" onClick={locate} disabled={locating}><LocateFixed size={15} />{locating ? 'Locating…' : tr('Use my location', 'ನನ್ನ ಸ್ಥಳ ಬಳಸಿ')}</button>
+              <button type="button" className="btn primary small" onClick={() => void save()} disabled={!candidate || saving}><Check size={15} />{saving ? 'Saving…' : tr('Save pin', 'ಗುರುತು ಉಳಿಸಿ')}</button>
+              <button type="button" className="btn ghost small" onClick={cancel}><X size={15} />{tr('Cancel', 'ರದ್ದುಮಾಡಿ')}</button>
             </div>
             <p className="fine">Every site photo is checked against this pin. Saving checks all {evidence.length} photo{evidence.length === 1 ? '' : 's'} on file again and records the move in the audit trail.{plot && accepted > 0 && <b> {accepted} photo{accepted === 1 ? ' was' : 's were'} already accepted against the current pin.</b>}</p>
           </div>
@@ -123,34 +124,34 @@ export default function PlotPanel({ c, stages, evidence, onOpenPhoto, onPinSaved
       </div>
 
       <div className="plot-info">
-        <p className="eyebrow">Where the house is being built</p>
+        <p className="eyebrow">{tr('Where the house is being built', 'ಮನೆ ಎಲ್ಲಿ ಕಟ್ಟಲಾಗುತ್ತಿದೆ')}</p>
         <h2 id="plot-h">{c.village}, {c.taluk}</h2>
         {shown && code ? (
           <div className="plot-code">
             <span className="plot-code-l">DIGIPIN</span>
             <span className="plot-code-v mono" aria-label={`DIGIPIN ${code.split('').join(' ')}`}>{digipinDisplay(code)}</span>
-            <CopyButton text={code} label="Copy the DIGIPIN" />
-            <p className="fine">India Post's code for this 4 m square. A mason, a cement lorry or a relative can find the exact plot with it, no landmarks needed.</p>
+            <CopyButton text={code} label={tr('Copy the DIGIPIN', 'DIGIPIN ನಕಲಿಸಿ')} />
+            <p className="fine">{tr("India Post's code for this 4 m square. A mason, a cement lorry or a relative can find the exact plot with it, no landmarks needed.", 'ಈ ೪ ಮೀ ಚೌಕಕ್ಕೆ ಭಾರತೀಯ ಅಂಚೆಯ ಸಂಕೇತ. ಮೇಸ್ತ್ರಿ, ಸಿಮೆಂಟ್ ಲಾರಿ ಅಥವಾ ಸಂಬಂಧಿಕರು ಗುರುತುಗಳಿಲ್ಲದೆ ಇದರಿಂದ ನಿಖರ ನಿವೇಶನವನ್ನು ಹುಡುಕಬಹುದು.')}</p>
           </div>
         ) : (
-          <Notice tone="warn">{shown ? 'This pin is outside India, so it has no DIGIPIN. Check the coordinates.' : <>This plot is not pinned yet, so site photos cannot be checked for distance.{canEdit && ' Stand on the plot and use Pin the plot, or tap the map.'}</>}</Notice>
+          <Notice tone="warn">{shown ? tr('This pin is outside India, so it has no DIGIPIN. Check the coordinates.', 'ಈ ಗುರುತು ಭಾರತದ ಹೊರಗಿದೆ, ಹಾಗಾಗಿ DIGIPIN ಇಲ್ಲ. ನಿರ್ದೇಶಾಂಕಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.') : <>{tr('This plot is not pinned yet, so site photos cannot be checked for distance.', 'ಈ ನಿವೇಶನವನ್ನು ಇನ್ನೂ ಗುರುತಿಸಿಲ್ಲ, ಹಾಗಾಗಿ ಸ್ಥಳದ ಫೋಟೋಗಳ ದೂರ ಪರಿಶೀಲಿಸಲು ಆಗದು.')}{canEdit && tr(' Stand on the plot and use Pin the plot, or tap the map.', " ನಿವೇಶನದ ಮೇಲೆ ನಿಂತು 'ನಿವೇಶನ ಗುರುತಿಸಿ' ಒತ್ತಿ, ಅಥವಾ ನಕ್ಷೆಯ ಮೇಲೆ ಒತ್ತಿ.")}</>}</Notice>
         )}
         <dl className="plot-facts">
-          {land && <div><dt>Survey number</dt><dd><span><b>{land.survey}</b>{land.extent && ` · ${land.extent}`}</span><small>From {land.doc}{land.verified ? ', verified' : ', not yet verified'}</small></dd></div>}
-          {plot && <div><dt>Pin</dt><dd className="plot-pin"><span className="mono">{plot[0].toFixed(6)}, {plot[1].toFixed(6)}</span><CopyButton text={`${plot[0]}, ${plot[1]}`} label="Copy the coordinates" /></dd></div>}
-          <div><dt>Site photos with a location</dt><dd>{photos.length === 0 ? 'None yet' : (
+          {land && <div><dt>{tr('Survey number', 'ಸರ್ವೆ ಸಂಖ್ಯೆ')}</dt><dd><span><b>{land.survey}</b>{land.extent && ` · ${land.extent}`}</span><small>{tr(`From ${land.doc}${land.verified ? ', verified' : ', not yet verified'}`, `${land.doc} ನಿಂದ${land.verified ? ', ಪರಿಶೀಲಿತ' : ', ಇನ್ನೂ ಪರಿಶೀಲಿಸಿಲ್ಲ'}`)}</small></dd></div>}
+          {plot && <div><dt>{tr('Pin', 'ಗುರುತು')}</dt><dd className="plot-pin"><span className="mono">{plot[0].toFixed(6)}, {plot[1].toFixed(6)}</span><CopyButton text={`${plot[0]}, ${plot[1]}`} label={tr('Copy the coordinates', 'ನಿರ್ದೇಶಾಂಕ ನಕಲಿಸಿ')} /></dd></div>}
+          <div><dt>{tr('Site photos with a location', 'ಸ್ಥಳ ಮಾಹಿತಿಯಿರುವ ಸ್ಥಳದ ಫೋಟೋಗಳು')}</dt><dd>{photos.length === 0 ? tr('None yet', 'ಇನ್ನೂ ಇಲ್ಲ') : (
             <span className="plot-counts">
-              {counts.at > 0 && <span className="pc at">{counts.at} at the plot</span>}
-              {counts.near > 0 && <span className="pc near">{counts.near} nearby</span>}
-              {counts.far > 0 && <span className="pc far">{counts.far} far away</span>}
-              {!plot && <span className="pc">{photos.length} (no pin to compare)</span>}
+              {counts.at > 0 && <span className="pc at">{tr(`${counts.at} at the plot`, digits(`${counts.at} ನಿವೇಶನದಲ್ಲೇ`))}</span>}
+              {counts.near > 0 && <span className="pc near">{tr(`${counts.near} nearby`, digits(`${counts.near} ಹತ್ತಿರ`))}</span>}
+              {counts.far > 0 && <span className="pc far">{tr(`${counts.far} far away`, digits(`${counts.far} ದೂರದಲ್ಲಿ`))}</span>}
+              {!plot && <span className="pc">{tr(`${photos.length} (no pin to compare)`, digits(`${photos.length} (ಹೋಲಿಸಲು ಗುರುತು ಇಲ್ಲ)`))}</span>}
             </span>
-          )}<small>Numbers on the map are the stage each photo was taken for. Tap one to review it.</small></dd></div>
+          )}<small>{tr('Numbers on the map are the stage each photo was taken for. Tap one to review it.', 'ನಕ್ಷೆಯಲ್ಲಿರುವ ಸಂಖ್ಯೆಗಳು ಪ್ರತಿ ಫೋಟೋ ಯಾವ ಹಂತದ್ದು ಎಂದು ತೋರಿಸುತ್ತವೆ. ಪರಿಶೀಲಿಸಲು ಒಂದನ್ನು ಒತ್ತಿ.')}</small></dd></div>
         </dl>
         <div className="plot-links">
-          {plot && <a className="btn ghost small" href={directionsUrl(plot)} target="_blank" rel="noreferrer"><Navigation size={15} />Directions</a>}
-          {plot && <a className="link-btn" href={osmUrl(plot)} target="_blank" rel="noreferrer">Open in OpenStreetMap <MoveRight size={14} /></a>}
-          {canEdit && !moving && <button type="button" className="link-btn" onClick={startMove}><MapPin size={14} />{plot ? 'Move the pin' : 'Pin the plot'}</button>}
+          {plot && <a className="btn ghost small" href={directionsUrl(plot)} target="_blank" rel="noreferrer"><Navigation size={15} />{tr('Directions', 'ದಾರಿ')}</a>}
+          {plot && <a className="link-btn" href={osmUrl(plot)} target="_blank" rel="noreferrer">{tr('Open in OpenStreetMap', 'OpenStreetMap ನಲ್ಲಿ ತೆರೆಯಿರಿ')} <MoveRight size={14} /></a>}
+          {canEdit && !moving && <button type="button" className="link-btn" onClick={startMove}><MapPin size={14} />{plot ? tr('Move the pin', 'ಗುರುತು ಸರಿಸಿ') : tr('Pin the plot', 'ನಿವೇಶನ ಗುರುತಿಸಿ')}</button>}
         </div>
         {err && <Notice tone="error">{err}</Notice>}
       </div>

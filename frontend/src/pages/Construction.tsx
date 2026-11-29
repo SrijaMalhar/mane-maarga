@@ -177,7 +177,7 @@ function SitePhoto({ e, url, stage, onOpen }: { e?: Evidence; url?: string | nul
       <div className="site-frame">
         {src ? <img src={src} alt={stage ? tr(`Latest site photo: ${stage.stage_name}`, `ಇತ್ತೀಚಿನ ಸ್ಥಳದ ಫೋಟೋ: ${stg(stage.stage_name)}`) : tr('The family’s home or plot today', 'ಇಂದು ಕುಟುಂಬದ ಮನೆ ಅಥವಾ ನಿವೇಶನ')} /> : <span className="ev-ph" />}
         {state && <span className={`site-state ev-${e!.verification_status}`}>{flags > 0 && e!.verification_status === 'pending_review' ? <><AlertTriangle size={14} />{flags} warning{flags > 1 ? 's' : ''}</> : state}</span>}
-        {onOpen && <button className="site-open" onClick={onOpen}>{e?.verification_status === 'pending_review' ? tr('Review this photo', 'ಈ ಫೋಟೋ ಪರಿಶೀಲಿಸಿ') : 'Open'}</button>}
+        {onOpen && <button className="site-open" onClick={onOpen}>{e?.verification_status === 'pending_review' ? tr('Review this photo', 'ಈ ಫೋಟೋ ಪರಿಶೀಲಿಸಿ') : tr('Open', 'ತೆರೆಯಿರಿ')}</button>}
       </div>
       <figcaption>
         {e?.checks?.where.distance_m != null && <span><MapPin size={13} aria-hidden />{tr(`${fmtDist(e.checks.where.distance_m)} from the plot pin`, `ನಿವೇಶನದ ಗುರುತಿನಿಂದ ${fmtDist(e.checks.where.distance_m)}`)}</span>}

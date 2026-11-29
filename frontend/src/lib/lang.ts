@@ -64,15 +64,30 @@ const NAME_KN: Record<string, string> = {
   ' acre': ' ಎಕರೆ', '(sample)': '(ಮಾದರಿ)', 'demo_visitor': 'ಡೆಮೊ ಸಂದರ್ಶಕ', 'field_officer_magadi': 'ಮಾಗಡಿ ಕ್ಷೇತ್ರ ಅಧಿಕಾರಿ', 'field_supervisor': 'ಕ್ಷೇತ್ರ ಮೇಲ್ವಿಚಾರಕ',
   'Demo · Admin': 'ಡೆಮೊ · ನಿರ್ವಾಹಕ',
 }
-/** A person's or place's name in the chosen script, where the demo knows it. */
+/** Sentences that arrive as data (engine warnings and notes, the demo's funding sources and
+ *  audit lines), so they have no tr() pair in the code. Matched whole, longest first. */
+const PHRASE_KN: Record<string, string> = {
+  'Existing household loan is shown as a liability; do not treat it as construction funding unless its disbursement is explicitly verified.': 'ಈಗಿರುವ ಮನೆಯ ಸಾಲವನ್ನು ಹೊಣೆಗಾರಿಕೆಯಾಗಿ ತೋರಿಸಲಾಗಿದೆ; ಅದರ ಬಿಡುಗಡೆ ಸ್ಪಷ್ಟವಾಗಿ ಪರಿಶೀಲಿತವಾಗದ ಹೊರತು ನಿರ್ಮಾಣದ ಹಣವೆಂದು ಪರಿಗಣಿಸಬೇಡಿ.',
+  'Proposed funding is not counted toward confirmed funds or affordability.': 'ಪ್ರಸ್ತಾಪಿತ ಹಣವನ್ನು ಖಚಿತ ಹಣ ಅಥವಾ ಮರುಪಾವತಿ ಸಾಮರ್ಥ್ಯದಲ್ಲಿ ಲೆಕ್ಕಿಸುವುದಿಲ್ಲ.',
+  'Legacy sanctioned_amount is counted as confirmed funding because no detailed confirmed/received source exists. Reconcile to documents to avoid double counting.': 'ವಿವರವಾದ ಖಚಿತ/ಬಂದ ಮೂಲ ಇಲ್ಲದ ಕಾರಣ ಹಳೆಯ ಮಂಜೂರಾದ ಮೊತ್ತವನ್ನು ಖಚಿತ ಹಣವೆಂದು ಲೆಕ್ಕಿಸಲಾಗಿದೆ. ಎರಡು ಬಾರಿ ಲೆಕ್ಕವಾಗದಂತೆ ದಾಖಲೆಗಳೊಂದಿಗೆ ಹೊಂದಿಸಿ.',
+  'Recorded confirmed funding exceeds estimated cost; verify duplicate or restricted sources.': 'ದಾಖಲಾದ ಖಚಿತ ಹಣ ಅಂದಾಜು ಖರ್ಚನ್ನು ಮೀರಿದೆ; ನಕಲು ಅಥವಾ ನಿರ್ಬಂಧಿತ ಮೂಲಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.',
+  'Requested loan exceeds the 30% cap; sized down. Offer the no-loan path (phase the build).': 'ಕೇಳಿದ ಸಾಲ ೩೦% ಮಿತಿಯನ್ನು ಮೀರುತ್ತದೆ; ಕಡಿಮೆ ಮಾಡಲಾಗಿದೆ. ಸಾಲವಿಲ್ಲದ ದಾರಿಯನ್ನು ಸೂಚಿಸಿ (ನಿರ್ಮಾಣವನ್ನು ಹಂತಗಳಲ್ಲಿ ಮಾಡಿ).',
+  'Existing repayments already at or above the cap; no new loan.': 'ಈಗಿರುವ ಮರುಪಾವತಿಗಳು ಈಗಾಗಲೇ ಮಿತಿಯಲ್ಲಿ ಅಥವಾ ಅದರ ಮೇಲಿವೆ; ಹೊಸ ಸಾಲ ಇಲ್ಲ.',
+  'PMAY-G unit assistance': 'PMAY-G ಘಟಕ ನೆರವು', 'Self-help group savings': 'ಸ್ವಸಹಾಯ ಗುಂಪಿನ ಉಳಿತಾಯ', 'PMAY-G scheme loan (applied)': 'PMAY-G ಯೋಜನೆಯ ಸಾಲ (ಅರ್ಜಿ ಸಲ್ಲಿಸಲಾಗಿದೆ)',
+  'MGNREGA unskilled labour days': 'ನರೇಗಾ ಕೌಶಲ್ಯರಹಿತ ಕೂಲಿ ದಿನಗಳು', 'PMAY-G scheme loan': 'PMAY-G ಯೋಜನೆಯ ಸಾಲ',
+  'Demo visitor': 'ಡೆಮೊ ಸಂದರ್ಶಕ', 'Beneficiary case created': 'ಫಲಾನುಭವಿ ಕಡತ ರಚಿಸಲಾಗಿದೆ', 'Beneficiary case deleted': 'ಫಲಾನುಭವಿ ಕಡತ ಅಳಿಸಲಾಗಿದೆ',
+  'Deterministic prototype agent plan generated (demo)': 'ನಿಯಮಾಧಾರಿತ ಮಾದರಿ ಯೋಜನೆ ರಚಿಸಲಾಗಿದೆ (ಡೆಮೊ)', 'Indicative budget plan created': 'ಸೂಚಕ ಬಜೆಟ್ ಯೋಜನೆ ರಚಿಸಲಾಗಿದೆ',
+}
+const REPLACE_KN = Object.entries({ ...NAME_KN, ...PHRASE_KN }).sort((a, b) => b[0].length - a[0].length)
+/** A person's or place's name, or a known data sentence, in Kannada where the demo knows it. */
 export function name(s: string | null | undefined) {
   if (!s || current !== 'kn') return s ?? ''
   let out = s
-  for (const [en, kn] of Object.entries(NAME_KN).sort((a, b) => b[0].length - a[0].length)) out = out.split(en).join(kn)
+  for (const [en, kn] of REPLACE_KN) if (out.includes(en)) out = out.split(en).join(kn)
   return out
 }
 
-const STAGE_KN: Record<string, string> = { Plinth: 'ತಳಪಾಯ', 'Walls to lintel': 'ಲಿಂಟಲ್‌ವರೆಗೆ ಗೋಡೆ', Roof: 'ಚಾವಣಿ', 'Finishing and keys': 'ಅಂತಿಮ ಕೆಲಸ ಮತ್ತು ಕೀಲಿ' }
+const STAGE_KN: Record<string, string> = { Plinth: 'ತಳಪಾಯ', 'Walls to lintel': 'ಲಿಂಟಲ್‌ವರೆಗೆ ಗೋಡೆ', Lintel: 'ಲಿಂಟಲ್', Roof: 'ಚಾವಣಿ', 'Finishing + keys': 'ಅಂತಿಮ ಕೆಲಸ + ಕೀಲಿ', 'Finishing and keys': 'ಅಂತಿಮ ಕೆಲಸ ಮತ್ತು ಕೀಲಿ' }
 /** A construction stage name in the chosen language; the stored name stays English. */
 export function stage(s: string | null | undefined) {
   if (!s) return ''

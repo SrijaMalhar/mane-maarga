@@ -8,6 +8,7 @@ import { STATUSES, type AuditEntry, type CaseItem } from '../lib/api'
 import { href, useApp } from '../lib/app-context'
 import { useI18n } from '../lib/i18n'
 import { inr, inrShort, timeAgo, human } from '../lib/format'
+import { tr } from '../lib/lang'
 
 export type Attention = { c: CaseItem; reason: string; vars?: Record<string, string>; tone: 'high' | 'medium' }
 
@@ -20,7 +21,7 @@ export function attentionFor(c: CaseItem): Attention | null {
   return null
 }
 
-const ACTION: Record<string, string> = { 'att.withdrawn': 'Review consent', 'att.noConsent': 'Record consent', 'att.noEstimate': 'Add an estimate', 'att.gap': 'Plan the gap' }
+const ACTION = (r: string) => ({ 'att.withdrawn': tr('Review consent', 'ಒಪ್ಪಿಗೆ ಪರಿಶೀಲಿಸಿ'), 'att.noConsent': tr('Record consent', 'ಒಪ್ಪಿಗೆ ದಾಖಲಿಸಿ'), 'att.noEstimate': tr('Add an estimate', 'ಅಂದಾಜು ಸೇರಿಸಿ'), 'att.gap': tr('Plan the gap', 'ಕೊರತೆಗೆ ಯೋಜಿಸಿ') } as Record<string, string>)[r] ?? tr('Open', 'ತೆರೆಯಿರಿ')
 
 /** Collapse repeated audit entries ("Case created" nine times) into one line with a count. */
 function grouped(entries: AuditEntry[]) {
@@ -34,7 +35,7 @@ function grouped(entries: AuditEntry[]) {
 
 export default function Overview() {
   const { cases, casesLoading, casesError, reloadCases, openCaseForm, canEdit, isAdmin, api } = useApp()
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const [audit, setAudit] = useState<AuditEntry[] | null>(null)
   useEffect(() => { if (isAdmin) api.get<AuditEntry[]>('/api/audit').then(a => setAudit(a.slice(0, 30))).catch(() => setAudit([])) }, [api, isAdmin, cases.length])
 
@@ -55,13 +56,13 @@ export default function Overview() {
       {n > 0 && (
         <Answer kn={attention.length ? `ಇಂದು ${attention.length} ಕುಟುಂಬಗಳಿಗೆ ನಿರ್ಧಾರ ಬೇಕು` : 'ಇಂದು ಯಾವ ಕುಟುಂಬಕ್ಕೂ ತುರ್ತು ನಿರ್ಧಾರ ಬೇಕಿಲ್ಲ'}
           figs={[
-            { label: 'Still to find, across all homes', value: inr(totals.gap), tone: totals.gap > 0 ? 'warn' : 'good' },
-            { label: 'Being built now', value: `${building} of ${n}` },
-            { label: 'Keys handed over', value: `${done} of ${n}`, tone: 'good' },
+            { label: tr('Still to find, across all homes', 'ಎಲ್ಲಾ ಮನೆಗಳಿಗೂ ಇನ್ನೂ ಹೊಂದಿಸಬೇಕಾದ ಹಣ'), value: inr(totals.gap), tone: totals.gap > 0 ? 'warn' : 'good' },
+            { label: tr('Being built now', 'ಈಗ ನಿರ್ಮಾಣದಲ್ಲಿ'), value: tr(`${building} of ${n}`, `${n} ರಲ್ಲಿ ${building}`) },
+            { label: tr('Keys handed over', 'ಕೀಲಿ ಹಸ್ತಾಂತರ'), value: tr(`${done} of ${n}`, `${n} ರಲ್ಲಿ ${done}`), tone: 'good' },
           ]}>
           {attention.length
-            ? <><span className="num">{attention.length}</span> {attention.length === 1 ? 'family needs' : 'families need'} a decision from you today.</>
-            : <>No family is waiting on a decision today.</>}
+            ? (lang === 'kn' ? <>ಇಂದು <span className="num">{attention.length}</span> ಕುಟುಂಬಗಳಿಗೆ ನಿಮ್ಮ ನಿರ್ಧಾರ ಬೇಕು.</> : <><span className="num">{attention.length}</span> {attention.length === 1 ? 'family needs' : 'families need'} a decision from you today.</>)
+            : <>{tr('No family is waiting on a decision today.', 'ಇಂದು ಯಾವ ಕುಟುಂಬವೂ ನಿರ್ಧಾರಕ್ಕಾಗಿ ಕಾಯುತ್ತಿಲ್ಲ.')}</>}
         </Answer>
       )}
 
@@ -90,7 +91,7 @@ export default function Overview() {
                   <a href={reason === 'att.gap' ? href({ name: 'finance', caseId: c.id }) : href({ name: 'case', id: c.id })}>
                     <span className="decide-who"><b>{c.beneficiary_name}</b><small>{c.village}, {c.taluk}</small></span>
                     <span className="decide-why">{t(reason as never, vars)}</span>
-                    <span className="decide-do">{ACTION[reason] ?? 'Open'} <ArrowRight size={15} aria-hidden /></span>
+                    <span className="decide-do">{ACTION(reason)} <ArrowRight size={15} aria-hidden /></span>
                   </a>
                 </li>
               ))}
@@ -100,8 +101,8 @@ export default function Overview() {
 
         <aside className="ov-side">
           <section aria-labelledby="money-h">
-            <h2 id="money-h" className="ov-h">{t('overview.money')} <span className="tag tag-estimate">Indicative</span></h2>
-            <div className="ledger-bar tall" role="img" aria-label={`Sanctioned ${inrShort(totals.sanc)} of estimated ${inrShort(totals.est)}`}>
+            <h2 id="money-h" className="ov-h">{t('overview.money')} <span className="tag tag-estimate">{tr('Indicative', 'ಅಂದಾಜು')}</span></h2>
+            <div className="ledger-bar tall" role="img" aria-label={tr(`Sanctioned ${inrShort(totals.sanc)} of estimated ${inrShort(totals.est)}`, `ಅಂದಾಜು ${inrShort(totals.est)} ರಲ್ಲಿ ${inrShort(totals.sanc)} ಮಂಜೂರು`)}>
               <i className="confirmed" style={{ width: `${totals.est ? Math.min(100, (totals.sanc / totals.est) * 100) : 0}%` }} />
               <i className="gap" style={{ width: `${totals.est ? Math.min(100, (totals.gap / totals.est) * 100) : 0}%` }} />
             </div>
@@ -115,12 +116,12 @@ export default function Overview() {
 
           <section aria-labelledby="act-h">
             <h2 id="act-h" className="ov-h">{t('overview.activity')}</h2>
-            {isAdmin ? (audit === null ? <Skeleton lines={4} /> : audit.length === 0 ? <p className="muted">No activity recorded yet.</p> : (
+            {isAdmin ? (audit === null ? <Skeleton lines={4} /> : audit.length === 0 ? <p className="muted">{tr('No activity recorded yet.', 'ಇನ್ನೂ ಯಾವ ಚಟುವಟಿಕೆಯೂ ದಾಖಲಾಗಿಲ್ಲ.')}</p> : (
               <ol className="feed">
                 {grouped(audit).slice(0, 5).map(({ a, n: count, cases: ids }) => (
-                  <li key={a.id}><span className="feed-dot" aria-hidden /><span><b>{human(a.action)}{count > 1 ? ` · ${count} times` : ''}</b>
-                    {count === 1 && a.case_id ? <> · <a href={href({ name: 'case', id: a.case_id })}>case #{a.case_id}</a></> : null}
-                    {count > 1 && ids.length > 0 ? <> · cases #{Math.min(...ids)} to #{Math.max(...ids)}</> : null}
+                  <li key={a.id}><span className="feed-dot" aria-hidden /><span><b>{human(a.action)}{count > 1 ? tr(` · ${count} times`, ` · ${count} ಬಾರಿ`) : ''}</b>
+                    {count === 1 && a.case_id ? <> · <a href={href({ name: 'case', id: a.case_id })}>{tr('case', 'ಕಡತ')} #{a.case_id}</a></> : null}
+                    {count > 1 && ids.length > 0 ? <> · {tr(`cases #${Math.min(...ids)} to #${Math.max(...ids)}`, `ಕಡತಗಳು #${Math.min(...ids)} ರಿಂದ #${Math.max(...ids)}`)}</> : null}
                     <small>{a.actor} · {timeAgo(a.created_at)}</small></span></li>
                 ))}
               </ol>

@@ -26,6 +26,7 @@ const ENUM_KN: Record<string, string> = {
   accepted: 'ಒಪ್ಪಲಾಗಿದೆ', retake: 'ಮತ್ತೆ ತೆಗೆಯಲು ಕೇಳಲಾಗಿದೆ', planned: 'ಯೋಜಿತ', in_progress: 'ನಡೆಯುತ್ತಿದೆ', blocked: 'ತಡೆಯಾಗಿದೆ', open: 'ತೆರೆದಿದೆ', done: 'ಮುಗಿದಿದೆ',
   proposed: 'ಪ್ರಸ್ತಾಪಿತ', confirmed: 'ದೃಢಪಡಿಸಲಾಗಿದೆ', received: 'ಸ್ವೀಕರಿಸಲಾಗಿದೆ', given: 'ನೀಡಲಾಗಿದೆ', withdrawn: 'ಹಿಂಪಡೆಯಲಾಗಿದೆ', asked: 'ಕೇಳಲಾಗಿದೆ',
   insufficient_data: 'ಮಾಹಿತಿ ಸಾಲದು', review_required: 'ಪರಿಶೀಲನೆ ಬೇಕು', step_limit: 'ಹಂತಗಳ ಮಿತಿ ತಲುಪಿದೆ', match: 'ಹೊಂದುತ್ತದೆ', mismatch: 'ಹೊಂದುವುದಿಲ್ಲ', missing: 'ಇಲ್ಲ',
+  pay_any_amount: 'ಪಾವತಿ', accept_loan: 'ಸಾಲ ಒಪ್ಪುವುದು', request_tranche: 'ಕಂತು ಕೋರಿಕೆ', submit_to_portal: 'ಪೋರ್ಟಲ್‌ಗೆ ಸಲ್ಲಿಕೆ', change_case_status: 'ಕಡತದ ಸ್ಥಿತಿ ಬದಲಾವಣೆ',
   admin: 'ನಿರ್ವಾಹಕ', operator: 'ಸಿಬ್ಬಂದಿ', viewer: 'ವೀಕ್ಷಕ', case_processing: 'ಕಡತ ನಿರ್ವಹಣೆ', otp: 'OTP', high: 'ಹೆಚ್ಚು', medium: 'ಮಧ್ಯಮ', low: 'ಕಡಿಮೆ', 'agent:demo': 'ಡೆಮೊ ಸಹಾಯಕ', family: 'ಕುಟುಂಬ',
   // funding types
   subsidy: 'ಸಹಾಯಧನ', loan: 'ಸಾಲ', savings: 'ಉಳಿತಾಯ', wages: 'ಕೂಲಿ', grant: 'ಅನುದಾನ', other: 'ಇತರ',
@@ -93,19 +94,27 @@ const PHRASE_KN: Record<string, string> = {
   'Deterministic prototype agent plan generated (demo)': 'ನಿಯಮಾಧಾರಿತ ಮಾದರಿ ಯೋಜನೆ ರಚಿಸಲಾಗಿದೆ (ಡೆಮೊ)', 'Indicative budget plan created': 'ಸೂಚಕ ಬಜೆಟ್ ಯೋಜನೆ ರಚಿಸಲಾಗಿದೆ',
 }
 /** Data sentences with a number or name inside them. */
-const PATTERN_KN: Array<[RegExp, string]> = [
+const PATTERN_KN: Array<[RegExp, string | ((...m: string[]) => string)]> = [
   [/^(\d+) uploaded document\(s\) have no extraction record\.$/, '$1 ಸೇರಿಸಿದ ದಾಖಲೆಗಳಿಗೆ ಓದಿದ ದಾಖಲೆ ಇಲ್ಲ.'],
   [/^Estimated unfunded amount is (₹[\d,]+); proposed funding is not counted as confirmed\.$/, 'ಅಂದಾಜು ಕೊರತೆಯ ಮೊತ್ತ $1; ಪ್ರಸ್ತಾಪಿತ ಹಣವನ್ನು ಖಚಿತವೆಂದು ಲೆಕ್ಕಿಸಿಲ್ಲ.'],
   [/^(₹[\d,]+) is proposed and not treated as confirmed\/received\.$/, '$1 ಪ್ರಸ್ತಾಪಿತ, ಖಚಿತ/ಬಂದದ್ದು ಎಂದು ಪರಿಗಣಿಸಿಲ್ಲ.'],
   [/^(\d+) stage\(s\) need progress review\.$/, '$1 ಹಂತಗಳ ಪ್ರಗತಿ ಪರಿಶೀಲಿಸಬೇಕು.'],
   [/^Accepted by the family \(approval (\d+)\)$/, 'ಕುಟುಂಬ ಒಪ್ಪಿದೆ (ಅನುಮೋದನೆ $1)'],
+  // Audit lines for gated actions, e.g. "approval 149: accept_loan (family) by agent:demo"
+  [/^approval (\d+): (\w+) \((\w+)\) by (.+)$/, (_, id, act, who, by) => `ಅನುಮೋದನೆ ${id}: ${human(act)} (${human(who)}), ${human(by)} ಕೋರಿದ್ದು`],
+  [/^approval (\d+): (\w+) via (\w+)$/, (_, id, act, how) => `ಅನುಮೋದನೆ ${id}: ${human(act)}, ${human(how)} ಮೂಲಕ`],
+  [/^approval (\d+): (\w+) is (\w+)$/, (_, id, act, st) => `ಅನುಮೋದನೆ ${id}: ${human(act)} ${human(st)}`],
+  [/^approval (\d+): payload changed$/, 'ಅನುಮೋದನೆ $1: ವಿವರ ಬದಲಾಗಿದೆ'],
+  [/^approval (\d+): staff tried to approve a family action$/, 'ಅನುಮೋದನೆ $1: ಕುಟುಂಬದ ಕ್ರಮವನ್ನು ಸಿಬ್ಬಂದಿ ಅನುಮೋದಿಸಲು ಯತ್ನಿಸಿದರು'],
+  [/^approval (\d+): (\w+)$/, (_, id, act) => `ಅನುಮೋದನೆ ${id}: ${human(act)}`],
+  [/^approval (\d+)$/, 'ಅನುಮೋದನೆ $1'],
 ]
 const REPLACE_KN = Object.entries({ ...NAME_KN, ...PHRASE_KN }).sort((a, b) => b[0].length - a[0].length)
 /** A person's or place's name, or a known data sentence, in Kannada where the demo knows it. */
 export function name(s: string | null | undefined) {
   if (!s || current !== 'kn') return s ?? ''
   let out = s
-  for (const [re, kn] of PATTERN_KN) if (re.test(out.trim())) out = out.trim().replace(re, kn)
+  for (const [re, kn] of PATTERN_KN) if (re.test(out.trim())) { const t = out.trim(); out = typeof kn === 'string' ? t.replace(re, kn) : t.replace(re, kn) }
   for (const [en, kn] of REPLACE_KN) if (out.includes(en)) out = out.split(en).join(kn)
   return out
 }

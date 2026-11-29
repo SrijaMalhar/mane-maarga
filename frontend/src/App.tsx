@@ -97,6 +97,7 @@ function Workspace() {
     return <AuthScreen mode={authState === 'bootstrap' ? 'bootstrap' : authState === 'offline' ? 'offline' : 'signin'}
       onRetry={() => setAuthState('checking')}
       onDemo={startDemo}
+      onTour={() => { setTourStep(0); startDemo(); window.location.hash = '#/tour' }}
       onBack={() => setEntered(false)}
       onAuthenticated={(tok, u) => { try { sessionStorage.setItem(TOKEN_KEY, tok) } catch { /* ignore */ } setToken(tok); setUser(u); setAuthState('ready') }} />
   }

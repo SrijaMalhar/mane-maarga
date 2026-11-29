@@ -358,8 +358,16 @@ html:lang(kn) .l-close-line { font-family: var(--font-kn-display); font-size: cl
 @keyframes flicker { 0% { opacity: .75; } 50% { opacity: 1; } 100% { opacity: .85; } }
 .auth-panel { background: var(--paper); padding: var(--s5) clamp(24px, 4vw, 56px); display: flex; flex-direction: column; }
 .auth-top { display: flex; justify-content: space-between; align-items: center; }
-.auth-form-wrap { margin: auto 0; display: grid; gap: var(--s4); max-width: 400px; width: 100%; padding: var(--s6) 0; }
+.auth-form-wrap { margin: auto 0; display: grid; gap: var(--s4); max-width: 440px; width: 100%; padding: var(--s6) 0; }
 .auth-form-wrap h1 { font-family: var(--font-display); font-weight: 450; font-size: 36px; color: var(--forest); }
+.auth-ctas { display: grid; gap: 10px; }
+.auth-fams { margin: var(--s2) 0 0; padding-top: var(--s5); border-top: 1px solid var(--line); }
+.auth-fams figcaption { font-size: 14px; color: var(--ink-2); }
+.auth-fams ul { list-style: none; padding: 0; margin: var(--s3) 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.auth-fams li { display: grid; gap: 2px; align-content: start; }
+.auth-fams img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--r-data); margin-bottom: 6px; background: var(--line); }
+.auth-fams b { font-size: 13.5px; font-weight: 650; }
+.auth-fams small { font-size: 12px; line-height: 1.35; color: var(--ink-3); }
 .auth-note { display: flex; gap: 8px; font-size: 12.5px; color: var(--ink-3); }
 .auth-note svg { flex-shrink: 0; margin-top: 3px; }
 

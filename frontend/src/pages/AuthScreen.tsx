@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { ArrowLeft, LockKeyhole, BookOpen } from 'lucide-react'
+import { ArrowLeft, ArrowRight, LockKeyhole, BookOpen } from 'lucide-react'
 import Mascot from '../components/Mascot'
 import DuskVillage from '../components/DuskVillage'
 import { Notice } from '../components/ui'
@@ -7,9 +7,17 @@ import { API_BASE, errorText, type AuthUser } from '../lib/api'
 import { LanguageSwitch, useI18n } from '../lib/i18n'
 import { tr } from '../lib/lang'
 
-type Props = { mode: 'signin' | 'bootstrap' | 'offline'; onAuthenticated: (token: string, user: AuthUser) => void; onRetry: () => void; onBack: () => void; onDemo: () => void }
+type Props = { mode: 'signin' | 'bootstrap' | 'offline'; onAuthenticated: (token: string, user: AuthUser) => void; onRetry: () => void; onBack: () => void; onDemo: () => void; onTour: () => void }
 
-export default function AuthScreen({ mode, onAuthenticated, onRetry, onBack, onDemo }: Props) {
+// Four of the demo's nine invented families, at four different points of the same path.
+const families = () => [
+  { img: '/demo/families/manjunath-plot.jpg', who: tr('Manjunath', 'ಮಂಜುನಾಥ್'), at: tr('plot pinned', 'ನಿವೇಶನ ಗುರುತಿಸಲಾಗಿದೆ') },
+  { img: '/demo/families/saroja-walls.jpg', who: tr('Saroja', 'ಸರೋಜಾ'), at: tr('walls, photo in review', 'ಗೋಡೆ, ಫೋಟೋ ಪರಿಶೀಲನೆಯಲ್ಲಿ') },
+  { img: '/demo/families/lakshmamma-roof.jpg', who: tr('Lakshmamma', 'ಲಕ್ಷ್ಮಮ್ಮ'), at: tr('roof, loan to approve', 'ಚಾವಣಿ, ಸಾಲಕ್ಕೆ ಒಪ್ಪಿಗೆ ಬೇಕು') },
+  { img: '/demo/families/gowramma-finishing.jpg', who: tr('Gowramma', 'ಗೌರಮ್ಮ'), at: tr('keys handed over', 'ಕೀಲಿ ಹಸ್ತಾಂತರ') },
+]
+
+export default function AuthScreen({ mode, onAuthenticated, onRetry, onBack, onDemo, onTour }: Props) {
   const { t } = useI18n()
   const [username, setUsername] = useState('')
   const [email, setEmail] = useState('')
@@ -50,7 +58,18 @@ export default function AuthScreen({ mode, onAuthenticated, onRetry, onBack, onD
             <>
               <h1>{tr('Explore Mane Maarga', 'ಮನೆ ಮಾರ್ಗವನ್ನು ನೋಡಿ')}</h1>
               <p className="lead">{tr("The demo runs on Karnataka's real PMAY-G figures, its real scheme rules and real villages. The families in it are invented, because real families' records are private. Everything stays in this browser tab.", 'ಡೆಮೊ ಕರ್ನಾಟಕದ ನಿಜವಾದ PMAY-G ಅಂಕಿಅಂಶ, ನಿಜವಾದ ಯೋಜನಾ ನಿಯಮ ಮತ್ತು ನಿಜವಾದ ಗ್ರಾಮಗಳ ಮೇಲೆ ನಡೆಯುತ್ತದೆ. ನಿಜವಾದ ಕುಟುಂಬಗಳ ದಾಖಲೆಗಳು ಖಾಸಗಿಯಾದ್ದರಿಂದ ಇದರಲ್ಲಿನ ಕುಟುಂಬಗಳು ಕಲ್ಪಿತ. ಎಲ್ಲವೂ ಈ ಬ್ರೌಸರ್ ಟ್ಯಾಬ್‌ನಲ್ಲೇ ಉಳಿಯುತ್ತದೆ.')}</p>
-              <button className="btn primary wide" onClick={onDemo}><BookOpen size={16} />{tr('Open the demo', 'ಡೆಮೊ ತೆರೆಯಿರಿ')}</button>
+              <div className="auth-ctas">
+                <button className="btn primary wide" onClick={onDemo}><BookOpen size={16} />{tr('Open the demo', 'ಡೆಮೊ ತೆರೆಯಿರಿ')}</button>
+                <button className="btn ghost wide" onClick={onTour}>{tr('Follow one family, step by step', 'ಒಂದು ಕುಟುಂಬವನ್ನು ಹಂತ ಹಂತವಾಗಿ ಅನುಸರಿಸಿ')} <ArrowRight size={16} /></button>
+              </div>
+              <figure className="auth-fams">
+                <figcaption>{tr('Inside: nine families around Magadi, Bidadi and Kanakapura, each at a different stage.', 'ಒಳಗೆ: ಮಾಗಡಿ, ಬಿಡದಿ ಮತ್ತು ಕನಕಪುರದ ಸುತ್ತಲಿನ ಒಂಬತ್ತು ಕುಟುಂಬಗಳು, ಪ್ರತಿಯೊಂದೂ ಬೇರೆ ಹಂತದಲ್ಲಿ.')}</figcaption>
+                <ul>
+                  {families().map(f => (
+                    <li key={f.who}><img src={f.img} alt="" /><b>{f.who}</b><small>{f.at}</small></li>
+                  ))}
+                </ul>
+              </figure>
               <details className="auth-details">
                 <summary>{tr('Running your own server?', 'ನಿಮ್ಮದೇ ಸರ್ವರ್ ನಡೆಸುತ್ತಿದ್ದೀರಾ?')}</summary>
                 <p>{tr(<>The API at <code>{API_BASE}</code> isn't responding. Start it with <code>docker compose up --build</code>, then <button className="link-btn" onClick={onRetry}>try again</button>.</>, <><code>{API_BASE}</code> ನಲ್ಲಿನ API ಉತ್ತರಿಸುತ್ತಿಲ್ಲ. <code>docker compose up --build</code> ಮೂಲಕ ಆರಂಭಿಸಿ, ನಂತರ <button className="link-btn" onClick={onRetry}>ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ</button>.</>)}</p>

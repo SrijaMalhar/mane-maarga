@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type ChangeEvent } from 'react'
-import { AlertTriangle, Camera, CheckCircle2, Clock3, Copy, Hammer, ImagePlus, MapPin, RotateCcw, ShieldCheck } from 'lucide-react'
-import HouseStages from '../components/HouseStages'
+import { AlertTriangle, Camera, CheckCircle2, Clock3, Copy, Hammer, MapPin, RotateCcw, ShieldCheck } from 'lucide-react'
+import House from '../components/House'
 import PlotPanel from '../components/PlotPanel'
 import ProgressShare from '../components/ProgressShare'
 import SiteVisits from '../components/SiteVisits'
@@ -8,7 +8,7 @@ import { CasePicker, Dialog, Empty, Notice, PageHead, Skeleton, Tag } from '../c
 import { type CaseItem, type Evidence, type Stage, type StageStatus } from '../lib/api'
 import { href, useApp } from '../lib/app-context'
 import { useI18n } from '../lib/i18n'
-import { samplePhoto } from '../lib/demo'
+import { familyPhoto, photoCredit } from '../lib/demo'
 import type { Checks } from '../lib/photo-check'
 import { dateShort, inr } from '../lib/format'
 import type { Client } from '../lib/api'
@@ -26,6 +26,7 @@ export default function Construction({ initialCase }: { initialCase?: number }) 
   const { cases } = useApp()
   const { t } = useI18n()
   const [caseId, setCaseId] = useState<number | null>(initialCase ?? null)
+  useEffect(() => { if (initialCase) setCaseId(initialCase) }, [initialCase])
   useEffect(() => { if (!caseId && cases.length) setCaseId((cases.find(c => c.status === 'construction') ?? cases[0]).id) }, [cases, caseId])
   const c = cases.find(x => x.id === caseId) ?? null
   const [view, setView] = useState<'family' | 'visits'>('family')
@@ -101,17 +102,6 @@ function CheckRows({ c }: { c: Checks }) {
   )
 }
 
-function Thumb({ e, onOpen }: { e: Evidence; onOpen: () => void }) {
-  const { api } = useApp()
-  const url = usePhoto(api, e.id)
-  return (
-    <button className={`ev-thumb ev-${e.verification_status}`} onClick={onOpen} aria-label={`Open photo ${e.original_name}, ${PHOTO_STATUS[e.verification_status] ?? e.verification_status}`}>
-      {url ? <img src={url} alt="" /> : <span className="ev-ph" />}
-      {e.verification_status === 'pending_review' && (e.checks?.flags.length ?? 0) > 0 && <span className="ev-warn" aria-hidden><AlertTriangle size={12} />{e.checks!.flags.length}</span>}
-      <span className="ev-badge">{PHOTO_STATUS[e.verification_status] ?? e.verification_status}</span>
-    </button>
-  )
-}
 
 /** A person looks at the photo and decides. The system never judges the image. */
 function ReviewPhoto({ e, stage, onClose, onDone }: { e: Evidence; stage: Stage; onClose: () => void; onDone: (msg: string) => void }) {
@@ -134,6 +124,7 @@ function ReviewPhoto({ e, stage, onClose, onDone }: { e: Evidence; stage: Stage;
         <div className="ev-left">
           <div className={`ev-pair${match && matchUrl ? ' two' : ''}`}>
             <figure className="ev-big">{url ? <img src={url} alt={`Site photo for ${stage.stage_name}: ${e.original_name}`} /> : <Skeleton lines={8} />}{match && <figcaption>This photo</figcaption>}</figure>
+            {photoCredit(e.sample_url) && !match && <p className="ev-credit"><a href={photoCredit(e.sample_url)!} target="_blank" rel="noreferrer">Photo: urbzoo, CC BY 2.0 (Wikimedia Commons)</a></p>}
             {match && matchUrl && <figure className="ev-big match"><img src={matchUrl} alt={`The same picture already filed for ${match.who}`} /><figcaption>Already on file: {match.who}, {match.stage_name.toLowerCase()} ({match.village})</figcaption></figure>}
           </div>
           {e.checks && (
@@ -169,6 +160,30 @@ function ReviewPhoto({ e, stage, onClose, onDone }: { e: Evidence; stage: Stage;
         </div>
       </div>
     </Dialog>
+  )
+}
+
+/** The one photo that shows where this family's house stands today. */
+function SitePhoto({ e, url, stage, onOpen }: { e?: Evidence; url?: string | null; stage?: Stage; onOpen?: () => void }) {
+  const { api } = useApp()
+  const loaded = usePhoto(api, e?.id ?? -1)
+  const src = e ? loaded : url
+  const credit = photoCredit(e?.sample_url ?? url)
+  const flags = e?.checks?.flags.length ?? 0
+  const state = e ? (PHOTO_STATUS[e.verification_status] ?? e.verification_status) : null
+  return (
+    <figure className="site-photo">
+      <div className="site-frame">
+        {src ? <img src={src} alt={stage ? `Latest site photo: ${stage.stage_name}` : 'The family’s home or plot today'} /> : <span className="ev-ph" />}
+        {state && <span className={`site-state ev-${e!.verification_status}`}>{flags > 0 && e!.verification_status === 'pending_review' ? <><AlertTriangle size={14} />{flags} warning{flags > 1 ? 's' : ''}</> : state}</span>}
+        {onOpen && <button className="site-open" onClick={onOpen}>{e?.verification_status === 'pending_review' ? 'Review this photo' : 'Open'}</button>}
+      </div>
+      <figcaption>
+        {e?.checks?.where.distance_m != null && <span><MapPin size={13} aria-hidden />{fmtDist(e.checks.where.distance_m)} from the plot pin</span>}
+        {e?.checks?.when.taken_at && <span><Clock3 size={13} aria-hidden />{fmtWhen(e.checks.when.taken_at)}</span>}
+        {credit && <a href={credit} target="_blank" rel="noreferrer">Photo: urbzoo, CC BY 2.0</a>}
+      </figcaption>
+    </figure>
   )
 }
 
@@ -209,7 +224,16 @@ function CaseBuild({ c }: { c: CaseItem }) {
   if (stages.length === 0) {
     return (
       <>
-        <div className="panel">
+        <div className={c.site_photo_url ? 'build-pre' : 'panel'}>
+          {c.site_photo_url && (
+            <section className="build-hero photo">
+              <SitePhoto url={c.site_photo_url} />
+              <div>
+                <p className="build-stage">{/plot/.test(c.site_photo_url) ? 'The plot today' : 'Where the family lives today'}</p>
+                <p className="build-sub">{t(`status.${c.status}` as never)}. Building has not started; the first stage photo will appear here.</p>
+              </div>
+            </section>
+          )}
           <Empty title={t('case.noStages')} sub={Number(c.estimated_cost) > 0 ? `Create the four standard stages, costed from the ${inr(c.estimated_cost)} estimate. The split is illustrative — adjust to the sanction order.` : 'Add a construction cost estimate to the case first, so each stage can be costed.'}
             action={canEdit && Number(c.estimated_cost) > 0 ? <button className="btn primary" onClick={createPlan} disabled={busy}><Hammer size={16} />{busy ? 'Creating…' : 'Create stage plan'}</button> : undefined} />
         </div>
@@ -219,15 +243,24 @@ function CaseBuild({ c }: { c: CaseItem }) {
   }
 
   const doneCount = stages.filter(s => ['verified', 'completed'].includes(s.status)).length
+  const level = doneCount === 0 ? (stages.some(s => s.status === 'in_progress') ? 1 : 0) : Math.min(5, 1 + Math.round((doneCount / stages.length) * 4))
   const pct = Math.round((doneCount / stages.length) * 100)
+  const byNewest = (st: Stage) => evidence.filter(e => e.stage_id === st.id).sort((a, b) => String(b.uploaded_at).localeCompare(String(a.uploaded_at)))
+  const active = stages.find(st => !['verified', 'completed'].includes(st.status))
+  const current = (() => {
+    if (active) { const ev = byNewest(active); const e = ev.find(x => x.verification_status === 'pending_review') ?? ev[0]; if (e) return { e, st: active } }
+    for (const st of [...stages].reverse()) { const e = byNewest(st).find(x => x.verification_status === 'accepted'); if (e) return { e, st } }
+    return null
+  })()
 
   return (
     <div className="build">
-      <section className="build-hero panel">
-        <HouseStages done={doneCount} total={stages.length} />
+      <section className={`build-hero panel${current ? ' photo' : ''}`}>
+        {current ? <SitePhoto e={current.e} stage={current.st} onOpen={() => setOpen(current.e.id)} /> : <House level={level} size={300} label={`House drawing at ${pct}% complete`} />}
         <div>
           <p className="build-pct">{pct}<span>%</span></p>
           <p className="muted">{doneCount} of {stages.length} stages verified or complete</p>
+          {current && <p className="build-stage">{active ? `Now: ${current.st.stage_name.toLowerCase()}` : 'Finished'}</p>}
           <p className="fine">A stage counts once a reviewer has accepted a site photo and marked it verified. The software never judges a photo; a person does.</p>
           <ol className="ev-flow" aria-label="How a stage is verified"><li><Camera size={15} aria-hidden />Field officer adds a site photo</li><li><ShieldCheck size={15} aria-hidden />Reviewer accepts it or asks for a retake</li><li><CheckCircle2 size={15} aria-hidden />Stage marked verified; the photo moves to the next stage</li></ol>
         </div>
@@ -246,12 +279,11 @@ function CaseBuild({ c }: { c: CaseItem }) {
                 </label>
               )}
               <div className="stage-ev">
-                {ev.length > 0 && <div className="ev-row">{ev.slice(0, 3).map(e => <Thumb key={e.id} e={e} onOpen={() => setOpen(e.id)} />)}</div>}
                 {(() => {
                   const accepted = ev.some(e => e.verification_status === 'accepted')
                   const pending = ev.find(e => e.verification_status === 'pending_review')
                   const retake = ev.find(e => e.verification_status === 'retake')
-                  if (s.status === 'verified' || s.status === 'completed') return <p className="ev-next done"><CheckCircle2 size={15} aria-hidden />Verified against {ev.filter(e => e.verification_status === 'accepted').length || 'an'} accepted photo</p>
+                  if (s.status === 'verified' || s.status === 'completed') { const a = ev.find(e => e.verification_status === 'accepted'); return <p className="ev-next done"><CheckCircle2 size={15} aria-hidden />Verified against an accepted photo{a && <button className="link-btn" onClick={() => setOpen(a.id)}>View photo</button>}</p> }
                   if (pending) return canEdit ? <button className={`btn small${pending.checks?.flags.length ? ' danger-outline' : ''}`} onClick={() => setOpen(pending.id)}>{pending.checks?.flags.length ? <><AlertTriangle size={15} />Review: {pending.checks.flags.length} warning{pending.checks.flags.length > 1 ? 's' : ''}</> : 'Review the photo'}</button> : <p className="ev-next">Waiting for review</p>
                   if (accepted) return canEdit ? <button className="btn primary small" onClick={() => setStatus(s, 'verified')}><ShieldCheck size={15} />Mark verified</button> : <p className="ev-next">Photo accepted</p>
                   if (retake) return <p className="ev-next warn">Retake asked: {retake.review_note}</p>
@@ -260,10 +292,7 @@ function CaseBuild({ c }: { c: CaseItem }) {
                 {canEdit && s.status !== 'verified' && s.status !== 'completed' && (
                   <div className="ev-add">
                     <label className="link-btn"><Camera size={14} />Add photo<input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={e => upload(s, e)} /></label>
-                    {demo && samplePhoto(c.village, s.stage_code) && <>
-                      <button className="link-btn" onClick={() => sample(s, 'good')}><ImagePlus size={14} />Sample photo</button>
-                      <button className="link-btn warn" onClick={() => sample(s, 'problem')}><AlertTriangle size={14} />Problem photo</button>
-                    </>}
+                    {demo && s.status === 'in_progress' && familyPhoto(c.id === 5 ? 1 : 5, s.stage_code) && <button className="link-btn warn" onClick={() => sample(s, 'problem')}><AlertTriangle size={14} />Problem photo</button>}
                   </div>
                 )}
               </div>

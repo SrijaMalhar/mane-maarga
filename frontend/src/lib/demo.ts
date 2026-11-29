@@ -10,13 +10,14 @@
 import type { AuthUser, Client } from './api'
 import { ApiError } from './api'
 
-const KEY = 'mm_demo_store_v4'
+const KEY = 'mm_demo_store_v5'
 const now = () => new Date().toISOString()
 
 /* The same PMAY-G Karnataka rule pack the API reads, synced from backend/app/engine/rules_data (see scripts/sync-rules.mjs). */
 import { formatINR } from './money'
 import KA_PMAYG from '../generated/rules/KA__pmayg__2024-25.json'
 import { evaluate, fingerprint, readExif } from './photo-check'
+import CREDITS from './photo-credits.json'
 const amount = (key: string) => KA_PMAYG.amounts.find(a => a.key === key)!
 const PACK = {
   pack_id: KA_PMAYG.pack_id,
@@ -53,7 +54,7 @@ function seed(): Store {
     // Sample plot pins: the three families with site photos sit on the pins the photos were drawn for; neighbours a little apart.
     const pin = PLOT_PIN[String(v).toLowerCase()]
     const own = [1, 5, 7].includes(id) ? 0 : (id % 5 + 1) * 0.0011
-    s.cases.push({ id, beneficiary_name: n, village: v, taluk: t, phone_last4: id === 1 ? '7310' : '', status: st, estimated_cost: est, sanctioned_amount: sanc, existing_loan: loan, gap_amount: Math.max(0, est - sanc), consent_status: n.startsWith('Thimmaiah') ? 'pending' : 'given', notes, plot_lat: pin ? +(pin[0] + own).toFixed(6) : null, plot_lon: pin ? +(pin[1] - own).toFixed(6) : null, created_at: now() })
+    s.cases.push({ id, site_photo_url: st === 'construction' || st === 'completed' ? null : homePhoto(id), beneficiary_name: n, village: v, taluk: t, phone_last4: id === 1 ? '7310' : '', status: st, estimated_cost: est, sanctioned_amount: sanc, existing_loan: loan, gap_amount: Math.max(0, est - sanc), consent_status: n.startsWith('Thimmaiah') ? 'pending' : 'given', notes, plot_lat: pin ? +(pin[0] + own).toFixed(6) : null, plot_lon: pin ? +(pin[1] - own).toFixed(6) : null, created_at: now() })
     if (!n.startsWith('Thimmaiah')) s.consent.push({ id: s.seq++, case_id: id, consent_given: true, consent_scope: 'case_processing', consent_text_version: 'v1', recorded_by: 'demo_visitor', notes: '', recorded_at: now() })
   })
   const doc = (case_id: number, name: string, lines: string[], status = 'pending') => { const id = s.seq++; s.docs.push({ id, case_id, original_name: name, content_type: 'application/pdf', size_bytes: 700 + lines.join('').length, verification_status: status, uploaded_by: 'demo_visitor', uploaded_at: now() }); s.docText[id] = lines; return id }
@@ -75,7 +76,10 @@ function seed(): Store {
       // Verified stages carry the accepted photo that allowed it.
       if (i < done) {
         const day = `2026-${String(8 + i).padStart(2, '0')}-1${i + 1}T09:30:00+00:00` // a day after the photo was taken
-        s.evidence.push({ id: s.seq++, case_id: cid, stage_id: st.id, original_name: `${code}-site.jpg`, caption: '', sample_url: samplePhoto(s.cases[cid - 1].village, code as string), verification_status: 'accepted', uploaded_by: 'field_officer_magadi', uploaded_at: day, reviewed_by: 'field_supervisor', review_note: '', reviewed_at: day })
+        s.evidence.push({ id: s.seq++, case_id: cid, stage_id: st.id, original_name: `${code}-site.jpg`, caption: '', sample_url: familyPhoto(cid, code as string), verification_status: 'accepted', uploaded_by: 'field_officer_magadi', uploaded_at: day, reviewed_by: 'field_supervisor', review_note: '', reviewed_at: day })
+      } else if (i === done) {
+        // The stage being built now: the field officer's latest photo, waiting for a reviewer.
+        s.evidence.push({ id: s.seq++, case_id: cid, stage_id: st.id, original_name: `${code}-site.jpg`, caption: '', sample_url: familyPhoto(cid, code as string), taken_override: new Date(Date.now() - 3 * 3600e3).toISOString(), verification_status: 'pending_review', uploaded_by: 'field_officer_magadi', uploaded_at: now(), reviewed_by: null, review_note: '', reviewed_at: null })
       }
     })
   })
@@ -98,12 +102,19 @@ function save() { try { sessionStorage.setItem(KEY, JSON.stringify(store)) } cat
 export function resetDemo() { store = seed(); save(); blobs.clear() }
 /** Sample site photos: drawings bundled with the demo, one per standard stage. */
 const PLOT_PIN: Record<string, [number, number]> = { hosahalli: [12.942, 77.215], bidadi: [12.796, 77.3905], kudur: [13.049, 77.147], harohalli: [12.683, 77.474] }
-const SAMPLE_STAGE: Record<string, string> = { plinth: 'plinth', lintel: 'walls', roof: 'roof', finish: 'finishing' }
-const SAMPLE_PLOTS = ['hosahalli', 'bidadi', 'kudur']
-/** The drawn sample photo for a village's plot and a stage; villages without their own drawings use Bidadi's. */
-export function samplePhoto(village: string, stageCode: string, plot?: string) {
-  const v = plot ?? (SAMPLE_PLOTS.includes(village.toLowerCase()) ? village.toLowerCase() : 'bidadi')
-  return SAMPLE_STAGE[stageCode] ? `/demo/site-${v}-${SAMPLE_STAGE[stageCode]}.jpg` : null
+/* Real site photos for the demo families: CC BY 2.0 photographs of Konkan village houses by urbzoo
+   (Wikimedia Commons), one set per family, credited in public/demo/families/CREDITS.md. */
+const FAMILY: Record<number, string> = { 1: 'lakshmamma', 2: 'nagaraju', 3: 'shivamma', 4: 'manjunath', 5: 'gowramma', 6: 'ravi', 7: 'saroja', 8: 'thimmaiah', 9: 'kamala' }
+const STAGE_PHOTO: Record<string, string> = { plinth: 'plinth', lintel: 'walls', roof: 'roof', finish: 'finishing' }
+const photoUrl = (key: string) => ((CREDITS as Record<string, string>)[key] ? `/demo/families/${key}.jpg` : null)
+/** This family's own photo of a stage, if the demo has one. */
+export const familyPhoto = (caseId: number, stageCode: string) => photoUrl(`${FAMILY[caseId]}-${STAGE_PHOTO[stageCode]}`)
+/** The family's home or plot today, for families who have not started building. */
+const homePhoto = (caseId: number) => photoUrl(`${FAMILY[caseId]}-home`) ?? photoUrl(`${FAMILY[caseId]}-plot`)
+/** Where a demo photo came from, for the credit line under it. */
+export function photoCredit(url: string | null | undefined) {
+  const key = url?.match(/\/demo\/families\/([\w-]+)\.jpg$/)?.[1]
+  return key ? (CREDITS as Record<string, string>)[key] ?? null : null
 }
 
 /** Reads GPS, time and the fingerprint once per photo, from the file itself. */
@@ -406,9 +417,8 @@ function routes(s: Store): Array<[string, RegExp, Handler]> {
       const c = caseOr404(m[1]); const st = s.stages.find(x => x.id === Number(m[2]) && x.case_id === c.id); if (!st) throw new ApiError('Case or stage not found', 404)
       const f = b.__file as File | undefined
       if (f && !['image/jpeg', 'image/png', 'image/webp'].includes(f.type)) throw new ApiError('Evidence must be JPEG, PNG or WebP', 415)
-      // Demo samples: 'good' is this plot's own drawing, taken just now; 'problem' is another family's photo, re-sent.
-      const own = String(c.village).toLowerCase()
-      const sample_url = f ? undefined : b.sample === 'problem' ? samplePhoto(c.village, st.stage_code, own === 'kudur' ? 'hosahalli' : 'kudur') : samplePhoto(c.village, st.stage_code)
+      // Demo samples: 'good' is this family's own photo, taken just now; 'problem' is Gowramma's old photo of the same stage, re-sent.
+      const sample_url = f ? undefined : b.sample === 'problem' ? familyPhoto(c.id === 5 ? 1 : 5, st.stage_code) : familyPhoto(c.id, st.stage_code)
       if (!f && !sample_url) throw new ApiError('No sample photo for this stage', 404)
       const e: Row = { id: s.seq++, case_id: c.id, stage_id: st.id, original_name: f ? f.name : b.sample === 'problem' ? `IMG_${4000 + s.seq}.jpg` : `${st.stage_code}-site.jpg`, caption: '', sample_url, taken_override: !f && b.sample !== 'problem' ? new Date(Date.now() - 2 * 3600e3).toISOString() : undefined, verification_status: 'pending_review', uploaded_by: f ? 'demo_visitor' : 'field_officer_magadi', uploaded_at: now(), reviewed_by: null, review_note: '', reviewed_at: null }
       if (f) blobs.set(e.id, f)

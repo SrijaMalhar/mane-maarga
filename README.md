@@ -10,8 +10,6 @@
 
 Mane Maarga helps case workers take rural families in Karnataka from their first housing-assistance record to their front door, keeping documents, money and construction stages in one record that anyone can check.
 
-<img src="docs/assets/hero.jpg" width="100%" alt="A finished single-storey home with earthen walls and a sloped roof on a green lawn among trees" />
-
 <p>
 <img alt="React" src="https://img.shields.io/badge/React_18-1F3D2F?style=flat-square&logo=react&logoColor=F6F1E7" />
 <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-1F3D2F?style=flat-square&logo=typescript&logoColor=F6F1E7" />
@@ -23,7 +21,7 @@ Mane Maarga helps case workers take rural families in Karnataka from their first
 <img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-C9A03A?style=flat-square" />
 </p>
 
-[Live preview](https://mane-maarga.vercel.app) · [Run it locally](#run-it-locally) · [Screenshots](#screenshots) · [Responsible AI](#responsible-ai)
+[Live preview](https://mane-maarga.vercel.app) · [Run it locally](#run-it-locally) · [Responsible AI](#responsible-ai)
 
 </div>
 
@@ -31,39 +29,20 @@ Mane Maarga helps case workers take rural families in Karnataka from their first
 
 ## Live demo
 
-- **Live preview:** open [mane-maarga.vercel.app](https://mane-maarga.vercel.app), choose **Access the platform**, then **Explore with sample data**. No server is needed: a clearly labelled demo mode runs the workspace in your browser with invented “(sample)” families, using the same rules as the API (money ladder, 30% cap, no double counting). Nothing leaves the browser tab.
+- **Try it:** open [mane-maarga.vercel.app](https://mane-maarga.vercel.app) and choose **Follow one family from first visit to keys**, or **Access the platform → Open the demo**. A labelled demo mode runs the whole workspace in your browser with the same rules as the API. Nothing leaves the tab.
+- **What's real:** Karnataka's PMAY-G figures (Lok Sabha and PIB), the scheme rules (17 cited clauses), the taluks and villages, and the site photos (real Konkan village houses, CC BY 2.0). The families are invented, because real beneficiaries' records are private.
 - **Full stack:** to sign in against the real API with document text extraction, [run it locally](#run-it-locally).
-- **What's real:** Karnataka's PMAY-G figures (Lok Sabha and PIB), the scheme rules (17 cited clauses), the taluks and villages. The families are invented, because real beneficiaries' records are private.
-- **What to explore:** add a family → upload a land record → compare the extracted fields with the case → check the money ladder → open **Intelligence** and choose **Run the agent** to watch it plan, call tools and pass the citation guard.
-
-<div align="center">
-<img src="docs/assets/demo.gif" width="880" alt="A 39-second story in four chapters with Kannada title cards: 3,62,342 Karnataka houses unfinished; ಕೇಳು, the intake asked aloud in Kannada; ಪರಿಶೀಲಿಸು, a land record checked against the case with a red-pen mismatch; ಲೆಕ್ಕ, the money ladder recomputing as savings and the scheme loan are added; ಒಪ್ಪಿಗೆ, the family approving a ₹70,000 loan on their phone with a one-time code" />
-<br /><sub>Recorded from the running app. Karnataka figures, scheme rules and villages are real and cited; the families are invented to protect privacy.</sub>
-</div>
-
-### The whole process, step by step
 
 <div align="center">
 <img src="docs/assets/tour.gif" width="760" alt="The guided tour: nine illustrated steps from Karnataka's 3,62,342 unfinished houses, through a Kannada home visit, consent, papers checked in red pen, the money ladder with cited amounts, the family's one-time code, site photo checks, the flight recorder, to keys handed over; three steps jump into the live app with the relevant part ringed" />
-<br /><sub>Landing page → <b>Follow one family from first visit to keys</b>. Nine steps, each with its own illustration and the real rule or figure behind it (clause IDs link to Lok Sabha, PIB and CAG documents). <b>Show me in the app</b> opens the real page with that part ringed, and a tour bar walks you to the next step.</sub>
+<br /><sub>The guided tour: one family, nine steps, each with the real rule or figure behind it. <b>Show me in the app</b> opens the real page with that part ringed.</sub>
 </div>
 
 ## Why it exists
 
-> Mane Maarga brings the housing-assistance journey into one transparent workflow, from identifying a beneficiary and verifying documents to financial planning, construction progress and completion.
->
-> It's designed for rural accessibility and accountability. Administrators make better-informed decisions, and the family stays at the centre of the process.
+As on 7 Aug 2025, Karnataka had sanctioned 5,20,862 PMAY-G houses and completed 1,58,520 of them: **30.4%, against 73.4% across India**. That leaves **3,62,342 sanctioned houses not yet finished** ([Lok Sabha Q. 3722](https://eparlib.sansad.in/bitstream/123456789/2995468/1/AU3722_13vkmB.pdf)). A sanction is not a home.
 
-**The problem, in public figures.** As on 7 Aug 2025, Karnataka had sanctioned 5,20,862 PMAY-G houses and completed 1,58,520 of them: **30.4%, against 73.4% across India**. That leaves **3,62,342 sanctioned houses not yet finished** ([Lok Sabha Q. 3722](https://eparlib.sansad.in/bitstream/123456789/2995468/1/AU3722_13vkmB.pdf)). A sanction is not a home.
-
-<div align="center">
-<img src="docs/assets/screenshots/karnataka-figures.png" width="640" alt="Karnataka PMAY-G figures: 3,62,342 sanctioned houses not yet finished; 30.4% completion against 73.4% across India; sanctions growing faster than completions from Dec 2022 to Aug 2025, each figure linked to Lok Sabha or PIB" />
-<br /><sub>From <code>backend/app/public_data/ka_pmayg_progress.json</code>: every figure links to the Lok Sabha answer or PIB document it came from, and derived numbers are computed in code.</sub>
-</div>
-
-Under PMAY-G, a family in the plains receives ₹1.20 lakh, released in instalments after each construction stage is verified. The bills come due before the instalment arrives, and that timing gap is where families stall. Mane Maarga shows the gap stage by stage. It keeps confirmed, proposed and estimated money separate, so none of it is counted twice.
-
-Every rule and rupee comes from a dated, cited rule pack. [PROBLEM.md](PROBLEM.md) maps each part of the problem to its evidence, the feature that answers it, and where to see it.
+Under PMAY-G, a family in the plains receives ₹1.20 lakh, released in instalments after each construction stage is verified. The bills come due before the instalment arrives, and that timing gap is where families stall. Mane Maarga shows the gap stage by stage, keeps confirmed, proposed and estimated money apart so nothing is counted twice, and takes every rule and rupee from a dated, cited rule pack. [PROBLEM.md](PROBLEM.md) maps each part of the problem to its evidence and the feature that answers it.
 
 ## What only Mane Maarga does
 
@@ -72,85 +51,25 @@ Every rule and rupee comes from a dated, cited rule pack. [PROBLEM.md](PROBLEM.m
 | **Money ladder** | Shows the cash a family must find before each instalment arrives, kept apart from the gap no scheme covers. | Financial planning |
 | **Rules with receipts** | Every amount and eligibility rule has a clause ID, Kannada and English text, and its government source. Missing facts give "needs information", never a guess. | Every amount in the app |
 | **The family says yes** | Payments, loans, submissions and document sharing wait for the family's one-time code, on a Kannada page that says what, how much and to whom. | Case file → Approvals |
+| **Site photo checks** | Each stage is proven by a site photo, checked against the family's plot pin (GPS), its capture time, and every other photo on file. A person decides; accepting a flagged photo needs a written reason. | Construction |
+| **Flight recorder** | Every agent step is sealed into a SHA-256 chain, so an edited record is caught at the exact step. Replay runs the reads again to show whether the advice still holds. | Flight recorder |
 | **No invented numbers** | The assistant picks tools; code does the arithmetic. An answer with a rupee figure it cannot trace is withheld. | Intelligence → Run the agent |
-| **A Kannada voice** | Intake questions in everyday spoken Kannada, recorded in a warm voice; families can answer by talking. | Intelligence → Conversational intake |
-| **Flight recorder** | Every agent step is sealed into a SHA-256 chain. Edit any stored step and the recorder shows exactly where the seal broke. Replay runs the reads again to show whether the advice still holds. | Flight recorder |
-| **Site photo checks** | Every construction photo is checked against the family's plot pin (GPS distance), its capture time, and every other photo on file (same picture sent for another family). A person still decides; accepting a flagged photo needs a written reason. | Construction → Problem photo |
+| **A Kannada voice** | Intake questions in everyday spoken Kannada, recorded in a warm human voice; families can answer by talking. | Intelligence, landing page |
 | **Red-pen document checks** | Land records are compared with the case field by field; a reviewer decides on every mismatch. | Verification |
-| **The family watches it go up** | A no-login page in Kannada, opened from a QR code, SMS or WhatsApp: a real photo of a village home at the stage reached, what is happening now, each stage with its accepted photos, then and now. It refreshes itself, says what is new since the family last looked, and works offline with the last copy. Only verified work, never money or documents. | Construction → For the family |
+| **The family watches it go up** | A no-login page in Kannada, opened from a QR code, SMS or WhatsApp: a real photo of their own house as it stands today, what is happening now, each stage with its accepted photos, then and now. It refreshes itself, says what is new since the family last looked, and works offline with the last copy. Only verified work, never money or documents. | Construction → For the family |
 | **The plot, exactly** | A satellite map of the plot with India Post's DIGIPIN for its 4 m square, the survey number from the land record, and every site photo where it was taken. | Construction → the map |
 | **Site visits** | Every pinned plot on one map with what it needs today, and the shortest order to visit them (exact up to 12 plots), handed to Google Maps by two-wheeler. | Construction → Site visits |
 
-<div align="center">
-<img src="docs/assets/screenshots/landing-voice.png" width="640" alt="The landing page voice section: the recorded Kannada intake questions playing in order with example answers, the current line highlighted with its English meaning, and a live waveform" />
-<br /><sub>On the landing page, the Kannada intake plays as a short conversation in the recorded voice.</sub>
-</div>
-
-## Screenshots
-
-### Three pages, three answers
-
-Each working page opens on the one sentence a field officer needs, with the figures behind it beside it.
-
-<div align="center">
-
-<img src="docs/assets/screenshots/dashboard.png" width="560" alt="Overview: 5 families need a decision from you today; the six-stage journey; each family listed with the one action it needs, such as Record consent or Plan the gap" />
-<br /><sub><b>Overview.</b> Who needs a decision today, and the one thing to do for each.</sub>
-
-<img src="docs/assets/screenshots/financial-planning.png" width="560" alt="Financial planning: Lakshmamma needs ₹2,18,000 in hand before the finishing instalment arrives; the money ladder by construction stage with the tightest stage marked" />
-<br /><sub><b>Financial planning.</b> The cash a family must find before each instalment, computed in code from cited rules.</sub>
-
-<img src="docs/assets/screenshots/verification.png" width="560" alt="Verification desk: 1 of 3 fields differ from the case file; the village name struck through in red pen; decision buttons" />
-<br /><sub><b>Verification.</b> The land record against the case file, field by field. A person decides.</sub>
-
-</div>
-
-### The family approves, on their own phone
-
-<div align="center">
-<img src="docs/assets/screenshots/family-approval.png" width="640" alt="Three phone screens in Kannada: the loan the family is asked to accept with the amount and lender, the one-time code entry, and the confirmation that it was done" />
-<br /><sub>Money, loans, submissions and document sharing wait for the family's one-time code. The page says in Kannada what will happen, how much, and to whom. In the demo the SMS is simulated and pops up on the phone.</sub>
-</div>
-
-### The family watches their house go up
-
-<div align="center">
-<img src="docs/assets/screenshots/family-progress.png" width="640" alt="Three phone screens of the family's progress page in Kannada with English below: a green banner saying the roof is new since the family last looked, an example photo of a small brick village house under a new sheet roof marked Roof done, the four stage photos with three done, and 75 percent built; what is happening now and the stage timeline with done dates and accepted photos; then and now, a slider between the plinth photo and the roof photo, and buttons to send the page to family on WhatsApp" />
-<br /><sub>The officer verifies the roof; the next time Lakshmamma opens her page it says so. The link comes from a QR code on the officer's phone, an SMS or WhatsApp. It shows verified work only, never money, documents or her phone number, and the case worker can switch it off.</sub>
-</div>
-
-
-#### Four real homes, stage by stage
-
-The house on Construction and on the family's page is a real photo of a poor rural home at the stage reached, not a drawing: one storey, a small footprint, laterite or brick walls, a sheet or tile roof. Each is labelled as an example, never the family's own house. Why these four, and the ones turned down: [docs/STAGE_PHOTOS.md](docs/STAGE_PHOTOS.md).
-
-<div align="center">
-<table><tr><td align="center" valign="bottom"><a href="https://commons.wikimedia.org/wiki/File:Konkan_-_Songiri_Village_-_Ratnagiri_District_-_Part_1_20151217_(23889167652).jpg"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Konkan_-_Songiri_Village_-_Ratnagiri_District_-_Part_1_20151217_%2823889167652%29.jpg/330px-Konkan_-_Songiri_Village_-_Ratnagiri_District_-_Part_1_20151217_%2823889167652%29.jpg" width="180" alt="A small laterite plinth filled with red earth, cut blocks stacked at one corner" /></a><br /><b>Plinth</b> · ತಳಪಾಯ</td><td align="center" valign="bottom"><a href="https://commons.wikimedia.org/wiki/File:Construction-work.jpg"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/be/Construction-work.jpg/330px-Construction-work.jpg" width="180" alt="Bare laterite block walls at window height with no roof yet" /></a><br /><b>Walls</b> · ಗೋಡೆಗಳು</td><td align="center" valign="bottom"><a href="https://commons.wikimedia.org/wiki/File:Concrete_Brick_House_Construction_Sasatgre_Oct24_A7CR_03727.jpg"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d8/Concrete_Brick_House_Construction_Sasatgre_Oct24_A7CR_03727.jpg/330px-Concrete_Brick_House_Construction_Sasatgre_Oct24_A7CR_03727.jpg" width="180" alt="A one-room unplastered brick house under a new metal sheet roof" /></a><br /><b>Roof</b> · ಛಾವಣಿ</td><td align="center" valign="bottom"><a href="https://commons.wikimedia.org/wiki/File:Indian_village_home.jpg"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/fe/Indian_village_home.jpg/330px-Indian_village_home.jpg" width="180" alt="A finished whitewashed village home with a clay tile roof and a thatched veranda" /></a><br /><b>Home ready</b> · ಮನೆ ಸಿದ್ಧ</td></tr></table>
-<sub>Photos via Wikimedia Commons: plinth, Songiri, Ratnagiri district, by urbzoo (CC BY 2.0); walls, Maharashtra, by Sachinshelar486 (CC BY-SA 4.0); roof, Sasatgre, West Garo Hills, by Timothy A. Gonsalves (CC BY-SA 4.0); home ready, by Rahul Konga (CC BY-SA 4.0). Click a photo for its source.</sub>
-</div>
-
-### The agent, step by step
-
-<div align="center">
-<img src="docs/assets/screenshots/agent-run.png" width="640" alt="Agent run trace: PLAN, four tool calls, a citation-guard CHECK and the answer in English and Kannada with a stamped clause ID" />
-<br /><sub>Every rupee in the answer came from a tool result; the stamped clause ID links the ₹1,20,000 to its source. Try <code>make demo</code> for the recovery and blocked runs.</sub>
-</div>
-
-### A photo that was sent before
-
-<div align="center">
-<img src="docs/assets/screenshots/photo-checks.png" width="640" alt="Site photo review: the new walls photo beside the identical photo already filed for another family in Kudur; three warnings: 39 km from the plot pin, taken 76 days before upload, and the same picture as Gowramma's walls photo; a reason is required to accept anyway" />
-<br /><sub>A field officer sends another family's old photo. The reviewer sees it next to the original: 39 km from the plot, 76 days old, same picture. Accepting it anyway needs a reason, which goes into the audit trail.</sub>
-</div>
-
-### The flight recorder
-
-Every run can be played back step by step. Each step's seal covers the step before it, so a changed figure breaks the chain at that step and every later step loses its link. **Replay** runs each read-only tool call again with the recorded arguments and says, step by step, whether today's answer is the same. Tools that change data or need approval are never run again. The whole record exports as JSON.
-
-<div align="center">
-<img src="docs/assets/screenshots/flight-recorder.png" width="640" alt="Flight recorder after a stored figure was edited: the answer says the record changed at step 4; the run's seven steps as a tape with a broken chain link before Build money ladder, later steps faded; step 4's tool call and results below with its seal" />
-<br /><sub>In the demo, <b>Edit a stored figure</b> lowers one number in step 4. The seal breaks there, and only 3 of 7 steps still match.</sub>
-</div>
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/assets/screenshots/photo-checks.png" alt="Site photo review: a new walls photo beside the identical photo already filed for another family; three warnings: 39 km from the plot pin, taken 79 days before upload, the same picture; a reason is required to accept anyway" /><br /><sub><b>A photo sent twice.</b> Another family's old photo, caught by distance, date and fingerprint. A person decides.</sub></td>
+<td width="50%" valign="top"><img src="docs/assets/screenshots/family-progress.png" alt="Two family progress pages on phones, in Kannada: Saroja's verified plinth at 25%, and Gowramma's finished house at 100%" /><br /><sub><b>The family watches it go up.</b> A no-login Kannada page with their own house as it stands today.</sub></td>
+</tr>
+<tr>
+<td valign="top"><img src="docs/assets/screenshots/family-approval.png" alt="Three phone screens in Kannada: the loan the family is asked to accept, the one-time code entry, and the confirmation" /><br /><sub><b>The family says yes.</b> In Kannada, on their own phone, with a one-time code.</sub></td>
+<td valign="top"><img src="docs/assets/screenshots/flight-recorder.png" alt="Flight recorder after a stored figure was edited: the record changed at step 4; the chain link before that step is broken" /><br /><sub><b>The flight recorder.</b> One edited number breaks the seal at that exact step.</sub></td>
+</tr>
+</table>
 
 ## What works today
 
@@ -159,7 +78,7 @@ Every run can be played back step by step. Each step's seal covers the step befo
 | **Beneficiary management** | Case records with village, taluk and phone (last four digits only), a six-stage journey, consent capture and withdrawal, search, filters and village grouping. |
 | **Document verification** | PDF/PNG/JPEG upload (10 MB, file signatures checked), authenticated preview, text extraction with `pypdf` and Tesseract (English + Kannada), field-by-field comparison with the case, and a verify / reject / request-correction decision. |
 | **Scheme-aware finance** | Funding sources marked proposed, confirmed, received or rejected. Duplicate confirmed scheme references are blocked. A dated PMAY-G Karnataka rule pack drives the **money ladder**, and a **30% repayment cap** counts every existing loan, including the PMAY-G scheme loan. |
-| **Construction tracking** | A stage plan costed from the estimate and stage status. A field officer adds a site photo; a reviewer accepts it or asks for a retake with a note. A stage can only be marked verified once one of its photos is accepted (the API refuses otherwise), and the page moves through four real photos of a poor rural home (plinth, walls, roof, home ready) as stages are verified, each marked as an example, credited, and backed by the drawing if it cannot load ([docs/STAGE_PHOTOS.md](docs/STAGE_PHOTOS.md)). Each photo is checked for **where** (EXIF GPS against the case's plot pin: at the plot within 150 m, flagged beyond 1 km), **when** (flagged if taken over 30 days before upload) and **used before** (a 16×16 grey thumbnail compared with every photo on file; catches re-sent and resized copies, not crops). The software never judges a photo; accepting a flagged one needs a written reason. In the demo, **Sample photo** and **Problem photo** show both paths. |
+| **Construction tracking** | A stage plan costed from the estimate. The page shows one photo: where the family's house stands today. A field officer adds a site photo; a reviewer accepts it or asks for a retake. A stage can only be marked verified once one of its photos is accepted (the API refuses otherwise). Each photo is checked for **where** (EXIF GPS against the case's plot pin: at the plot within 150 m, flagged beyond 1 km), **when** (flagged if taken over 30 days before upload) and **used before** (a 16×16 grey thumbnail compared with every photo on file; catches re-sent and resized copies, not crops). The software never judges a photo; accepting a flagged one needs a written reason. In the demo, each family has its own real photos, and **Problem photo** re-sends another family's to show all three warnings. |
 | **Plot map** | Leaflet with satellite and street tiles (swappable with `VITE_SATELLITE_TILES` and `VITE_MAP_TILES`), the plot pin and its DIGIPIN square, the photo-check rings, and each site photo at its GPS position. Moving the pin is warned about and audited, because every photo is checked against it. |
 | **Family progress page** | `#/progress/<token>`, one revocable link per case (migration 0008). Consent required; the token is an HMAC of a stored nonce, never the token itself; photos re-encoded without EXIF; visits counted, staff previews not. Refreshes every 30 seconds, keeps an offline copy, wipes it when the link is switched off. |
 | **Site visits** | What each pinned plot needs today, from its stages and photos, and the shortest visit order (Held-Karp up to 12 plots, 2-opt beyond), opened in Google Maps in parts that fit its waypoint limit. |

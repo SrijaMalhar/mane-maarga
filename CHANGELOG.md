@@ -2,6 +2,15 @@
 
 Dates are build days of the Mane Maarga Master Plan v2. Each line names what changed and how it was checked.
 
+## Real site photos · 29 Nov 2026 · Each family's own house, as it stands today
+- The drawn sample photos are gone. Every demo family now has real photos: 15 CC BY 2.0 photographs of Konkan village houses by urbzoo (Wikimedia Commons, Dec 2015), from plinths and rising laterite walls to a fresh sheet roof and a finished tiled home, plus present-day homes and an empty plot for families who have not started building. No photo shows a person, and none is shared between families, so the reused-photo check still means something. Credits in `frontend/public/demo/families/CREDITS.md` and under every photo.
+- Each photo carries a sample GPS position on its family's plot and a capture time in its EXIF, so the where/when checks read real files.
+- The four-photo strip of example homes from other states (28 Nov) is replaced on both Construction and the family's page: they now show the family's own house. The family's page, which shows verified work only, shows the latest accepted photo; earlier stages open with "View photo".
+- Construction shows one photo, the live one: the stage being built now (Saroja's walls, Lakshmamma's roof, both waiting for review), the finished house (Gowramma), or the home or plot today for families not yet building. Stage cards no longer show rows of thumbnails; verified stages link to the photo that verified them.
+- "Sample photo" is gone (each family's current photo is already there); **Problem photo** re-sends Gowramma's real photo for another family and shows all three warnings.
+- Fixed: Construction ignored a changed `?case=` link while it stayed on the page (the tour's jump to Gowramma's house showed the previous family).
+- README: fourteen pictures cut to four (the tour GIF and three screenshots of what only this app does), and the copy tightened around them.
+
 ## Stage photos · 28 Nov 2026 · Real village homes in place of the drawing
 - Construction and the family's page now show how far the house has come with **real photographs of poor rural homes**, one per PMAY-G inspection stage: plinth, walls, roof, home ready. The large photo is the stage reached; a strip of four below shows the whole way, done stages in colour with a tick, the rest in grey, and any can be tapped. Each says it is an example, not the family's house (in Kannada and English on the family's page), and credits its photographer and licence on the photo and in a credits list.
 - Chosen for one small single-storey footprint near the 25 sq m minimum, local laterite or brick, a sheet or tile roof, no people and no scheme events, under CC BY or CC BY-SA, each checked against its Commons record. The reasons for each, and the photos turned down, are in `docs/STAGE_PHOTOS.md`.

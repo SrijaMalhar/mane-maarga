@@ -4,7 +4,7 @@
    and keeps the last copy on the phone for when the network drops. Only verified work is shown. */
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Check, CheckCircle2, Copy, MapPin, Navigation, Share2, Sun, Volume2, WifiOff, X } from 'lucide-react'
-import HouseStages from '../components/HouseStages'
+import House from '../components/House'
 import { directionsUrl } from '../components/PlotPanel'
 import { ApiError, type ProgressStep, type PublicProgress } from '../lib/api'
 import { digipin, digipinDisplay } from '../lib/digipin'
@@ -67,9 +67,17 @@ function usePhoto(client: ProgressClient, token: string, id: number | null) {
   return url
 }
 
-function Thumb({ client, token, id, label, onOpen }: { client: ProgressClient; token: string; id: number; label: string; onOpen: () => void }) {
-  const url = usePhoto(client, token, id)
-  return <button type="button" className="fp-thumb" onClick={onOpen} aria-label={label}>{url ? <img src={url} alt="" /> : <span className="fp-ph" />}</button>
+
+/** The house as it stands: the latest accepted photo of this family's own house. Before any, the drawing. */
+function HouseNow({ client, token, photo, level }: { client: ProgressClient; token: string; photo: { id: number; stage: string; code: string; at: string | null } | null; level: number }) {
+  const url = usePhoto(client, token, photo?.id ?? null)
+  if (!photo) return <div className="fp-house"><House level={level} size={260} label="House drawing" /></div>
+  return (
+    <figure className="fp-house photo">
+      {url ? <img src={url} alt={`Your house: ${photo.stage}`} /> : <span className="fp-ph" />}
+      <figcaption><b>{STAGE_KN[photo.code] ?? photo.stage}</b> · {day(photo.at, 'kn')} <span lang="en">{photo.stage}, {day(photo.at, 'en')}</span></figcaption>
+    </figure>
+  )
 }
 
 /** Drag the line to compare the first accepted photo with the latest one. */
@@ -197,7 +205,7 @@ export default function FamilyProgress({ token, client, onClose, preview = false
     <section className="fp-hero">
       <p className="fp-hello">ನಮಸ್ಕಾರ {data.first_name}</p>
       <h1 className="fp-title">ನಿಮ್ಮ ಮನೆ <span lang="en">Your house in {data.village}</span></h1>
-      <HouseStages done={done} total={data.stages.length} family />
+      <HouseNow client={client} token={token} photo={allPhotos.length ? allPhotos[allPhotos.length - 1] : null} level={done === 0 ? 0 : Math.min(5, 1 + Math.round((done / data.stages.length) * 4))} />
       <p className="fp-pct"><b>{pct}%</b> ಮುಗಿದಿದೆ <span lang="en">built</span></p>
       <p className="fp-sub">{data.stages.length ? <>{data.stages.length} ಹಂತಗಳಲ್ಲಿ {done} ಮುಗಿದಿವೆ <span lang="en">{done} of {data.stages.length} stages done</span></> : <>ನಿರ್ಮಾಣದ ಹಂತಗಳನ್ನು ಇನ್ನೂ ಯೋಜಿಸಿಲ್ಲ. <span lang="en">The building stages are not planned yet. They will appear here once they are.</span></>}</p>
       {data.updated_at && <p className="fp-small">ಕೊನೆಯ ಬದಲಾವಣೆ {changed[0]} <span lang="en">Last change {changed[1]}</span></p>}
@@ -230,7 +238,7 @@ export default function FamilyProgress({ token, client, onClose, preview = false
                 <p className="fp-step-name">{kn(s.code, s.name)} <span lang="en">{s.name}</span></p>
                 <p className={`fp-tag st-${s.step}`}>{STEP[s.step].kn} <span lang="en">{STEP[s.step].en}</span></p>
                 {s.done_at && <p className="fp-small">ಮುಗಿದದ್ದು {day(s.done_at, 'kn')} <span lang="en">Done on {day(s.done_at, 'en')}</span></p>}
-                {s.photos.length > 0 && <div className="fp-thumbs">{s.photos.map(p => <Thumb key={p.id} client={client} token={token} id={p.id} label={`Open the ${s.name} photo`} onOpen={() => setBig(p.id)} />)}</div>}
+                {s.photos.length > 0 && <button type="button" className="fp-view" onClick={() => setBig(s.photos[s.photos.length - 1].id)}>ಫೋಟೋ ನೋಡಿ <span lang="en">View photo</span></button>}
               </div>
             </li>
           ))}

@@ -104,7 +104,7 @@ export default function VoiceConversation() {
           {shown > 0 && <button className="vc-restart" onClick={restart} aria-label={tr('Start again', 'ಮತ್ತೆ ಆರಂಭಿಸಿ')}><RotateCcw size={18} /></button>}
         </div>
         <div className={`vc-wave${playing ? ' on' : ''}${fallback || !ctx.current ? ' pulse' : ''}`} aria-hidden>{Array.from({ length: BARS }, (_, i) => <span key={i} ref={el => { if (el) bars.current[i] = el }} />)}</div>
-        <p className="vc-credit"><Volume2 size={14} /> {tr('Voice: Indic Parler-TTS (AI4Bharat), speaker Anu. Answers can be spoken back; Bhashini turns them into text.', 'ಧ್ವನಿ: Indic Parler-TTS (AI4Bharat), ಧ್ವನಿಗಾರ್ತಿ ಅನು. ಉತ್ತರಗಳನ್ನು ಮಾತನಾಡಿ ಹೇಳಬಹುದು; ಭಾಷಿಣಿ ಅವುಗಳನ್ನು ಬರಹಕ್ಕೆ ಇಳಿಸುತ್ತದೆ.')}</p>
+        <p className="vc-credit"><Volume2 size={14} /> {tr('Voice:', 'ಧ್ವನಿ:')} <span data-latin>Indic Parler-TTS (AI4Bharat)</span>{tr(', speaker Anu. Answers can be spoken back; Bhashini turns them into text.', ', ಧ್ವನಿಗಾರ್ತಿ ಅನು. ಉತ್ತರಗಳನ್ನು ಮಾತನಾಡಿ ಹೇಳಬಹುದು; ಭಾಷಿಣಿ ಅವುಗಳನ್ನು ಬರಹಕ್ಕೆ ಇಳಿಸುತ್ತದೆ.')}</p>
       </div>
       <ol className="vc-chat" ref={list} aria-live="polite">
         {LINES.slice(0, Math.max(shown, 1)).map((l, i) => (

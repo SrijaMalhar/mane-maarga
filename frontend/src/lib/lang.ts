@@ -26,6 +26,7 @@ const ENUM_KN: Record<string, string> = {
   accepted: 'ಒಪ್ಪಲಾಗಿದೆ', retake: 'ಮತ್ತೆ ತೆಗೆಯಲು ಕೇಳಲಾಗಿದೆ', planned: 'ಯೋಜಿತ', in_progress: 'ನಡೆಯುತ್ತಿದೆ', blocked: 'ತಡೆಯಾಗಿದೆ', open: 'ತೆರೆದಿದೆ', done: 'ಮುಗಿದಿದೆ',
   proposed: 'ಪ್ರಸ್ತಾಪಿತ', confirmed: 'ದೃಢಪಡಿಸಲಾಗಿದೆ', received: 'ಸ್ವೀಕರಿಸಲಾಗಿದೆ', given: 'ನೀಡಲಾಗಿದೆ', withdrawn: 'ಹಿಂಪಡೆಯಲಾಗಿದೆ', asked: 'ಕೇಳಲಾಗಿದೆ',
   insufficient_data: 'ಮಾಹಿತಿ ಸಾಲದು', review_required: 'ಪರಿಶೀಲನೆ ಬೇಕು', step_limit: 'ಹಂತಗಳ ಮಿತಿ ತಲುಪಿದೆ', match: 'ಹೊಂದುತ್ತದೆ', mismatch: 'ಹೊಂದುವುದಿಲ್ಲ', missing: 'ಇಲ್ಲ',
+  admin: 'ನಿರ್ವಾಹಕ', operator: 'ಸಿಬ್ಬಂದಿ', viewer: 'ವೀಕ್ಷಕ', case_processing: 'ಕಡತ ನಿರ್ವಹಣೆ', executed: 'ನಡೆಸಲಾಗಿದೆ', otp: 'OTP', high: 'ಹೆಚ್ಚು', medium: 'ಮಧ್ಯಮ', low: 'ಕಡಿಮೆ', 'agent:demo': 'ಡೆಮೊ ಸಹಾಯಕ', family: 'ಕುಟುಂಬ',
   // funding types
   subsidy: 'ಸಹಾಯಧನ', loan: 'ಸಾಲ', savings: 'ಉಳಿತಾಯ', wages: 'ಕೂಲಿ', grant: 'ಅನುದಾನ', other: 'ಇತರ',
   // audit actions
@@ -61,7 +62,7 @@ const NAME_KN: Record<string, string> = {
   'Lakshmamma': 'ಲಕ್ಷ್ಮಮ್ಮ', 'Nagaraju K': 'ನಾಗರಾಜು ಕೆ', 'Shivamma': 'ಶಿವಮ್ಮ', 'Manjunath G': 'ಮಂಜುನಾಥ್ ಜಿ', 'Gowramma': 'ಗೌರಮ್ಮ',
   'Ravi Kumar': 'ರವಿ ಕುಮಾರ್', 'Saroja B': 'ಸರೋಜಾ ಬಿ', 'Saroja': 'ಸರೋಜಾ', 'Thimmaiah': 'ತಿಮ್ಮಯ್ಯ', 'Kamala D': 'ಕಮಲಾ ಡಿ',
   'Hosahalli': 'ಹೊಸಹಳ್ಳಿ', 'Bidadi': 'ಬಿಡದಿ', 'Kudur': 'ಕುದೂರು', 'Harohalli': 'ಹಾರೋಹಳ್ಳಿ', 'Magadi': 'ಮಾಗಡಿ', 'Ramanagara': 'ರಾಮನಗರ', 'Kanakapura': 'ಕನಕಪುರ',
-  ' acre': ' ಎಕರೆ', '(sample)': '(ಮಾದರಿ)', 'demo_visitor': 'ಡೆಮೊ ಸಂದರ್ಶಕ', 'field_officer_magadi': 'ಮಾಗಡಿ ಕ್ಷೇತ್ರ ಅಧಿಕಾರಿ', 'field_supervisor': 'ಕ್ಷೇತ್ರ ಮೇಲ್ವಿಚಾರಕ',
+  ' acre': ' ಎಕರೆ', 'Grameena Bank': 'ಗ್ರಾಮೀಣ ಬ್ಯಾಂಕ್', '(sample)': '(ಮಾದರಿ)', 'demo_visitor': 'ಡೆಮೊ ಸಂದರ್ಶಕ', 'field_officer_magadi': 'ಮಾಗಡಿ ಕ್ಷೇತ್ರ ಅಧಿಕಾರಿ', 'field_supervisor': 'ಕ್ಷೇತ್ರ ಮೇಲ್ವಿಚಾರಕ',
   'Demo · Admin': 'ಡೆಮೊ · ನಿರ್ವಾಹಕ',
 }
 /** Sentences that arrive as data (engine warnings and notes, the demo's funding sources and

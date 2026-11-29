@@ -1,0 +1,80 @@
+/**
+ * The chosen language, readable outside React, plus the helpers that make every string and digit
+ * follow it. In Kannada everything on screen is Kannada, digits included (೧,೨೦,೦೦೦); in English
+ * nothing is Kannada except the landing page's tagline.
+ */
+export type Lang = 'en' | 'kn'
+
+let current: Lang = (() => { try { return (localStorage.getItem('mm_lang') as Lang) || 'en' } catch { return 'en' } })()
+export const getLang = () => current
+export const setLangValue = (l: Lang) => { current = l }
+
+const KN_DIGITS = '೦೧೨೩೪೫೬೭೮೯'
+/** 0–9 → ೦–೯ when Kannada is chosen. */
+export const digits = (s: string | number) => (current === 'kn' ? String(s).replace(/[0-9]/g, d => KN_DIGITS[Number(d)]) : String(s))
+/** An English and a Kannada version of the same text; the chosen language wins. */
+export const tr = (en: string, kn: string) => (current === 'kn' ? kn : en)
+/** A number in the chosen digits, with Indian grouping. */
+export const num = (n: number | null | undefined, opts: Intl.NumberFormatOptions = {}) => digits(Number(n ?? 0).toLocaleString('en-IN', opts))
+
+/** Every status, action, field and tool name the app shows, in Kannada. */
+const ENUM_KN: Record<string, string> = {
+  // case journey
+  intake: 'ನೋಂದಣಿ', verified: 'ಪರಿಶೀಲಿಸಲಾಗಿದೆ', planning: 'ಯೋಜನೆ', finance_review: 'ಹಣಕಾಸು ಪರಿಶೀಲನೆ', construction: 'ನಿರ್ಮಾಣ', completed: 'ಪೂರ್ಣಗೊಂಡಿದೆ',
+  // generic states
+  pending: 'ಬಾಕಿ', pending_review: 'ಪರಿಶೀಲನೆಗೆ ಕಾಯುತ್ತಿದೆ', approved: 'ಅನುಮೋದಿಸಲಾಗಿದೆ', rejected: 'ತಿರಸ್ಕರಿಸಲಾಗಿದೆ', expired: 'ಅವಧಿ ಮುಗಿದಿದೆ', executing: 'ನಡೆಯುತ್ತಿದೆ', executed: 'ಕಳುಹಿಸಲಾಗಿದೆ',
+  accepted: 'ಒಪ್ಪಲಾಗಿದೆ', retake: 'ಮತ್ತೆ ತೆಗೆಯಲು ಕೇಳಲಾಗಿದೆ', planned: 'ಯೋಜಿತ', in_progress: 'ನಡೆಯುತ್ತಿದೆ', blocked: 'ತಡೆಯಾಗಿದೆ', open: 'ತೆರೆದಿದೆ', done: 'ಮುಗಿದಿದೆ',
+  proposed: 'ಪ್ರಸ್ತಾಪಿತ', confirmed: 'ದೃಢಪಡಿಸಲಾಗಿದೆ', received: 'ಸ್ವೀಕರಿಸಲಾಗಿದೆ', given: 'ನೀಡಲಾಗಿದೆ', withdrawn: 'ಹಿಂಪಡೆಯಲಾಗಿದೆ', asked: 'ಕೇಳಲಾಗಿದೆ',
+  insufficient_data: 'ಮಾಹಿತಿ ಸಾಲದು', review_required: 'ಪರಿಶೀಲನೆ ಬೇಕು', step_limit: 'ಹಂತಗಳ ಮಿತಿ ತಲುಪಿದೆ', match: 'ಹೊಂದುತ್ತದೆ', mismatch: 'ಹೊಂದುವುದಿಲ್ಲ', missing: 'ಇಲ್ಲ',
+  // funding types
+  subsidy: 'ಸಹಾಯಧನ', loan: 'ಸಾಲ', savings: 'ಉಳಿತಾಯ', wages: 'ಕೂಲಿ', grant: 'ಅನುದಾನ', other: 'ಇತರ',
+  // audit actions
+  agent_plan_generated: 'ಸಹಾಯಕ ಯೋಜನೆ ರಚಿಸಿತು', agent_run_finished: 'ಸಹಾಯಕನ ಕೆಲಸ ಮುಗಿಯಿತು', agent_run_replayed: 'ಸಹಾಯಕನ ಕೆಲಸ ಮರುಪರಿಶೀಲಿಸಲಾಯಿತು',
+  approval_expired: 'ಒಪ್ಪಿಗೆ ಅವಧಿ ಮುಗಿಯಿತು', approval_requested: 'ಒಪ್ಪಿಗೆ ಕೇಳಲಾಯಿತು', approval_decided: 'ಒಪ್ಪಿಗೆ ನಿರ್ಧಾರ', budget_plan_created: 'ಬಜೆಟ್ ಯೋಜನೆ ರಚಿಸಲಾಯಿತು',
+  case_created: 'ಕಡತ ರಚಿಸಲಾಯಿತು', case_deleted: 'ಕಡತ ಅಳಿಸಲಾಯಿತು', case_updated: 'ಕಡತ ನವೀಕರಿಸಲಾಯಿತು', consent_recorded: 'ಒಪ್ಪಿಗೆ ದಾಖಲಿಸಲಾಯಿತು', consent_withdrawn: 'ಒಪ್ಪಿಗೆ ಹಿಂಪಡೆಯಲಾಯಿತು',
+  construction_evidence_reviewed: 'ಸ್ಥಳದ ಫೋಟೋ ಪರಿಶೀಲಿಸಲಾಯಿತು', construction_evidence_uploaded: 'ಸ್ಥಳದ ಫೋಟೋ ಸೇರಿಸಲಾಯಿತು', construction_stage_created: 'ನಿರ್ಮಾಣ ಹಂತ ಸೇರಿಸಲಾಯಿತು',
+  construction_stage_status_updated: 'ನಿರ್ಮಾಣ ಹಂತದ ಸ್ಥಿತಿ ಬದಲಾಯಿತು', demo_record_edited: 'ಡೆಮೊ: ದಾಖಲೆ ಬದಲಾಯಿಸಲಾಯಿತು', document_extracted: 'ದಾಖಲೆ ಓದಲಾಯಿತು',
+  document_uploaded: 'ದಾಖಲೆ ಸೇರಿಸಲಾಯಿತು', document_verification_updated: 'ದಾಖಲೆ ಪರಿಶೀಲನೆ ನವೀಕರಿಸಲಾಯಿತು', funding_source_added: 'ಹಣದ ಮೂಲ ಸೇರಿಸಲಾಯಿತು',
+  gated_action_blocked: 'ಒಪ್ಪಿಗೆ ಇಲ್ಲದ ಕ್ರಿಯೆ ತಡೆಯಲಾಯಿತು', gated_action_executed: 'ಒಪ್ಪಿದ ಕ್ರಿಯೆ ನಡೆಸಲಾಯಿತು', recovery_task_created: 'ಸರಿಪಡಿಸುವ ಕೆಲಸ ರಚಿಸಲಾಯಿತು',
+  recovery_task_updated: 'ಸರಿಪಡಿಸುವ ಕೆಲಸ ನವೀಕರಿಸಲಾಯಿತು', user_created: 'ಬಳಕೆದಾರ ರಚಿಸಲಾಯಿತು', login: 'ಸೈನ್ ಇನ್',
+  // agent tools and errors
+  get_case: 'ಕಡತ ಓದು', check_documents: 'ದಾಖಲೆಗಳ ಪರಿಶೀಲನೆ', build_money_ladder: 'ಹಣದ ಏಣಿ ರಚಿಸು', draft_message: 'ಸಂದೇಶ ಕರಡು', create_task: 'ಕೆಲಸ ರಚಿಸು',
+  request_approval: 'ಒಪ್ಪಿಗೆ ಕೇಳು', missing_cost_estimate: 'ಖರ್ಚಿನ ಅಂದಾಜು ಇಲ್ಲ', case_not_found: 'ಕಡತ ಸಿಗಲಿಲ್ಲ', unknown_tool: 'ಗೊತ್ತಿಲ್ಲದ ಉಪಕರಣ',
+  // fields and documents
+  beneficiary_name: 'ಫಲಾನುಭವಿಯ ಹೆಸರು', name: 'ಹೆಸರು', village: 'ಗ್ರಾಮ', taluk: 'ತಾಲ್ಲೂಕು', district: 'ಜಿಲ್ಲೆ', survey_number: 'ಸರ್ವೆ ಸಂಖ್ಯೆ', extent: 'ವಿಸ್ತೀರ್ಣ',
+  owner: 'ಮಾಲೀಕರು', aadhaar_last4: 'ಆಧಾರ್ ಕೊನೆಯ ೪ ಅಂಕೆ', document_type: 'ದಾಖಲೆಯ ವಿಧ', land_record: 'ಭೂ ದಾಖಲೆ', aadhaar: 'ಆಧಾರ್', sanction_order: 'ಮಂಜೂರಾತಿ ಆದೇಶ',
+  bank_passbook: 'ಬ್ಯಾಂಕ್ ಪಾಸ್‌ಬುಕ್', income_certificate: 'ಆದಾಯ ಪ್ರಮಾಣಪತ್ರ', unknown: 'ಗೊತ್ತಿಲ್ಲ', housing_assistance: 'ವಸತಿ ನೆರವು',
+  case_id: 'ಕಡತ ಸಂಖ್ಯೆ', kind: 'ವಿಧ', language: 'ಭಾಷೆ', document_count: 'ದಾಖಲೆಗಳ ಸಂಖ್ಯೆ', peak_cash_before_instalment: 'ಕಂತಿಗೆ ಮೊದಲು ಬೇಕಾದ ಗರಿಷ್ಠ ಹಣ',
+  peak_timing_gap: 'ತಡವಾಗಿ ಬರುವ ಹಣ', funding_gap: 'ಯೋಜನೆ ಒದಗಿಸದ ಹಣ', sent: 'ಕಳುಹಿಸಲಾಗಿದೆ', cash_needed: 'ಬೇಕಾದ ಹಣ', ok: 'ಸರಿ', problems: 'ಸಮಸ್ಯೆಗಳು',
+  documents: 'ದಾಖಲೆಗಳು', finance: 'ಹಣಕಾಸು', consent: 'ಒಪ್ಪಿಗೆ', planner: 'ಯೋಜಕ', mock: 'ಸ್ಕ್ರಿಪ್ಟ್ ಮಾಡಿದ ಸಹಾಯಕ', ollama: 'ಸ್ಥಳೀಯ ಮಾದರಿ',
+}
+/** snake_case enum → readable words, in the chosen language. */
+export function human(s: string | null | undefined) {
+  if (!s) return ''
+  if (current === 'kn' && ENUM_KN[s]) return ENUM_KN[s]
+  const t = s.replace(/_/g, ' ').trim()
+  return t.charAt(0).toUpperCase() + t.slice(1)
+}
+
+/** The demo's families and villages in Kannada script. Real names are shown as they were entered. */
+const NAME_KN: Record<string, string> = {
+  'Lakshmamma': 'ಲಕ್ಷ್ಮಮ್ಮ', 'Nagaraju K': 'ನಾಗರಾಜು ಕೆ', 'Shivamma': 'ಶಿವಮ್ಮ', 'Manjunath G': 'ಮಂಜುನಾಥ್ ಜಿ', 'Gowramma': 'ಗೌರಮ್ಮ',
+  'Ravi Kumar': 'ರವಿ ಕುಮಾರ್', 'Saroja B': 'ಸರೋಜಾ ಬಿ', 'Saroja': 'ಸರೋಜಾ', 'Thimmaiah': 'ತಿಮ್ಮಯ್ಯ', 'Kamala D': 'ಕಮಲಾ ಡಿ',
+  'Hosahalli': 'ಹೊಸಹಳ್ಳಿ', 'Bidadi': 'ಬಿಡದಿ', 'Kudur': 'ಕುದೂರು', 'Harohalli': 'ಹಾರೋಹಳ್ಳಿ', 'Magadi': 'ಮಾಗಡಿ', 'Ramanagara': 'ರಾಮನಗರ', 'Kanakapura': 'ಕನಕಪುರ',
+  '(sample)': '(ಮಾದರಿ)', 'demo_visitor': 'ಡೆಮೊ ಸಂದರ್ಶಕ', 'field_officer_magadi': 'ಮಾಗಡಿ ಕ್ಷೇತ್ರ ಅಧಿಕಾರಿ', 'field_supervisor': 'ಕ್ಷೇತ್ರ ಮೇಲ್ವಿಚಾರಕ',
+  'Demo · Admin': 'ಡೆಮೊ · ನಿರ್ವಾಹಕ',
+}
+/** A person's or place's name in the chosen script, where the demo knows it. */
+export function name(s: string | null | undefined) {
+  if (!s || current !== 'kn') return s ?? ''
+  let out = s
+  for (const [en, kn] of Object.entries(NAME_KN).sort((a, b) => b[0].length - a[0].length)) out = out.split(en).join(kn)
+  return out
+}
+
+const MONTH_KN: Record<string, string> = { Jan: 'ಜನವರಿ', Feb: 'ಫೆಬ್ರವರಿ', Mar: 'ಮಾರ್ಚ್', Apr: 'ಏಪ್ರಿಲ್', May: 'ಮೇ', Jun: 'ಜೂನ್', Jul: 'ಜುಲೈ', Aug: 'ಆಗಸ್ಟ್', Sep: 'ಸೆಪ್ಟೆಂಬರ್', Oct: 'ಅಕ್ಟೋಬರ್', Nov: 'ನವೆಂಬರ್', Dec: 'ಡಿಸೆಂಬರ್' }
+/** "Lok Sabha Q. 3722, Aug 2025" → "ಲೋಕಸಭೆ ಪ್ರಶ್ನೆ ೩೭೨೨, ಆಗಸ್ಟ್ ೨೦೨೫" in Kannada. */
+export function citeLabel(s: string) {
+  if (current !== 'kn') return s
+  return digits(s.replace('Lok Sabha Q.', 'ಲೋಕಸಭೆ ಪ್ರಶ್ನೆ').replace('Rajya Sabha Q.', 'ರಾಜ್ಯಸಭೆ ಪ್ರಶ್ನೆ').replace(/\bPIB\b/, 'ಪಿಐಬಿ').replace(/\bCAG\b/, 'ಸಿಎಜಿ').replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/g, m => MONTH_KN[m]))
+}

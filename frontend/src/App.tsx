@@ -4,7 +4,7 @@ import { DEMO_USER, makeDemoClient, resetDemo } from './lib/demo'
 import { setTourStep } from './lib/tour'
 import Kit from './pages/Kit'
 import { AppContext, href, parseRoute, type Route } from './lib/app-context'
-import { I18nProvider } from './lib/i18n'
+import { I18nProvider, useI18n } from './lib/i18n'
 import { Loading, useToast } from './components/ui'
 import Shell from './components/Shell'
 import CaseForm from './components/CaseForm'
@@ -40,6 +40,7 @@ function useHashRoute(): [Route, string] {
 }
 
 function Workspace() {
+  useI18n() // re-render every page when the language changes
   const [token, setToken] = useState(() => { try { return sessionStorage.getItem(TOKEN_KEY) || '' } catch { return '' } })
   const [demo, setDemo] = useState(readDemo)
   const [user, setUser] = useState<AuthUser | null>(null)
@@ -147,7 +148,7 @@ export default function App() {
   const [hash, setHash] = useState(() => window.location.hash)
   useEffect(() => { const on = () => setHash(window.location.hash); window.addEventListener('hashchange', on); return () => window.removeEventListener('hashchange', on) }, [])
   const approve = hash.match(/^#\/approve\/([\w-]+)/)
-  if (approve) return <PublicApproval key={approve[1]} token={approve[1]} />
+  if (approve) return <I18nProvider><PublicApproval key={approve[1]} token={approve[1]} /></I18nProvider>
   const progress = hash.match(/^#\/progress\/([\w-]+)/)
   if (progress) return <PublicProgress key={progress[1]} token={progress[1]} />
   if (import.meta.env.DEV && hash === '#/kit') return <Kit />

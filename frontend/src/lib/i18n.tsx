@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { digits, getLang, name, setLangValue, tr as trFn, type Lang } from './lang'
 
-export type Lang = 'en' | 'kn'
+export type { Lang }
 
 const en = {
   'brand.name': 'Mane Maarga',
@@ -141,23 +142,43 @@ const kn: Partial<Record<Key, string>> = {
   'auth.username': 'ಬಳಕೆದಾರ ಹೆಸರು', 'auth.password': 'ಪಾಸ್‌ವರ್ಡ್', 'auth.email': 'ಇಮೇಲ್ ವಿಳಾಸ', 'lang.label': 'ಭಾಷೆ',
 }
 
-type Ctx = { lang: Lang; setLang: (l: Lang) => void; t: (k: Key, vars?: Record<string, string | number>) => string }
-const I18n = createContext<Ctx>({ lang: 'en', setLang: () => {}, t: k => en[k] })
+type Ctx = { lang: Lang; setLang: (l: Lang) => void; t: (k: Key, vars?: Record<string, string | number>) => string; tr: (en: string, kn: string) => string }
+const I18n = createContext<Ctx>({ lang: 'en', setLang: () => {}, t: k => en[k], tr: en => en })
 
 export function I18nProvider({ children }: { children: ReactNode }) {
-  const [lang, setLang] = useState<Lang>(() => {
-    try { return (localStorage.getItem('mm_lang') as Lang) || 'en' } catch { return 'en' }
-  })
+  const [lang, setLangState] = useState<Lang>(getLang)
+  const setLang = (l: Lang) => { setLangValue(l); setLangState(l) }
+  setLangValue(lang)
   useEffect(() => {
     document.documentElement.lang = lang === 'kn' ? 'kn' : 'en'
     try { localStorage.setItem('mm_lang', lang) } catch { /* storage unavailable */ }
   }, [lang])
   const t = (k: Key, vars?: Record<string, string | number>) => {
     let s = (lang === 'kn' ? kn[k] : undefined) ?? en[k]
-    if (vars) for (const [name, v] of Object.entries(vars)) s = s.replace(`{${name}}`, String(v))
+    if (vars) for (const [name, v] of Object.entries(vars)) s = s.replace(`{${name}}`, typeof v === 'number' ? digits(v) : String(v))
     return s
   }
-  return <I18n.Provider value={{ lang, setLang, t }}>{children}</I18n.Provider>
+  // Safety net for Kannada: any 0–9 still on screen (a server message, an ID) becomes ೦–೯.
+  // Inputs, code and anything marked data-latin keep their characters.
+  useEffect(() => {
+    if (lang !== 'kn') return
+    const skip = (n: Node) => !!n.parentElement?.closest('input, textarea, code, script, style, [data-latin], .lang-switch')
+    const conv = (n: Node) => {
+      const v = n.nodeValue ?? ''
+      if (!/[0-9A-Za-z]/.test(v) || skip(n)) return
+      const out = digits(name(v))
+      if (out !== v) n.nodeValue = out
+    }
+    const fix = (root: Node) => {
+      const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+      for (let n = w.nextNode(); n; n = w.nextNode()) conv(n)
+    }
+    fix(document.body)
+    const mo = new MutationObserver(ms => { for (const m of ms) { if (m.type === 'characterData') conv(m.target); else m.addedNodes.forEach(n => (n.nodeType === Node.TEXT_NODE ? conv(n) : fix(n))) } })
+    mo.observe(document.body, { subtree: true, childList: true, characterData: true })
+    return () => mo.disconnect()
+  }, [lang])
+  return <I18n.Provider value={{ lang, setLang, t, tr: trFn }}>{children}</I18n.Provider>
 }
 
 export const useI18n = () => useContext(I18n)

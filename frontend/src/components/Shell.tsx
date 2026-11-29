@@ -4,11 +4,13 @@ import Mascot from './Mascot'
 import { IconBuild, IconFinance, IconInsight, IconLedger, IconOverview, IconPeople, IconRecorder, IconTour, IconTeam, IconVerify } from './NavIcons'
 import { href, useApp, type Route } from '../lib/app-context'
 import { LanguageSwitch, useI18n } from '../lib/i18n'
+import { tr } from '../lib/lang'
+import { human } from '../lib/format'
 
 type Item = { key: Route['name']; label: string; Icon: (p: { size?: number }) => JSX.Element; adminOnly?: boolean }
 
 export default function Shell({ route, onSignOut, children, demo = false, onResetDemo }: { route: Route; onSignOut: () => void; children: ReactNode; demo?: boolean; onResetDemo?: () => void }) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const { user, isAdmin } = useApp()
   const [moreOpen, setMoreOpen] = useState(false)
   const items: Item[] = [
@@ -41,20 +43,19 @@ export default function Shell({ route, onSignOut, children, demo = false, onRese
           <Mascot size={44} />
         </a>
         <div className="rail-items">{items.map(i => link(i, 'rail-item'))}</div>
-        <button className="rail-item rail-out" onClick={onSignOut}><LogOut size={20} aria-hidden /><span>{demo ? 'Leave demo' : t('nav.signout')}</span></button>
+        <button className="rail-item rail-out" onClick={onSignOut}><LogOut size={20} aria-hidden /><span>{demo ? t('banner.leave') : t('nav.signout')}</span></button>
       </nav>
 
       <div className="shell-main">
         <header className="topbar">
           <div className="topbar-brand">
-            <span className="wordmark">Mane Maarga</span>
-            <span className="wordmark-kn" lang="kn">ಮನೆ ಮಾರ್ಗ</span>
+            {lang === 'kn' ? <span className="wordmark" lang="kn">ಮನೆ ಮಾರ್ಗ</span> : <span className="wordmark">Mane Maarga</span>}
           </div>
           <div className="topbar-right">
             <LanguageSwitch />
             <div className="who" title={user.email}>
               <span className="who-avatar" aria-hidden>{user.username.slice(0, 1).toUpperCase()}</span>
-              <span className="who-text"><b>{user.username}</b><small>{demo ? 'demo · ' : ''}{user.role}</small></span>
+              <span className="who-text"><b>{user.username}</b><small>{demo ? tr('demo · ', 'ಡೆಮೊ · ') : ''}{human(user.role)}</small></span>
             </div>
           </div>
         </header>

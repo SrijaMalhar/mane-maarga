@@ -3,6 +3,7 @@ import { Check, Circle, CircleDashed, X, AlertTriangle, Clock3, CheckCircle2, XC
 import Mascot from './Mascot'
 import { STATUSES, type Status } from '../lib/api'
 import { useI18n } from '../lib/i18n'
+import { tr } from '../lib/lang'
 
 /* ----- Journey: Intake → Verification → Planning → Financial assistance → Construction → Completion ----- */
 export function Journey({ status, compact = false }: { status: Status; compact?: boolean }) {
@@ -66,7 +67,7 @@ export function Notice({ tone = 'info', children, onClose }: { tone?: 'info' | '
   return (
     <div className={`notice notice-${tone}`} role={tone === 'error' ? 'alert' : 'status'}>
       <Icon size={16} aria-hidden /><div>{children}</div>
-      {onClose && <button className="notice-close" onClick={onClose} aria-label="Dismiss"><X size={14} /></button>}
+      {onClose && <button className="notice-close" onClick={onClose} aria-label={tr('Dismiss', 'ಮುಚ್ಚಿ')}><X size={14} /></button>}
     </div>
   )
 }
@@ -100,7 +101,7 @@ export function Dialog({ title, eyebrow, onClose, children, wide = false }: { ti
       <div className={`dialog ${wide ? 'wide' : ''}`} role="dialog" aria-modal="true" aria-labelledby="dialog-title" ref={ref}>
         <div className="dialog-head">
           <div>{eyebrow && <p className="eyebrow">{eyebrow}</p>}<h2 id="dialog-title">{title}</h2></div>
-          <button className="icon-btn" onClick={onClose} aria-label="Close"><X size={18} /></button>
+          <button className="icon-btn" onClick={onClose} aria-label={tr('Close', 'ಮುಚ್ಚಿ')}><X size={18} /></button>
         </div>
         {children}
       </div>

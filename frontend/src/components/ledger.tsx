@@ -2,6 +2,7 @@
    Ruled lines, figures in mono, official things stamped in indigo, corrections in red pen. */
 import type { ReactNode } from 'react'
 import { formatINR } from '../lib/money'
+import { tr } from '../lib/lang'
 
 export type LedgerColumn<T> = { key: string; label: ReactNode; money?: boolean; render?: (row: T) => ReactNode; width?: string }
 
@@ -22,7 +23,7 @@ export function LedgerTable<T extends Record<string, unknown>>({ caption, column
 
 /** A clause ID or an official figure, stamped. Unverified clauses get a dashed stamp. */
 export function Stamp({ children, verified = true, title }: { children: ReactNode; verified?: boolean; title?: string }) {
-  return <span className={`stamp${verified ? '' : ' unverified'}`} title={title ?? (verified ? 'From an official source' : 'Secondary source: not yet verified')}>{children}</span>
+  return <span className={`stamp${verified ? '' : ' unverified'}`} title={title ?? (verified ? tr('From an official source', 'ಅಧಿಕೃತ ಮೂಲದಿಂದ') : tr('Secondary source: not yet verified', 'ದ್ವಿತೀಯ ಮೂಲ: ಇನ್ನೂ ಪರಿಶೀಲಿಸಿಲ್ಲ'))}>{children}</span>
 }
 
 /** A correction, as a reviewer would make it: the old value struck, the new one in red pen. */

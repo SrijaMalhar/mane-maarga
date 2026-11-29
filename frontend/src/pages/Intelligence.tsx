@@ -7,6 +7,7 @@ import { type AgentPlan, type RecoveryTask } from '../lib/api'
 import { href, useApp } from '../lib/app-context'
 import { useI18n } from '../lib/i18n'
 import { inr, human } from '../lib/format'
+import { digits, tr } from '../lib/lang'
 import { sameOrigin, speak as speakVoice, startRecording, stopSpeaking, viaApi, type Gender, type Recording, type VoiceSource } from '../lib/voice'
 
 type Tool = 'intake' | 'schemes' | 'budget' | 'tasks' | 'lab'
@@ -17,15 +18,15 @@ export default function Intelligence({ initialCase }: { initialCase?: number }) 
   const [caseId, setCaseId] = useState<number | null>(initialCase ?? null)
   const [tool, setTool] = useState<Tool>('intake')
   useEffect(() => { if (!caseId && cases[0]) setCaseId(cases[0].id) }, [cases, caseId])
-  const tools: Array<[Tool, string]> = [['intake', 'Conversational intake'], ['schemes', 'Scheme reference'], ['budget', 'Budget estimate'], ['tasks', 'Follow-up tasks'], ...(isAdmin ? [['lab', 'Safety checks'] as [Tool, string]] : [])]
+  const tools: Array<[Tool, string]> = [['intake', tr('Conversational intake', 'ಮಾತುಕತೆಯ ನೋಂದಣಿ')], ['schemes', tr('Scheme reference', 'ಯೋಜನೆಗಳ ಮಾಹಿತಿ')], ['budget', tr('Budget estimate', 'ಬಜೆಟ್ ಅಂದಾಜು')], ['tasks', tr('Follow-up tasks', 'ಮುಂದಿನ ಕೆಲಸಗಳು')], ...(isAdmin ? [['lab', tr('Safety checks', 'ಸುರಕ್ಷತಾ ಪರಿಶೀಲನೆ')] as [Tool, string]] : [])]
 
   return (
     <div className="intel">
-      <PageHead eyebrow="Decision support" title={t('intel.title')} lead={t('intel.lead')} actions={<CasePicker cases={cases} value={caseId} onChange={setCaseId} />} />
+      <PageHead eyebrow={tr('Decision support', 'ನಿರ್ಧಾರ ನೆರವು')} title={t('intel.title')} lead={t('intel.lead')} actions={<CasePicker cases={cases} value={caseId} onChange={setCaseId} />} />
       <div className="intel-banner"><ShieldAlert size={18} aria-hidden /><p>{t('banner.intel')}</p></div>
       {caseId ? <><CaseAnalysis key={caseId} caseId={caseId} /><AgentRunPanel key={`run-${caseId}`} caseId={caseId} /></> : <div className="panel"><Empty title={t('list.empty')} /></div>}
       <section className="intel-tools">
-        <div className="seg" role="tablist" aria-label="Tools">
+        <div className="seg" role="tablist" aria-label={tr('Tools', 'ಸಾಧನಗಳು')}>
           {tools.map(([k, label]) => <button key={k} role="tab" aria-selected={tool === k} aria-pressed={tool === k} onClick={() => setTool(k)}>{label}</button>)}
         </div>
         <div className="panel" role="tabpanel">
@@ -46,41 +47,41 @@ function CaseAnalysis({ caseId }: { caseId: number }) {
   const [plan, setPlan] = useState<AgentPlan | null>(null)
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
-  async function run() { setBusy(true); try { setPlan(await api.get<AgentPlan>(`/api/cases/${caseId}/agent-plan`)); setErr('') } catch (e) { setErr(e instanceof Error ? e.message : 'Analysis failed') } finally { setBusy(false) } }
+  async function run() { setBusy(true); try { setPlan(await api.get<AgentPlan>(`/api/cases/${caseId}/agent-plan`)); setErr('') } catch (e) { setErr(e instanceof Error ? e.message : tr('Analysis failed', 'ವಿಶ್ಲೇಷಣೆ ವಿಫಲವಾಯಿತು')) } finally { setBusy(false) } }
 
   return (
     <section className="analysis" aria-labelledby="an-h">
       <div className="analysis-head">
-        <div><p className="eyebrow">Case analysis</p><h2 id="an-h">{c?.beneficiary_name ?? `Case #${caseId}`}</h2>{c && <p className="muted">{c.village}, {c.taluk} · <a href={href({ name: 'case', id: caseId })}>open case file</a></p>}</div>
-        <button className="btn primary" onClick={run} disabled={busy}><ClipboardCheck size={16} />{busy ? 'Reviewing records…' : plan ? 'Review again' : 'Review this case'}</button>
+        <div><p className="eyebrow">{tr('Case analysis', 'ಕಡತ ವಿಶ್ಲೇಷಣೆ')}</p><h2 id="an-h">{c?.beneficiary_name ?? tr(`Case #${caseId}`, digits(`ಕಡತ #${caseId}`))}</h2>{c && <p className="muted">{c.village}, {c.taluk} · <a href={href({ name: 'case', id: caseId })}>{tr('open case file', 'ಕಡತ ತೆರೆಯಿರಿ')}</a></p>}</div>
+        <button className="btn primary" onClick={run} disabled={busy}><ClipboardCheck size={16} />{busy ? tr('Reviewing records…', 'ದಾಖಲೆಗಳನ್ನು ಪರಿಶೀಲಿಸುತ್ತಿದೆ…') : plan ? tr('Review again', 'ಮತ್ತೆ ಪರಿಶೀಲಿಸಿ') : tr('Review this case', 'ಈ ಕಡತ ಪರಿಶೀಲಿಸಿ')}</button>
       </div>
       {err && <Notice tone="error">{err}</Notice>}
-      {!plan ? <p className="muted">Runs four checks — documents, finance, construction and blockers — and lists recommended actions with the records behind them. Each run is written to the audit trail.</p> : (
+      {!plan ? <p className="muted">{tr('Runs four checks — documents, finance, construction and blockers — and lists recommended actions with the records behind them. Each run is written to the audit trail.', 'ನಾಲ್ಕು ಪರಿಶೀಲನೆಗಳನ್ನು ನಡೆಸುತ್ತದೆ — ದಾಖಲೆಗಳು, ಹಣಕಾಸು, ನಿರ್ಮಾಣ ಮತ್ತು ಅಡೆತಡೆಗಳು — ಮತ್ತು ಸೂಚಿತ ಕ್ರಮಗಳನ್ನು ಅವುಗಳ ಆಧಾರ ದಾಖಲೆಗಳೊಂದಿಗೆ ಪಟ್ಟಿ ಮಾಡುತ್ತದೆ. ಪ್ರತಿ ಓಟ ಲೆಕ್ಕಪರಿಶೋಧನೆ ದಾಖಲೆಯಲ್ಲಿ ಉಳಿಯುತ್ತದೆ.')}</p> : (
         <div className="analysis-grid">
           <div className="analysis-actions">
-            <h3>Recommended next steps</h3>
-            {plan.case_manager.priority_actions.length === 0 ? <p className="muted">No open actions found.</p> : (
+            <h3>{tr('Recommended next steps', 'ಸೂಚಿತ ಮುಂದಿನ ಹೆಜ್ಜೆಗಳು')}</h3>
+            {plan.case_manager.priority_actions.length === 0 ? <p className="muted">{tr('No open actions found.', 'ಬಾಕಿ ಕ್ರಮಗಳಿಲ್ಲ.')}</p> : (
               <ol className="insight-list">
                 {plan.case_manager.priority_actions.map((a, i) => (
                   <li key={i} className={`ins-${a.priority}`}>
-                    <span className="ins-pri">{a.priority}</span>
-                    <div><b>{a.action}</b><p>{a.reason}</p>{a.evidence.length > 0 && <small>Evidence: {a.evidence.join(', ')}</small>}<small className="ins-src">from {human(a.agent)}</small></div>
+                    <span className="ins-pri">{human(a.priority)}</span>
+                    <div><b>{a.action}</b><p>{a.reason}</p>{a.evidence.length > 0 && <small>{tr('Evidence', 'ಆಧಾರ')}: {a.evidence.join(', ')}</small>}<small className="ins-src">{tr(`from ${human(a.agent)}`, `${human(a.agent)} ಇಂದ`)}</small></div>
                   </li>
                 ))}
               </ol>
             )}
           </div>
           <div className="analysis-checks">
-            <h3>Checks run</h3>
+            <h3>{tr('Checks run', 'ನಡೆಸಿದ ಪರಿಶೀಲನೆಗಳು')}</h3>
             <ul className="check-grid">
               {plan.case_manager.specialists.map(s => (
                 <li key={s.agent} className={s.status === 'no_action' ? 'ok' : 'attn'}>
-                  <b>{s.agent.replace('_agent', '').replace('_', ' ')}</b>
-                  <span>{s.status === 'no_action' ? '✓ nothing found' : `${s.recommended_actions.length} to review`}</span>
+                  <b>{tr(s.agent.replace('_agent', '').replace('_', ' '), human(s.agent))}</b>
+                  <span>{s.status === 'no_action' ? tr('✓ nothing found', '✓ ಏನೂ ಕಂಡಿಲ್ಲ') : tr(`${s.recommended_actions.length} to review`, digits(`${s.recommended_actions.length} ಪರಿಶೀಲಿಸಬೇಕು`))}</span>
                 </li>
               ))}
             </ul>
-            <div className="gate"><b>Human approval required for</b><ul>{plan.approval_gate.required_for.map(r => <li key={r}>{human(r)}</li>)}</ul></div>
+            <div className="gate"><b>{tr('Human approval required for', 'ಇವುಗಳಿಗೆ ವ್ಯಕ್ತಿಯ ಅನುಮೋದನೆ ಬೇಕು')}</b><ul>{plan.approval_gate.required_for.map(r => <li key={r}>{human(r)}</li>)}</ul></div>
             <p className="fine">{plan.disclaimer} · {plan.agent_version}</p>
           </div>
         </div>
@@ -89,12 +90,12 @@ function CaseAnalysis({ caseId }: { caseId: number }) {
   )
 }
 
-const VOICE_NOTE: Record<VoiceSource, string> = {
-  recorded: 'Voice: pre-recorded, expressive prompt',
-  bhashini: 'Voice: Bhashini (Indian-language speech)',
-  browser: "Voice: this device's built-in voice",
-  none: 'No natural voice for this language on this device, so the question is shown as text only.',
-}
+const VOICE_NOTE = (v: VoiceSource) => ({
+  recorded: tr('Voice: pre-recorded, expressive prompt', 'ಧ್ವನಿ: ಮೊದಲೇ ಧ್ವನಿಮುದ್ರಿಸಿದ ಪ್ರಶ್ನೆ'),
+  bhashini: tr('Voice: Bhashini (Indian-language speech)', 'ಧ್ವನಿ: ಭಾಷಿಣಿ (ಭಾರತೀಯ ಭಾಷೆಗಳ ಧ್ವನಿ)'),
+  browser: tr("Voice: this device's built-in voice", 'ಧ್ವನಿ: ಈ ಸಾಧನದ ಸ್ವಂತ ಧ್ವನಿ'),
+  none: tr('No natural voice for this language on this device, so the question is shown as text only.', 'ಈ ಸಾಧನದಲ್ಲಿ ಈ ಭಾಷೆಗೆ ಸಹಜ ಧ್ವನಿ ಇಲ್ಲ, ಹಾಗಾಗಿ ಪ್ರಶ್ನೆಯನ್ನು ಪಠ್ಯವಾಗಿ ಮಾತ್ರ ತೋರಿಸಲಾಗಿದೆ.'),
+})[v]
 
 function Intake() {
   const { api, demo } = useApp()
@@ -124,7 +125,7 @@ function Intake() {
   const bcp = language === 'kn' ? 'kn-IN' : language === 'te' ? 'te-IN' : 'en-IN'
 
   async function start() {
-    try { const d = await api.post<{ session_token: string; message: string }>('/api/intelligence/intake', { language }); setSession(d.session_token); setChat([{ role: 'assistant', text: d.message }]); setFields({}); setDone(false) } catch (e) { setNote(e instanceof Error ? e.message : 'Could not start') }
+    try { const d = await api.post<{ session_token: string; message: string }>('/api/intelligence/intake', { language }); setSession(d.session_token); setChat([{ role: 'assistant', text: d.message }]); setFields({}); setDone(false) } catch (e) { setNote(e instanceof Error ? e.message : tr('Could not start', 'ಆರಂಭಿಸಲು ಆಗಲಿಲ್ಲ')) }
   }
   async function send(text = msg) {
     if (!session || !text.trim()) return
@@ -144,12 +145,12 @@ function Intake() {
           const r = await fetcher('/api/speech/asr', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ audio_base64: audio, language }) })
           if (!r.ok) throw new Error(String(r.status))
           const d = (await r.json()) as { text: string }
-          if (d.text) setMsg(d.text); else setNote('Could not hear an answer. Please try again or type it.')
-        } catch { setNote('Could not transcribe. Please try again or type the answer.') } finally { setHearing(false) }
+          if (d.text) setMsg(d.text); else setNote(tr('Could not hear an answer. Please try again or type it.', 'ಉತ್ತರ ಕೇಳಿಸಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ಟೈಪ್ ಮಾಡಿ.'))
+        } catch { setNote(tr('Could not transcribe. Please try again or type the answer.', 'ಬರಹಕ್ಕೆ ಇಳಿಸಲು ಆಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ಉತ್ತರ ಟೈಪ್ ಮಾಡಿ.')) } finally { setHearing(false) }
         return
       }
       stopSpeaking()
-      try { setRecording(await startRecording()) } catch { setNote('Microphone permission is needed to answer by voice.') }
+      try { setRecording(await startRecording()) } catch { setNote(tr('Microphone permission is needed to answer by voice.', 'ಧ್ವನಿಯಲ್ಲಿ ಉತ್ತರಿಸಲು ಮೈಕ್ರೋಫೋನ್ ಅನುಮತಿ ಬೇಕು.')) }
       return
     }
     if (!Speech) return
@@ -157,13 +158,13 @@ function Intake() {
     rec.onresult = ev => setMsg(ev.results[0][0].transcript)
     const isSafari = /^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent) || /iphone|ipad/i.test(navigator.userAgent)
     rec.onerror = ev => setNote(isSafari && language !== 'en'
-      ? "Safari and iPhone browsers can't understand Kannada or Telugu speech. Open this page in Chrome on a laptop or Android phone, or type the answer."
+      ? tr("Safari and iPhone browsers can't understand Kannada or Telugu speech. Open this page in Chrome on a laptop or Android phone, or type the answer.", 'Safari ಮತ್ತು iPhone ಬ್ರೌಸರ್‌ಗಳು ಕನ್ನಡ ಅಥವಾ ತೆಲುಗು ಮಾತನ್ನು ಅರ್ಥಮಾಡಿಕೊಳ್ಳುವುದಿಲ್ಲ. ಈ ಪುಟವನ್ನು ಲ್ಯಾಪ್‌ಟಾಪ್ ಅಥವಾ Android ಫೋನ್‌ನ Chrome ನಲ್ಲಿ ತೆರೆಯಿರಿ, ಅಥವಾ ಉತ್ತರ ಟೈಪ್ ಮಾಡಿ.')
       : ev?.error === 'service-not-allowed'
-      ? "This browser can't recognise speech in this language. Try Chrome, or type the answer."
+      ? tr("This browser can't recognise speech in this language. Try Chrome, or type the answer.", 'ಈ ಬ್ರೌಸರ್ ಈ ಭಾಷೆಯ ಮಾತನ್ನು ಗುರುತಿಸಲು ಆಗದು. Chrome ಪ್ರಯತ್ನಿಸಿ, ಅಥವಾ ಉತ್ತರ ಟೈಪ್ ಮಾಡಿ.')
       : ev?.error === 'not-allowed'
-      ? 'Microphone permission was refused. Click the icon left of the address bar, allow the microphone, and reload.'
-      : language === 'en' ? 'Voice input failed. Please type instead.'
-      : "This browser can't recognise Kannada or Telugu speech on its own (Safari can't). It will work once Bhashini is connected; for now, type the answer or use Chrome.")
+      ? tr('Microphone permission was refused. Click the icon left of the address bar, allow the microphone, and reload.', 'ಮೈಕ್ರೋಫೋನ್ ಅನುಮತಿ ನಿರಾಕರಿಸಲಾಗಿದೆ. ವಿಳಾಸ ಪಟ್ಟಿಯ ಎಡಗಡೆಯ ಚಿಹ್ನೆ ಒತ್ತಿ, ಮೈಕ್ರೋಫೋನ್ ಅನುಮತಿಸಿ, ಮತ್ತೆ ತೆರೆಯಿರಿ.')
+      : language === 'en' ? tr('Voice input failed. Please type instead.', 'ಧ್ವನಿ ಉತ್ತರ ವಿಫಲವಾಯಿತು. ದಯವಿಟ್ಟು ಟೈಪ್ ಮಾಡಿ.')
+      : tr("This browser can't recognise Kannada or Telugu speech on its own (Safari can't). It will work once Bhashini is connected; for now, type the answer or use Chrome.", 'ಈ ಬ್ರೌಸರ್ ತಾನಾಗಿ ಕನ್ನಡ ಅಥವಾ ತೆಲುಗು ಮಾತನ್ನು ಗುರುತಿಸದು (Safari ಗುರುತಿಸದು). ಭಾಷಿಣಿ ಸಂಪರ್ಕವಾದ ಮೇಲೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ; ಸದ್ಯಕ್ಕೆ ಉತ್ತರ ಟೈಪ್ ಮಾಡಿ ಅಥವಾ Chrome ಬಳಸಿ.'))
     rec.start()
   }
   const canListen = (bhashini && 'MediaRecorder' in window) || !!Speech
@@ -172,40 +173,40 @@ function Intake() {
     <div className="intake">
       <div className="intake-side">
         <Mascot size={72} mood="guide" />
-        <p>A guided conversation to collect household details in the family's language. An operator reviews the answers before any case is created.</p>
-        <label className="field"><span>Language</span><select value={language} onChange={e => setLanguage(e.target.value as 'kn')} disabled={!!session && !done}><option value="kn">ಕನ್ನಡ Kannada</option><option value="en">English</option><option value="te">తెలుగు Telugu</option></select></label>
-        <button className="btn primary" onClick={start}>{session ? 'Start over' : 'Start conversation'}</button>
-        <label className="field"><span>Voice</span><select value={gender} onChange={e => setGender(e.target.value as Gender)}><option value="female">ಮಹಿಳಾ ಧ್ವನಿ · Female</option><option value="male">ಪುರುಷ ಧ್ವನಿ · Male</option></select></label>
-        <label className="check"><input type="checkbox" checked={autoRead} onChange={e => setAutoRead(e.target.checked)} /> Read each question aloud</label>
+        <p>{tr("A guided conversation to collect household details in the family's language. An operator reviews the answers before any case is created.", 'ಕುಟುಂಬದ ಭಾಷೆಯಲ್ಲಿ ಮನೆಯ ವಿವರ ಸಂಗ್ರಹಿಸುವ ಮಾರ್ಗದರ್ಶಿತ ಮಾತುಕತೆ. ಕಡತ ರಚಿಸುವ ಮೊದಲು ಸಿಬ್ಬಂದಿ ಉತ್ತರಗಳನ್ನು ಪರಿಶೀಲಿಸುತ್ತಾರೆ.')}</p>
+        <label className="field"><span>{tr('Language', 'ಭಾಷೆ')}</span><select value={language} onChange={e => setLanguage(e.target.value as 'kn')} disabled={!!session && !done}><option value="kn">{tr('Kannada', 'ಕನ್ನಡ')}</option><option value="en">{tr('English', 'ಇಂಗ್ಲಿಷ್')}</option><option value="te">{tr('Telugu', 'ತೆಲುಗು')}</option></select></label>
+        <button className="btn primary" onClick={start}>{session ? tr('Start over', 'ಮತ್ತೆ ಆರಂಭಿಸಿ') : tr('Start conversation', 'ಮಾತುಕತೆ ಆರಂಭಿಸಿ')}</button>
+        <label className="field"><span>{tr('Voice', 'ಧ್ವನಿ')}</span><select value={gender} onChange={e => setGender(e.target.value as Gender)}><option value="female">{tr('Female', 'ಮಹಿಳಾ ಧ್ವನಿ')}</option><option value="male">{tr('Male', 'ಪುರುಷ ಧ್ವನಿ')}</option></select></label>
+        <label className="check"><input type="checkbox" checked={autoRead} onChange={e => setAutoRead(e.target.checked)} /> {tr('Read each question aloud', 'ಪ್ರತಿ ಪ್ರಶ್ನೆಯನ್ನು ಗಟ್ಟಿಯಾಗಿ ಓದಿ')}</label>
         <p className="fine">
           {bhashini
-            ? <><Tag tone="confirmed">Bhashini connected</Tag> Speech is recognised and spoken by Bhashini, the Government of India's language platform. Audio is processed in memory and never stored.</>
-            : <><Tag>Bhashini not connected</Tag> {demo ? 'Add the Bhashini keys to this site\'s Vercel settings to enable it.' : 'Set the Bhashini keys on the server to enable it.'} Until then: recorded prompts if present, otherwise this device's own voice.</>}
+            ? <><Tag tone="confirmed">{tr('Bhashini connected', 'ಭಾಷಿಣಿ ಸಂಪರ್ಕದಲ್ಲಿದೆ')}</Tag> {tr("Speech is recognised and spoken by Bhashini, the Government of India's language platform. Audio is processed in memory and never stored.", 'ಭಾರತ ಸರ್ಕಾರದ ಭಾಷಾ ವೇದಿಕೆ ಭಾಷಿಣಿ ಮಾತನ್ನು ಗುರುತಿಸುತ್ತದೆ ಮತ್ತು ಮಾತನಾಡುತ್ತದೆ. ಧ್ವನಿಯನ್ನು ಮೆಮೊರಿಯಲ್ಲಿ ಮಾತ್ರ ಸಂಸ್ಕರಿಸಲಾಗುತ್ತದೆ, ಎಂದೂ ಉಳಿಸುವುದಿಲ್ಲ.')}</>
+            : <><Tag>{tr('Bhashini not connected', 'ಭಾಷಿಣಿ ಸಂಪರ್ಕದಲ್ಲಿಲ್ಲ')}</Tag> {demo ? tr("Add the Bhashini keys to this site's Vercel settings to enable it.", 'ಇದನ್ನು ಆರಂಭಿಸಲು ಈ ತಾಣದ Vercel ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಭಾಷಿಣಿ ಕೀಲಿಗಳನ್ನು ಸೇರಿಸಿ.') : tr('Set the Bhashini keys on the server to enable it.', 'ಇದನ್ನು ಆರಂಭಿಸಲು ಸರ್ವರ್‌ನಲ್ಲಿ ಭಾಷಿಣಿ ಕೀಲಿಗಳನ್ನು ಹೊಂದಿಸಿ.')} {tr("Until then: recorded prompts if present, otherwise this device's own voice.", 'ಅಲ್ಲಿಯವರೆಗೆ: ಧ್ವನಿಮುದ್ರಿತ ಪ್ರಶ್ನೆಗಳಿದ್ದರೆ ಅವು, ಇಲ್ಲದಿದ್ದರೆ ಈ ಸಾಧನದ ಸ್ವಂತ ಧ್ವನಿ.')}</>}
         </p>
-        {voiceUsed && <p className="fine">{VOICE_NOTE[voiceUsed]}</p>}
+        {voiceUsed && <p className="fine">{VOICE_NOTE(voiceUsed)}</p>}
         {note && <Notice tone="warn" onClose={() => setNote('')}>{note}</Notice>}
       </div>
       <div className="intake-chat">
-        {!session ? <Empty mood="calm" title="Start a conversation to begin intake." /> : (
+        {!session ? <Empty mood="calm" title={tr('Start a conversation to begin intake.', 'ನೋಂದಣಿ ಆರಂಭಿಸಲು ಮಾತುಕತೆ ಆರಂಭಿಸಿ.')} /> : (
           <>
             <div className="chat" aria-live="polite">
               {chat.map((m, i) => (
                 <div key={i} className={`bubble ${m.role}`} lang={m.role === 'assistant' ? language : undefined}>
                   {m.text}
-                  {m.role === 'assistant' && <button className="bubble-play" onClick={() => void speak(m.text)} aria-label="Read aloud"><Volume2 size={14} /></button>}
+                  {m.role === 'assistant' && <button className="bubble-play" onClick={() => void speak(m.text)} aria-label={tr('Read aloud', 'ಗಟ್ಟಿಯಾಗಿ ಓದಿ')}><Volume2 size={14} /></button>}
                 </div>
               ))}
               <div ref={end} />
             </div>
             {!done && (
               <form className="chat-input" onSubmit={e => { e.preventDefault(); void send() }}>
-                {canListen ? <button type="button" className={`icon-btn${recording ? ' recording' : ''}`} onClick={() => void listen()} disabled={hearing} aria-pressed={!!recording} aria-label={recording ? 'Stop and use this answer' : 'Speak your answer'}>{recording ? <Square size={16} /> : <Mic size={18} />}</button> : <span className="muted tiny">Voice not available in this browser</span>}
-                <input value={msg} onChange={e => setMsg(e.target.value)} placeholder={recording ? 'Listening… press stop when done' : hearing ? 'Writing down what you said…' : 'Type or speak the answer'} aria-label="Answer" />
-                <button className="icon-btn primary" aria-label="Send"><Send size={16} /></button>
+                {canListen ? <button type="button" className={`icon-btn${recording ? ' recording' : ''}`} onClick={() => void listen()} disabled={hearing} aria-pressed={!!recording} aria-label={recording ? tr('Stop and use this answer', 'ನಿಲ್ಲಿಸಿ, ಈ ಉತ್ತರ ಬಳಸಿ') : tr('Speak your answer', 'ನಿಮ್ಮ ಉತ್ತರ ಹೇಳಿ')}>{recording ? <Square size={16} /> : <Mic size={18} />}</button> : <span className="muted tiny">{tr('Voice not available in this browser', 'ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಧ್ವನಿ ಲಭ್ಯವಿಲ್ಲ')}</span>}
+                <input value={msg} onChange={e => setMsg(e.target.value)} placeholder={recording ? tr('Listening… press stop when done', 'ಕೇಳುತ್ತಿದೆ… ಮುಗಿದಾಗ ನಿಲ್ಲಿಸಿ ಒತ್ತಿ') : hearing ? tr('Writing down what you said…', 'ನೀವು ಹೇಳಿದ್ದನ್ನು ಬರೆಯುತ್ತಿದೆ…') : tr('Type or speak the answer', 'ಉತ್ತರ ಟೈಪ್ ಮಾಡಿ ಅಥವಾ ಹೇಳಿ')} aria-label={tr('Answer', 'ಉತ್ತರ')} />
+                <button className="icon-btn primary" aria-label={tr('Send', 'ಕಳುಹಿಸಿ')}><Send size={16} /></button>
               </form>
             )}
             {Object.keys(fields).length > 0 && (
-              <div className="intake-fields"><b>Collected so far — needs operator review</b><dl className="kv">{Object.entries(fields).map(([k, v]) => <div key={k}><dt>{human(k)}</dt><dd>{v || '—'}</dd></div>)}</dl></div>
+              <div className="intake-fields"><b>{tr('Collected so far — needs operator review', 'ಇದುವರೆಗೆ ಸಂಗ್ರಹಿಸಿದ್ದು — ಸಿಬ್ಬಂದಿ ಪರಿಶೀಲನೆ ಬೇಕು')}</b><dl className="kv">{Object.entries(fields).map(([k, v]) => <div key={k}><dt>{human(k)}</dt><dd>{v || '—'}</dd></div>)}</dl></div>
             )}
           </>
         )}
@@ -222,14 +223,14 @@ function Schemes() {
   if (!items) return <Skeleton lines={4} />
   return (
     <div>
-      <p className="muted">Reference material with official links. Mane Maarga does not decide eligibility or benefit amounts.</p>
+      <p className="muted">{tr('Reference material with official links. Mane Maarga does not decide eligibility or benefit amounts.', 'ಅಧಿಕೃತ ಕೊಂಡಿಗಳೊಂದಿಗಿನ ಮಾಹಿತಿ. ಅರ್ಹತೆ ಅಥವಾ ಸೌಲಭ್ಯದ ಮೊತ್ತವನ್ನು ಮನೆ ಮಾರ್ಗ ನಿರ್ಧರಿಸುವುದಿಲ್ಲ.')}</p>
       <ul className="schemes">
         {items.map(s => (
           <li key={s.code}>
-            <div className="scheme-top"><Tag>{s.level}</Tag><code>{s.code}</code></div>
+            <div className="scheme-top"><Tag>{human(s.level)}</Tag><code>{s.code}</code></div>
             <h3>{s.name}</h3><p className="muted">{s.type}</p>
-            <p className="tiny"><b>Commonly asked for:</b> {s.documents_common.join(', ')}</p>
-            <a href={s.source_url} target="_blank" rel="noreferrer" className="link-btn">Official source <ExternalLink size={13} /></a>
+            <p className="tiny"><b>{tr('Commonly asked for:', 'ಸಾಮಾನ್ಯವಾಗಿ ಕೇಳುವುದು:')}</b> {s.documents_common.join(', ')}</p>
+            <a href={s.source_url} target="_blank" rel="noreferrer" className="link-btn">{tr('Official source', 'ಅಧಿಕೃತ ಮೂಲ')} <ExternalLink size={13} /></a>
             <p className="fine">{s.note}</p>
           </li>
         ))}
@@ -243,20 +244,20 @@ function Budget({ caseId }: { caseId: number }) {
   const [b, setB] = useState({ built_up_sqft: 300, quality_tier: 'standard', contingency_percent: 8, labor_percent: 35, materials_percent: 55, other_percent: 10 })
   const [res, setRes] = useState<{ estimated_total: number; allocation: Record<string, number>; confirmed_funding: number; funding_gap: number; warnings: string[]; assumptions: { indicative_cost_per_sqft: number } } | null>(null)
   const [err, setErr] = useState('')
-  async function run() { try { setRes(await api.post(`/api/cases/${caseId}/budget-plan`, b)); setErr('') } catch (e) { setErr(e instanceof Error ? e.message : 'Failed') } }
+  async function run() { try { setRes(await api.post(`/api/cases/${caseId}/budget-plan`, b)); setErr('') } catch (e) { setErr(e instanceof Error ? e.message : tr('Failed', 'ವಿಫಲವಾಯಿತು')) } }
   return (
     <div className="budget">
       <div className="grid-3 compact">
-        <label className="field"><span>Built-up area (sq ft)</span><input type="number" min="101" value={b.built_up_sqft} onChange={e => setB({ ...b, built_up_sqft: Number(e.target.value) })} /></label>
-        <label className="field"><span>Finish</span><select value={b.quality_tier} onChange={e => setB({ ...b, quality_tier: e.target.value })}><option value="basic">Basic</option><option value="standard">Standard</option><option value="improved">Improved</option></select></label>
-        <label className="field"><span>Contingency %</span><input type="number" min="0" max="25" value={b.contingency_percent} onChange={e => setB({ ...b, contingency_percent: Number(e.target.value) })} /></label>
+        <label className="field"><span>{tr('Built-up area (sq ft)', 'ನಿರ್ಮಿತ ವಿಸ್ತೀರ್ಣ (ಚ.ಅಡಿ)')}</span><input type="number" min="101" value={b.built_up_sqft} onChange={e => setB({ ...b, built_up_sqft: Number(e.target.value) })} /></label>
+        <label className="field"><span>{tr('Finish', 'ಮುಕ್ತಾಯದ ಮಟ್ಟ')}</span><select value={b.quality_tier} onChange={e => setB({ ...b, quality_tier: e.target.value })}><option value="basic">{tr('Basic', 'ಮೂಲ')}</option><option value="standard">{tr('Standard', 'ಸಾಮಾನ್ಯ')}</option><option value="improved">{tr('Improved', 'ಉತ್ತಮ')}</option></select></label>
+        <label className="field"><span>{tr('Contingency %', 'ಅನಿರೀಕ್ಷಿತ ಖರ್ಚು %')}</span><input type="number" min="0" max="25" value={b.contingency_percent} onChange={e => setB({ ...b, contingency_percent: Number(e.target.value) })} /></label>
       </div>
-      {canEdit ? <button className="btn ghost small" onClick={run}>Estimate</button> : <p className="muted">Read-only access</p>}
+      {canEdit ? <button className="btn ghost small" onClick={run}>{tr('Estimate', 'ಅಂದಾಜಿಸಿ')}</button> : <p className="muted">{tr('Read-only access', 'ಓದಲು ಮಾತ್ರ ಅನುಮತಿ')}</p>}
       {err && <Notice tone="error">{err}</Notice>}
       {res && (
         <div className="budget-out">
-          <p className="fin-big">{inr(res.estimated_total)}<small>indicative total at {inr(res.assumptions.indicative_cost_per_sqft)}/sq ft</small></p>
-          <dl className="fin-rows">{Object.entries(res.allocation).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{inr(v)}</dd></div>)}<div className="ledger-gap"><dt>Gap against confirmed funding ({inr(res.confirmed_funding)})</dt><dd>{inr(res.funding_gap)}</dd></div></dl>
+          <p className="fin-big">{inr(res.estimated_total)}<small>{tr(`indicative total at ${inr(res.assumptions.indicative_cost_per_sqft)}/sq ft`, `ಚ.ಅಡಿಗೆ ${inr(res.assumptions.indicative_cost_per_sqft)} ದರದಲ್ಲಿ ಸೂಚಕ ಒಟ್ಟು`)}</small></p>
+          <dl className="fin-rows">{Object.entries(res.allocation).map(([k, v]) => <div key={k}><dt>{human(k)}</dt><dd>{inr(v)}</dd></div>)}<div className="ledger-gap"><dt>{tr(`Gap against confirmed funding (${inr(res.confirmed_funding)})`, `ಖಚಿತ ಹಣಕ್ಕೆ (${inr(res.confirmed_funding)}) ಎದುರು ಕೊರತೆ`)}</dt><dd>{inr(res.funding_gap)}</dd></div></dl>
           {res.warnings.map(w => <p key={w} className="fine">{w}</p>)}
         </div>
       )}
@@ -276,11 +277,11 @@ function Tasks({ caseId }: { caseId: number }) {
   if (!tasks) return <Skeleton lines={3} />
   return (
     <div>
-      {canEdit && <form className="chat-input" onSubmit={e => { e.preventDefault(); void add() }}><input value={title} onChange={e => setTitle(e.target.value)} placeholder="e.g. Collect RTC copy from the village accountant" aria-label="New task" /><button className="btn ghost small">Add task</button></form>}
-      {tasks.length === 0 ? <p className="muted">No follow-up tasks for this case.</p> : (
+      {canEdit && <form className="chat-input" onSubmit={e => { e.preventDefault(); void add() }}><input value={title} onChange={e => setTitle(e.target.value)} placeholder={tr('e.g. Collect RTC copy from the village accountant', 'ಉದಾ. ಗ್ರಾಮ ಲೆಕ್ಕಿಗರಿಂದ ಆರ್‌ಟಿಸಿ ಪ್ರತಿ ಪಡೆಯಿರಿ')} aria-label={tr('New task', 'ಹೊಸ ಕೆಲಸ')} /><button className="btn ghost small">{tr('Add task', 'ಕೆಲಸ ಸೇರಿಸಿ')}</button></form>}
+      {tasks.length === 0 ? <p className="muted">{tr('No follow-up tasks for this case.', 'ಈ ಕಡತಕ್ಕೆ ಮುಂದಿನ ಕೆಲಸಗಳಿಲ್ಲ.')}</p> : (
         <ul className="src-list">{tasks.map(tk => (
           <li key={tk.id}><span><b>{tk.title}</b><small>{human(tk.category)}{tk.description ? ` · ${tk.description}` : ''}</small></span>
-            {canEdit ? <select aria-label={`Status of ${tk.title}`} value={tk.status} onChange={e => update(tk.id, e.target.value)}>{['open', 'in_progress', 'blocked', 'completed', 'cancelled'].map(s => <option key={s} value={s}>{t(`task.${s}` as never)}</option>)}</select> : <Tag>{tk.status}</Tag>}
+            {canEdit ? <select aria-label={tr(`Status of ${tk.title}`, `${tk.title} ಸ್ಥಿತಿ`)} value={tk.status} onChange={e => update(tk.id, e.target.value)}>{['open', 'in_progress', 'blocked', 'completed', 'cancelled'].map(s => <option key={s} value={s}>{t(`task.${s}` as never)}</option>)}</select> : <Tag>{t(`task.${tk.status}` as never)}</Tag>}
           </li>))}
         </ul>
       )}
@@ -293,10 +294,10 @@ function Lab() {
   const [res, setRes] = useState<{ passed: number; score: number; cases: Array<{ name: string; expected: string; actual: string }>; note: string } | null>(null)
   return (
     <div>
-      <p className="muted">Five fixed safety scenarios: missing documents, proposed money, withdrawn consent, eligibility claims and approval gates.</p>
-      <Notice tone="warn">Prototype: these scenarios return fixed results and are not yet executed against the rules engine. The real coverage is the backend test suite.</Notice>
-      <button className="btn ghost small" onClick={() => api.post<typeof res>('/api/intelligence/evaluation/synthetic').then(setRes)}>Run safety checks</button>
-      {res && <ul className="src-list">{res.cases.map(x => <li key={x.name}><span><b>{human(x.name)}</b><small>expected {human(x.expected)}</small></span><Tag tone={x.expected === x.actual ? 'confirmed' : 'warn'}>{x.expected === x.actual ? 'pass' : 'fail'}</Tag></li>)}</ul>}
+      <p className="muted">{tr('Five fixed safety scenarios: missing documents, proposed money, withdrawn consent, eligibility claims and approval gates.', 'ಐದು ಸ್ಥಿರ ಸುರಕ್ಷತಾ ಸನ್ನಿವೇಶಗಳು: ಇಲ್ಲದ ದಾಖಲೆಗಳು, ಪ್ರಸ್ತಾಪಿತ ಹಣ, ಹಿಂಪಡೆದ ಒಪ್ಪಿಗೆ, ಅರ್ಹತೆಯ ಹೇಳಿಕೆಗಳು ಮತ್ತು ಅನುಮೋದನೆ ದ್ವಾರಗಳು.')}</p>
+      <Notice tone="warn">{tr('Prototype: these scenarios return fixed results and are not yet executed against the rules engine. The real coverage is the backend test suite.', 'ಮಾದರಿ: ಈ ಸನ್ನಿವೇಶಗಳು ಸ್ಥಿರ ಫಲಿತಾಂಶ ನೀಡುತ್ತವೆ, ಇನ್ನೂ ನಿಯಮ ಯಂತ್ರದ ಮೇಲೆ ನಡೆಸಿಲ್ಲ. ನಿಜವಾದ ಪರಿಶೀಲನೆ ಬ್ಯಾಕೆಂಡ್ ಪರೀಕ್ಷಾ ಸಂಗ್ರಹದಲ್ಲಿದೆ.')}</Notice>
+      <button className="btn ghost small" onClick={() => api.post<typeof res>('/api/intelligence/evaluation/synthetic').then(setRes)}>{tr('Run safety checks', 'ಸುರಕ್ಷತಾ ಪರಿಶೀಲನೆ ನಡೆಸಿ')}</button>
+      {res && <ul className="src-list">{res.cases.map(x => <li key={x.name}><span><b>{human(x.name)}</b><small>{tr('expected', 'ನಿರೀಕ್ಷಿತ')} {human(x.expected)}</small></span><Tag tone={x.expected === x.actual ? 'confirmed' : 'warn'}>{x.expected === x.actual ? tr('pass', 'ಸರಿ') : tr('fail', 'ತಪ್ಪು')}</Tag></li>)}</ul>}
     </div>
   )
 }

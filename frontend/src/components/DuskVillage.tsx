@@ -3,6 +3,8 @@
  * homes still being built stand in scaffold outline, and a trail of oil lamps —
  * the maarga — winds from the foreground to each door.
  */
+import { tr } from '../lib/lang'
+
 const homes: Array<{ x: number; y: number; s: number; lit: boolean }> = [
   { x: 92, y: 300, s: .62, lit: true }, { x: 196, y: 286, s: .5, lit: false }, { x: 300, y: 296, s: .56, lit: true },
   { x: 412, y: 282, s: .48, lit: true }, { x: 500, y: 302, s: .58, lit: false }, { x: 248, y: 352, s: .78, lit: true },
@@ -36,7 +38,7 @@ function Home({ x, y, s, lit }: { x: number; y: number; s: number; lit: boolean 
 
 export default function DuskVillage({ className }: { className?: string }) {
   return (
-    <svg className={className} viewBox="0 0 600 520" role="img" aria-label="A village at dusk. Finished homes glow with lit windows, homes under construction stand in scaffold outline, and a trail of oil lamps winds toward them.">
+    <svg className={className} viewBox="0 0 600 520" role="img" aria-label={tr('A village at dusk. Finished homes glow with lit windows, homes under construction stand in scaffold outline, and a trail of oil lamps winds toward them.', 'ಸಂಜೆಯ ಹಳ್ಳಿ. ಮುಗಿದ ಮನೆಗಳ ಕಿಟಕಿಗಳು ಬೆಳಗುತ್ತಿವೆ, ಕಟ್ಟುತ್ತಿರುವ ಮನೆಗಳು ಅಟ್ಟಣಿಗೆಯ ರೂಪದಲ್ಲಿವೆ, ಮತ್ತು ಎಣ್ಣೆ ದೀಪಗಳ ಸಾಲು ಅವುಗಳತ್ತ ಸಾಗುತ್ತದೆ.')}>
       <defs>
         <linearGradient id="dv-sky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#10221A" /><stop offset=".55" stopColor="#1F3D2F" /><stop offset=".8" stopColor="#5B4A2E" /><stop offset="1" stopColor="#8A5A34" />

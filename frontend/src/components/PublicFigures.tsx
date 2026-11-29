@@ -15,7 +15,7 @@ export const KA_FIGS = (() => {
 
 function Cite({ s }: { s: Src }) {
   const src = KA.sources[s]
-  return <a className="pf-cite" href={src.url} target="_blank" rel="noreferrer" title={src.title}>{citeLabel(src.short)}</a>
+  return <a className="pf-cite" href={src.url} target="_blank" rel="noreferrer" title={tr(src.title, citeLabel(src.short))}>{citeLabel(src.short)}</a>
 }
 
 export default function PublicFigures({ variant = 'full' }: { variant?: 'full' | 'compact' | 'line' }) {

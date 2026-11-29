@@ -55,7 +55,7 @@ export default function Tour() {
               {step.facts.map(f => (
                 <div key={f.cite + f.label}>
                   <dt>{f.value}</dt>
-                  <dd>{f.label} <a href={f.url} target="_blank" rel="noreferrer" title={f.title}>{citeLabel(f.cite)}</a></dd>
+                  <dd>{f.label} <a href={f.url} target="_blank" rel="noreferrer" title={tr(f.title, citeLabel(f.cite))}>{citeLabel(f.cite)}</a></dd>
                 </div>
               ))}
             </dl>

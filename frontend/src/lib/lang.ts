@@ -13,7 +13,7 @@ const KN_DIGITS = '೦೧೨೩೪೫೬೭೮೯'
 /** 0–9 → ೦–೯ when Kannada is chosen. */
 export const digits = (s: string | number) => (current === 'kn' ? String(s).replace(/[0-9]/g, d => KN_DIGITS[Number(d)]) : String(s))
 /** An English and a Kannada version of the same text; the chosen language wins. */
-export const tr = (en: string, kn: string) => (current === 'kn' ? kn : en)
+export const tr = <T>(en: T, kn: T): T => (current === 'kn' ? kn : en)
 /** A number in the chosen digits, with Indian grouping. */
 export const num = (n: number | null | undefined, opts: Intl.NumberFormatOptions = {}) => digits(Number(n ?? 0).toLocaleString('en-IN', opts))
 
@@ -70,6 +70,13 @@ export function name(s: string | null | undefined) {
   let out = s
   for (const [en, kn] of Object.entries(NAME_KN).sort((a, b) => b[0].length - a[0].length)) out = out.split(en).join(kn)
   return out
+}
+
+const STAGE_KN: Record<string, string> = { Plinth: 'ತಳಪಾಯ', 'Walls to lintel': 'ಲಿಂಟಲ್‌ವರೆಗೆ ಗೋಡೆ', Roof: 'ಚಾವಣಿ', 'Finishing and keys': 'ಅಂತಿಮ ಕೆಲಸ ಮತ್ತು ಕೀಲಿ' }
+/** A construction stage name in the chosen language; the stored name stays English. */
+export function stage(s: string | null | undefined) {
+  if (!s) return ''
+  return current === 'kn' ? STAGE_KN[s] ?? s : s
 }
 
 const MONTH_KN: Record<string, string> = { Jan: 'ಜನವರಿ', Feb: 'ಫೆಬ್ರವರಿ', Mar: 'ಮಾರ್ಚ್', Apr: 'ಏಪ್ರಿಲ್', May: 'ಮೇ', Jun: 'ಜೂನ್', Jul: 'ಜುಲೈ', Aug: 'ಆಗಸ್ಟ್', Sep: 'ಸೆಪ್ಟೆಂಬರ್', Oct: 'ಅಕ್ಟೋಬರ್', Nov: 'ನವೆಂಬರ್', Dec: 'ಡಿಸೆಂಬರ್' }

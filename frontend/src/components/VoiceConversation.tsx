@@ -107,7 +107,7 @@ export default function VoiceConversation() {
         <p className="vc-credit"><Volume2 size={14} /> {tr('Voice:', 'ಧ್ವನಿ:')} <span data-latin>Indic Parler-TTS (AI4Bharat)</span>{tr(', speaker Anu. Answers can be spoken back; Bhashini turns them into text.', ', ಧ್ವನಿಗಾರ್ತಿ ಅನು. ಉತ್ತರಗಳನ್ನು ಮಾತನಾಡಿ ಹೇಳಬಹುದು; ಭಾಷಿಣಿ ಅವುಗಳನ್ನು ಬರಹಕ್ಕೆ ಇಳಿಸುತ್ತದೆ.')}</p>
       </div>
       <ol className="vc-chat" ref={list} aria-live="polite">
-        {LINES.slice(0, Math.max(shown, 1)).map((l, i) => (
+        {LINES.slice(0, Math.max(shown, shown === 0 ? 3 : 1)).map((l, i) => (
           <li key={l.key} className={`vc-line${i === at ? ' now' : ''}${shown === 0 ? ' ghost' : ''}`}>
             <div className="vc-q">
               {/* The audio is Kannada; in English the line shows as an English subtitle. */}

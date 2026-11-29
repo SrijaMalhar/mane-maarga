@@ -38,7 +38,7 @@ export default function Shell({ route, onSignOut, children, demo = false, onRese
   return (
     <div className="shell">
       <a className="skip-link" href="#main">{t('nav.skip')}</a>
-      <nav className="rail" aria-label="Primary">
+      <nav className="rail" aria-label={tr('Primary', 'ಮುಖ್ಯ ಪಟ್ಟಿ')}>
         <a className="rail-brand" href="#/overview" aria-label={t('brand.name')}>
           <Mascot size={44} />
         </a>
@@ -68,7 +68,7 @@ export default function Shell({ route, onSignOut, children, demo = false, onRese
         <main id="main" className="page" tabIndex={-1}>{children}</main>
       </div>
 
-      <nav className="tabbar" aria-label="Primary">
+      <nav className="tabbar" aria-label={tr('Primary', 'ಮುಖ್ಯ ಪಟ್ಟಿ')}>
         {mobilePrimary.map(i => link(i, 'tab'))}
         <button className={`tab ${mobileMore.some(i => i.key === active) ? 'active' : ''}`} onClick={() => setMoreOpen(true)} aria-expanded={moreOpen}>
           <MoreHorizontal size={22} aria-hidden /><span>{t('nav.more')}</span>

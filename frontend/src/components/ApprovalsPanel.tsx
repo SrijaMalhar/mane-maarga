@@ -94,7 +94,7 @@ export default function ApprovalsPanel({ caseId }: { caseId: number }) {
               <div className="appr-top"><b>{tr(a.label_en, a.label_kn)}</b> <Tag tone={TONE[a.status]}>{human(a.status)}</Tag> <span className="muted tiny">{a.approver === 'family' ? tr('Family approves (OTP)', 'ಕುಟುಂಬ ಅನುಮೋದಿಸುತ್ತದೆ (OTP)') : tr('Administrator approves', 'ನಿರ್ವಾಹಕರು ಅನುಮೋದಿಸುತ್ತಾರೆ')}</span></div>
               <p className="muted">{tr(a.summary_en, a.summary_kn)}{a.amount_inr != null && <> · <span className="mono">{formatINR(a.amount_inr)}</span></>}</p>
               {a.citations?.length > 0 && <p>{a.citations.map(c => <Stamp key={c}>{c}</Stamp>)}</p>}
-              <p className="tiny muted">{tr('Requested by', 'ಕೋರಿದವರು')} {human(a.requested_by)}{a.approver_ref && <> · {tr(`approved by ${a.approver_ref} via ${a.method}`, `${human(a.approver_ref)} ಅವರು ${human(a.method)} ಮೂಲಕ ಅನುಮೋದಿಸಿದ್ದಾರೆ`)}</>}{a.executed_at && <> · {tr('ran once', 'ಒಮ್ಮೆ ನಡೆದಿದೆ')}</>}</p>
+              <p className="tiny muted">{tr('Requested by', 'ಕೋರಿದವರು')} {human(a.requested_by)}{a.approver_ref && <> · {tr(`approved by ${a.approver_ref} via ${a.method}`, `${human(a.approver_ref ?? '')} ಅವರು ${human(a.method ?? '')} ಮೂಲಕ ಅನುಮೋದಿಸಿದ್ದಾರೆ`)}</>}{a.executed_at && <> · {tr('ran once', 'ಒಮ್ಮೆ ನಡೆದಿದೆ')}</>}</p>
               {a.status === 'pending' && canEdit && (
                 <div className="appr-actions">
                   {a.approver === 'family'

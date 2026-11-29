@@ -7,6 +7,7 @@ import 'leaflet/dist/leaflet.css'
 import { Crosshair, Images } from 'lucide-react'
 import { FAR_M, NEAR_M } from '../lib/photo-check'
 import { digipin, digipinCell } from '../lib/digipin'
+import { tr } from '../lib/lang'
 
 export type LatLon = [number, number]
 export type MapPhoto = { id: number; at: LatLon; state: 'at_plot' | 'near' | 'far' | 'no_plot'; n: number; label: string }
@@ -112,8 +113,8 @@ export default function PlotMap({ plot, photos = NO_PHOTOS, stops = NO_STOPS, ro
     if (pin && rings) {
       L.circle(pin, { radius: FAR_M, className: 'pm-ring far', interactive: false }).addTo(g)
       L.circle(pin, { radius: NEAR_M, className: 'pm-ring near', interactive: false }).addTo(g)
-      L.marker(south(pin, FAR_M), { icon: ringLabel('1 km'), interactive: false, keyboard: false }).addTo(g)
-      L.marker(south(pin, NEAR_M), { icon: ringLabel('150 m'), interactive: false, keyboard: false }).addTo(g)
+      L.marker(south(pin, FAR_M), { icon: ringLabel(tr('1 km', '೧ ಕಿ.ಮೀ')), interactive: false, keyboard: false }).addTo(g)
+      L.marker(south(pin, NEAR_M), { icon: ringLabel(tr('150 m', '೧೫೦ ಮೀ')), interactive: false, keyboard: false }).addTo(g)
     }
     if (pin) {
       const code = digipin(pin[0], pin[1]); const cell = code && digipinCell(code)
@@ -134,10 +135,10 @@ export default function PlotMap({ plot, photos = NO_PHOTOS, stops = NO_STOPS, ro
         .on('click', () => openStop.current?.(p.id))
         .addTo(g)
     }
-    if (me) L.marker(me, { icon: meIcon, title: 'You are here', alt: 'You are here', zIndexOffset: 4000 }).addTo(g)
+    if (me) L.marker(me, { icon: meIcon, title: tr('You are here', 'ನೀವು ಇಲ್ಲಿದ್ದೀರಿ'), alt: tr('You are here', 'ನೀವು ಇಲ್ಲಿದ್ದೀರಿ'), zIndexOffset: 4000 }).addTo(g)
     if (moving && plot && candidate) L.marker(plot, { icon: plotIcon(false), opacity: 0.45, interactive: false, keyboard: false }).addTo(g)
     if (pin) {
-      const mk = L.marker(pin, { icon: plotIcon(moving), draggable: moving, title: 'Plot pin', alt: 'Plot pin', zIndexOffset: 1000, autoPan: true })
+      const mk = L.marker(pin, { icon: plotIcon(moving), draggable: moving, title: tr('Plot pin', 'ನಿವೇಶನದ ಗುರುತು'), alt: tr('Plot pin', 'ನಿವೇಶನದ ಗುರುತು'), zIndexOffset: 1000, autoPan: true })
       mk.on('dragend', () => { const ll = mk.getLatLng(); pick.current?.([+ll.lat.toFixed(6), +ll.lng.toFixed(6)]) })
       mk.addTo(g)
     }
@@ -171,15 +172,15 @@ export default function PlotMap({ plot, photos = NO_PHOTOS, stops = NO_STOPS, ro
     <div className={`pm on-${layer}`} style={height ? { height } : undefined}>
       <div ref={box} className="pm-map" role="region" aria-label={label} />
       <div className="pm-tools">
-        <div className="pm-switch" role="group" aria-label="Map type">
-          <button type="button" aria-pressed={layer === 'satellite'} onClick={() => setLayer('satellite')}>Satellite</button>
-          <button type="button" aria-pressed={layer === 'street'} onClick={() => setLayer('street')}>Map</button>
+        <div className="pm-switch" role="group" aria-label={tr('Map type', 'ನಕ್ಷೆಯ ಬಗೆ')}>
+          <button type="button" aria-pressed={layer === 'satellite'} onClick={() => setLayer('satellite')}>{tr('Satellite', 'ಉಪಗ್ರಹ')}</button>
+          <button type="button" aria-pressed={layer === 'street'} onClick={() => setLayer('street')}>{tr('Map', 'ನಕ್ಷೆ')}</button>
         </div>
-        {here && <button type="button" className="pm-tool" onClick={() => map.current?.setView(here, 18)} title="Zoom to the plot"><Crosshair size={15} aria-hidden /><span>Plot</span></button>}
-        {photos.length > 0 && <button type="button" className="pm-tool" onClick={fitAll} title="Show every photo location"><Images size={15} aria-hidden /><span>All photos</span></button>}
-        {stops.length > 1 && <button type="button" className="pm-tool" onClick={() => map.current?.fitBounds(L.latLngBounds(stops.map(p => p.at)), { padding: [40, 40], maxZoom: 16 })} title="Show every plot"><Images size={15} aria-hidden /><span>All plots</span></button>}
+        {here && <button type="button" className="pm-tool" onClick={() => map.current?.setView(here, 18)} title={tr('Zoom to the plot', 'ನಿವೇಶನಕ್ಕೆ ಹತ್ತಿರ ಹೋಗಿ')}><Crosshair size={15} aria-hidden /><span>{tr('Plot', 'ನಿವೇಶನ')}</span></button>}
+        {photos.length > 0 && <button type="button" className="pm-tool" onClick={fitAll} title={tr('Show every photo location', 'ಪ್ರತಿ ಫೋಟೋದ ಸ್ಥಳ ತೋರಿಸಿ')}><Images size={15} aria-hidden /><span>{tr('All photos', 'ಎಲ್ಲಾ ಫೋಟೋಗಳು')}</span></button>}
+        {stops.length > 1 && <button type="button" className="pm-tool" onClick={() => map.current?.fitBounds(L.latLngBounds(stops.map(p => p.at)), { padding: [40, 40], maxZoom: 16 })} title={tr('Show every plot', 'ಪ್ರತಿ ನಿವೇಶನ ತೋರಿಸಿ')}><Images size={15} aria-hidden /><span>{tr('All plots', 'ಎಲ್ಲಾ ನಿವೇಶನಗಳು')}</span></button>}
       </div>
-      {tilesFailed && <p className="pm-offline" role="status">The map pictures could not load here. The pin, its DIGIPIN and directions still work.</p>}
+      {tilesFailed && <p className="pm-offline" role="status">{tr('The map pictures could not load here. The pin, its DIGIPIN and directions still work.', 'ನಕ್ಷೆಯ ಚಿತ್ರಗಳು ಇಲ್ಲಿ ತೆರೆಯಲಿಲ್ಲ. ಗುರುತು, ಅದರ DIGIPIN ಮತ್ತು ದಾರಿ ಈಗಲೂ ಕೆಲಸ ಮಾಡುತ್ತವೆ.')}</p>}
     </div>
   )
 }

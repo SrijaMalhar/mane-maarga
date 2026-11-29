@@ -54,7 +54,7 @@ export default function Construction({ initialCase }: { initialCase?: number }) 
   )
 }
 
-const PHOTO_STATUS: Record<string, string> = { pending_review: tr('Waiting for review', 'ಪರಿಶೀಲನೆಗೆ ಕಾಯುತ್ತಿದೆ'), accepted: tr('Accepted', 'ಒಪ್ಪಲಾಗಿದೆ'), retake: tr('Retake asked', 'ಮತ್ತೆ ತೆಗೆಯಲು ಕೇಳಲಾಗಿದೆ') }
+const PHOTO_STATUS = (k: string): string | undefined => ({ pending_review: tr('Waiting for review', 'ಪರಿಶೀಲನೆಗೆ ಕಾಯುತ್ತಿದೆ'), accepted: tr('Accepted', 'ಒಪ್ಪಲಾಗಿದೆ'), retake: tr('Retake asked', 'ಮತ್ತೆ ತೆಗೆಯಲು ಕೇಳಲಾಗಿದೆ') } as Record<string, string>)[k]
 
 /** Loads a photo through the API (so the session is checked) and gives back an object URL. */
 function usePhoto(api: Client, id: number) {
@@ -139,7 +139,7 @@ function ReviewPhoto({ e, stage, onClose, onDone }: { e: Evidence; stage: Stage;
           <dl className="ev-meta">
             <div><dt>{tr('Taken for', 'ಯಾವ ಹಂತಕ್ಕೆ')}</dt><dd>{stg(stage.stage_name)}</dd></div>
             <div><dt>{tr('Uploaded by', 'ಸೇರಿಸಿದವರು')}</dt><dd>{e.uploaded_by}, {dateShort(e.uploaded_at, lang)}</dd></div>
-            <div><dt>{tr('Review', 'ಪರಿಶೀಲನೆ')}</dt><dd>{PHOTO_STATUS[e.verification_status]}{e.reviewed_by && `, by ${e.reviewed_by}`}</dd></div>
+            <div><dt>{tr('Review', 'ಪರಿಶೀಲನೆ')}</dt><dd>{PHOTO_STATUS(e.verification_status)}{e.reviewed_by && `, by ${e.reviewed_by}`}</dd></div>
             {e.review_note && <div><dt>{tr('Retake should show', 'ಮತ್ತೆ ತೆಗೆಯುವ ಫೋಟೋದಲ್ಲಿ ಇರಬೇಕಾದ್ದು')}</dt><dd>{e.review_note}</dd></div>}
           </dl>
           {flags.length > 0 && e.verification_status === 'pending_review' && <p className="ev-alert"><AlertTriangle size={16} aria-hidden />{flags.length === 1 ? tr('One check needs a look', 'ಒಂದು ಪರಿಶೀಲನೆಯನ್ನು ಗಮನಿಸಬೇಕು') : tr(`${flags.length} checks need a look`, `${num(flags.length)} ಪರಿಶೀಲನೆಗಳನ್ನು ಗಮನಿಸಬೇಕು`)}{tr(' before you accept.', ', ಒಪ್ಪುವ ಮೊದಲು.')}</p>}
@@ -171,7 +171,7 @@ function SitePhoto({ e, url, stage, onOpen }: { e?: Evidence; url?: string | nul
   const src = e ? loaded : url
   const credit = photoCredit(e?.sample_url ?? url)
   const flags = e?.checks?.flags.length ?? 0
-  const state = e ? (PHOTO_STATUS[e.verification_status] ?? e.verification_status) : null
+  const state = e ? (PHOTO_STATUS(e.verification_status) ?? e.verification_status) : null
   return (
     <figure className="site-photo">
       <div className="site-frame">

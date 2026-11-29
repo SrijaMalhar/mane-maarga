@@ -4,6 +4,7 @@
  * because the step's text carries the meaning.
  */
 import type { ReactNode } from 'react'
+import { tr } from '../lib/lang'
 
 const C = {
   sky: '#E9E2D2', paper: '#F4EFE4', ink: '#22211E', ink2: '#5B574F', laterite: '#A5442B', brick: '#B65C3E',
@@ -120,10 +121,10 @@ function Problem() {
       <Palm x={30} s={0.8} /><Palm x={455} s={0.9} />
       <House x={22} stage={1} w={92} /><House x={128} stage={2} w={92} /><House x={234} stage={1} w={92} /><House x={340} stage={4} w={92} />
       <path d="M22 252 h92 M128 252 h92 M234 252 h92" stroke={C.red} strokeWidth="3" strokeDasharray="6 5" />
-      <M x={68} y={272} anchor="middle" fill={C.red}>waiting</M><M x={174} y={272} anchor="middle" fill={C.red}>waiting</M><M x={280} y={272} anchor="middle" fill={C.red}>waiting</M>
-      <M x={386} y={272} anchor="middle" fill={C.neem}>keys</M>
+      <M x={68} y={272} anchor="middle" fill={C.red}>{tr('waiting', 'ಕಾಯುತ್ತಿದೆ')}</M><M x={174} y={272} anchor="middle" fill={C.red}>{tr('waiting', 'ಕಾಯುತ್ತಿದೆ')}</M><M x={280} y={272} anchor="middle" fill={C.red}>{tr('waiting', 'ಕಾಯುತ್ತಿದೆ')}</M>
+      <M x={386} y={272} anchor="middle" fill={C.neem}>{tr('keys', 'ಕೀಲಿ')}</M>
       <rect x="22" y="290" width="410" height="10" fill="#E2D6BE" /><rect x="22" y="290" width={410 * 0.304} height="10" fill={C.neem} />
-      <M x={22} y={314} size={10} fill={C.ink2}>30.4% of sanctioned houses finished in Karnataka (7 Aug 2025)</M>
+      <M x={22} y={314} size={10} fill={C.ink2}>{tr('30.4% of sanctioned houses finished in Karnataka (7 Aug 2025)', 'ಕರ್ನಾಟಕದಲ್ಲಿ ಮಂಜೂರಾದ ಮನೆಗಳಲ್ಲಿ ೩೦.೪% ಪೂರ್ಣ (೭ ಆಗಸ್ಟ್ ೨೦೨೫)')}</M>
     </Frame>
   )
 }
@@ -138,9 +139,9 @@ function Voice() {
         <rect x="14" y="-92" width="14" height="24" rx="2" fill={C.ink} transform="rotate(-12)" />
         <path d="M14 -96 q14 4 16 22" stroke={C.skin} strokeWidth="7" fill="none" strokeLinecap="round" />
       </Person>
-      <Bubble x={32} y={46} w={196}><K x={14} y={28} size={15}>ನಿಮ್ಮ ಮನೆಯಲ್ಲಿ ಎಷ್ಟು ಜನ?</K></Bubble>
-      <Bubble x={264} y={64} w={150} tail="right" tone="#FFF7E2"><K x={14} y={28} size={15}>ಐದು ಜನ</K>{[0, 1, 2, 3, 4, 5, 6].map(i => <rect key={i} x={86 + i * 8} y={22 - (i % 3) * 4} width="4" height={8 + (i % 3) * 8} rx="2" fill={C.laterite} />)}</Bubble>
-      <M x={32} y={308} size={10} fill={C.ink2}>8 questions, asked aloud in Kannada; answers typed in for the officer</M>
+      <Bubble x={32} y={46} w={196}><K x={14} y={28} size={15}>{tr('How many live at home?', 'ನಿಮ್ಮ ಮನೆಯಲ್ಲಿ ಎಷ್ಟು ಜನ?')}</K></Bubble>
+      <Bubble x={264} y={64} w={150} tail="right" tone="#FFF7E2"><K x={14} y={28} size={15}>{tr('Five of us', 'ಐದು ಜನ')}</K>{[0, 1, 2, 3, 4, 5, 6].map(i => <rect key={i} x={86 + i * 8} y={22 - (i % 3) * 4} width="4" height={8 + (i % 3) * 8} rx="2" fill={C.laterite} />)}</Bubble>
+      <M x={32} y={308} size={10} fill={C.ink2}>{tr('8 questions, asked aloud in Kannada; answers typed in for the officer', '೮ ಪ್ರಶ್ನೆಗಳು, ಕನ್ನಡದಲ್ಲಿ ಗಟ್ಟಿಯಾಗಿ; ಉತ್ತರಗಳನ್ನು ಅಧಿಕಾರಿಗಾಗಿ ಬರೆಯಲಾಗುತ್ತದೆ')}</M>
     </Frame>
   )
 }
@@ -152,13 +153,13 @@ function Consent() {
       <Person x={250} kind="woman" h={118} flip />
       <Person x={64} kind="officer" h={124} />
       <Phone x={128} y={40} w={98}>
-        <rect width="86" height="20" fill={C.neem} /><K x={8} y={14} size={10} fill="#fff">ಒಪ್ಪಿಗೆ · Consent</K>
+        <rect width="86" height="20" fill={C.neem} /><K x={8} y={14} size={10} fill="#fff">{tr('Consent', 'ಒಪ್ಪಿಗೆ')}</K>
         {[30, 40, 50, 60, 70, 80].map(y => <rect key={y} x="8" y={y} width={y % 20 ? 62 : 70} height="4" rx="2" fill="#D9D1C1" />)}
         <rect x="8" y="96" width="14" height="14" rx="2" fill={C.neem} /><path d="M11 103 l3 3 l6 -7" stroke="#fff" strokeWidth="2" fill="none" />
-        <K x={28} y={107} size={9}>ನಾನು ಒಪ್ಪುತ್ತೇನೆ</K>
-        <rect x="8" y="122" width="70" height="20" rx="4" fill={C.neem} /><K x={43} y={136} size={10} fill="#fff" anchor="middle">Record</K>
+        <K x={28} y={107} size={9}>{tr('I agree', 'ನಾನು ಒಪ್ಪುತ್ತೇನೆ')}</K>
+        <rect x="8" y="122" width="70" height="20" rx="4" fill={C.neem} /><K x={43} y={136} size={10} fill="#fff" anchor="middle">{tr('Record', 'ದಾಖಲಿಸಿ')}</K>
       </Phone>
-      <M x={24} y={308} size={10} fill={C.ink2}>No consent, no next step: the case cannot move forward without it</M>
+      <M x={24} y={308} size={10} fill={C.ink2}>{tr('No consent, no next step: the case cannot move forward without it', 'ಒಪ್ಪಿಗೆ ಇಲ್ಲದೆ ಮುಂದಿನ ಹೆಜ್ಜೆ ಇಲ್ಲ: ಅದಿಲ್ಲದೆ ಕಡತ ಮುಂದೆ ಸಾಗದು')}</M>
     </Frame>
   )
 }
@@ -168,17 +169,17 @@ function Papers() {
     <Frame>
       <g transform="translate(40 30) rotate(-4)">
         <rect width="210" height="250" fill="#FFFDF6" stroke={C.ink2} />
-        <rect x="0" y="0" width="210" height="28" fill="#EDE4CF" /><K x={12} y={19} size={12}>ಪಹಣಿ · RTC land record</K>
-        {[['Owner', 'Saroja B'], ['Village', 'Kudur'], ['Survey no.', '112/3'], ['Extent', '0-04']].map(([a, b], i) => (
+        <rect x="0" y="0" width="210" height="28" fill="#EDE4CF" /><K x={12} y={19} size={12}>{tr('RTC land record', 'ಪಹಣಿ (ಆರ್\u200cಟಿಸಿ)')}</K>
+        {[[tr('Owner', 'ಮಾಲೀಕರು'), 'Saroja B'], [tr('Village', 'ಗ್ರಾಮ'), 'Kudur'], [tr('Survey no.', 'ಸರ್ವೆ ಸಂಖ್ಯೆ'), '112/3'], [tr('Extent', 'ವಿಸ್ತೀರ್ಣ'), '0-04']].map(([a, b], i) => (
           <g key={a} transform={`translate(12 ${56 + i * 40})`}><M x={0} y={0} size={10} fill={C.ink2}>{a}</M><K x={0} y={20} size={15}>{b}</K></g>
         ))}
         <path d="M8 130 h70" stroke={C.red} strokeWidth="2.5" /><path d="M4 120 q40 -10 84 2" stroke={C.red} strokeWidth="2" fill="none" />
-        <circle cx="160" cy="210" r="26" fill="none" stroke={C.stamp} strokeWidth="2.5" /><M x={160} y={214} anchor="middle" size={9} fill={C.stamp}>TALUK</M>
+        <circle cx="160" cy="210" r="26" fill="none" stroke={C.stamp} strokeWidth="2.5" /><M x={160} y={214} anchor="middle" size={9} fill={C.stamp}>{tr('TALUK', 'ತಾಲೂಕು')}</M>
       </g>
       <g transform="translate(272 44)">
         <rect width="170" height="200" rx="4" fill="#F3E3B8" stroke="#BFA46A" /><rect x="0" y="-10" width="70" height="14" rx="3" fill="#F3E3B8" stroke="#BFA46A" />
-        <K x={12} y={26} size={12}>Case file #7</K>
-        {[['Owner', 'Saroja B', true], ['Village', 'Bidadi', false], ['Survey no.', '112/3', true]].map(([a, b, ok], i) => (
+        <K x={12} y={26} size={12}>{tr('Case file #7', 'ಕಡತ #೭')}</K>
+        {[[tr('Owner', 'ಮಾಲೀಕರು'), 'Saroja B', true], [tr('Village', 'ಗ್ರಾಮ'), 'Bidadi', false], [tr('Survey no.', 'ಸರ್ವೆ ಸಂಖ್ಯೆ'), '112/3', true]].map(([a, b, ok], i) => (
           <g key={String(a)} transform={`translate(12 ${58 + i * 44})`}>
             <M x={0} y={0} size={10} fill={C.ink2}>{a}</M><K x={0} y={20} size={15}>{b}</K>
             <circle cx="138" cy="12" r="11" fill={ok ? C.neem : C.red} />
@@ -187,13 +188,13 @@ function Papers() {
         ))}
       </g>
       <path d="M300 268 l30 -30" stroke={C.red} strokeWidth="6" strokeLinecap="round" /><path d="M296 272 l4 -4" stroke={C.ink} strokeWidth="6" strokeLinecap="round" />
-      <M x={272} y={292} size={10} fill={C.red}>Village differs: Kudur vs Bidadi</M>
+      <M x={272} y={292} size={10} fill={C.red}>{tr('Village differs: Kudur vs Bidadi', 'ಗ್ರಾಮ ಭಿನ್ನ: ಕುಡೂರು / ಬಿಡದಿ')}</M>
     </Frame>
   )
 }
 
 function Money() {
-  const rungs = [['Plinth', 85, 30], ['Lintel', 102, 42], ['Roof', 102, 30], ['Finishing', 51, 18]] as const
+  const rungs = [[tr('Plinth', 'ತಳಪಾಯ'), 85, 30], [tr('Lintel', 'ಲಿಂಟಲ್'), 102, 42], [tr('Roof', 'ಚಾವಣಿ'), 102, 30], [tr('Finishing', 'ಅಂತಿಮ ಕೆಲಸ'), 51, 18]] as const
   return (
     <Frame>
       <path d="M44 290 L74 26 M124 290 L154 26" stroke="#7A5C40" strokeWidth="7" strokeLinecap="round" />
@@ -205,7 +206,7 @@ function Money() {
         </g>
       ))}
       <circle cx="70" cy="120" r="10" fill={C.gold} /><circle cx="82" cy="112" r="10" fill={C.gold} stroke="#A9781A" /><M x={82} y={116} size={9} anchor="middle">₹</M>
-      <M x={24} y={308} size={10} fill={C.ink2}>red: stage cost · green: its instalment · gap paid first</M>
+      <M x={24} y={308} size={10} fill={C.ink2}>{tr('red: stage cost · green: its instalment · gap paid first', 'ಕೆಂಪು: ಹಂತದ ಖರ್ಚು · ಹಸಿರು: ಅದರ ಕಂತು · ಕೊರತೆ ಮೊದಲು ಪಾವತಿ')}</M>
     </Frame>
   )
 }
@@ -218,15 +219,15 @@ function Approve() {
         <path d="M14 -94 q16 6 20 26" stroke={C.skin} strokeWidth="7" fill="none" strokeLinecap="round" />
       </Person>
       <Phone x={262} y={18} w={128}>
-        <rect width="116" height="24" fill={C.laterite} /><K x={8} y={16} size={11} fill="#fff">ಸಾಲಕ್ಕೆ ನಿಮ್ಮ ಒಪ್ಪಿಗೆ</K>
-        <K x={8} y={42} size={11}>₹70,000 ಸಾಲ</K>
-        <K x={8} y={58} size={9} fill={C.ink2} weight={450}>3 ಅಂಶ ಕಡಿಮೆ ಬಡ್ಡಿ</K>
+        <rect width="116" height="24" fill={C.laterite} /><K x={8} y={16} size={11} fill="#fff">{tr('Approve the loan', 'ಸಾಲಕ್ಕೆ ನಿಮ್ಮ ಒಪ್ಪಿಗೆ')}</K>
+        <K x={8} y={42} size={11}>{tr('₹70,000 loan', '₹೭೦,೦೦೦ ಸಾಲ')}</K>
+        <K x={8} y={58} size={9} fill={C.ink2} weight={450}>{tr('3 points lower interest', '೩ ಅಂಶ ಕಡಿಮೆ ಬಡ್ಡಿ')}</K>
         {[4, 8, 2, 9, 1, 6].map((d, i) => <g key={i}><rect x={8 + i * 17} y="78" width="14" height="22" rx="3" fill="#fff" stroke={C.ink} /><M x={15 + i * 17} y={94} anchor="middle" size={12}>{d}</M></g>)}
-        <rect x="8" y="112" width="100" height="24" rx="5" fill={C.neem} /><K x={58} y={128} size={11} fill="#fff" anchor="middle">ಒಪ್ಪುತ್ತೇನೆ · I agree</K>
-        <rect x="8" y="142" width="100" height="24" rx="5" fill="none" stroke={C.ink2} /><K x={58} y={158} size={11} anchor="middle">ಬೇಡ · No</K>
-        <M x={8} y={186} size={8} fill={C.ink2}>valid 5 min · 3 tries</M>
+        <rect x="8" y="112" width="100" height="24" rx="5" fill={C.neem} /><K x={58} y={128} size={11} fill="#fff" anchor="middle">{tr('I agree', 'ಒಪ್ಪುತ್ತೇನೆ')}</K>
+        <rect x="8" y="142" width="100" height="24" rx="5" fill="none" stroke={C.ink2} /><K x={58} y={158} size={11} anchor="middle">{tr('No', 'ಬೇಡ')}</K>
+        <M x={8} y={186} size={8} fill={C.ink2}>{tr('valid 5 min · 3 tries', '೫ ನಿಮಿಷ ಮಾನ್ಯ · ೩ ಪ್ರಯತ್ನ')}</M>
       </Phone>
-      <M x={24} y={308} size={10} fill={C.ink2}>Nothing with money happens until the family says yes</M>
+      <M x={24} y={308} size={10} fill={C.ink2}>{tr('Nothing with money happens until the family says yes', 'ಕುಟುಂಬ ಒಪ್ಪುವವರೆಗೆ ಹಣದ ಯಾವ ಕೆಲಸವೂ ನಡೆಯದು')}</M>
     </Frame>
   )
 }
@@ -246,10 +247,10 @@ function Photo() {
       <g transform="translate(330 70)"><rect width="34" height="54" rx="5" fill={C.ink} /><rect x="3" y="6" width="28" height="40" fill="#9CB8CF" /></g>
       <g transform="translate(330 20)">
         <rect width="132" height="46" rx="6" fill={C.paper} stroke={C.ink} />
-        <M x={8} y={16} size={10}>25 m from plot</M><M x={8} y={30} size={10}>taken 2 h ago</M><M x={8} y={42} size={10} fill={C.neem}>not seen before</M>
+        <M x={8} y={16} size={10}>{tr('25 m from plot', 'ನಿವೇಶನದಿಂದ ೨೫ ಮೀ')}</M><M x={8} y={30} size={10}>{tr('taken 2 h ago', '೨ ಗಂಟೆ ಹಿಂದೆ ತೆಗೆದದ್ದು')}</M><M x={8} y={42} size={10} fill={C.neem}>{tr('not seen before', 'ಹಿಂದೆ ಕಂಡಿಲ್ಲ')}</M>
         <circle cx="118" cy="14" r="7" fill={C.neem} /><circle cx="118" cy="28" r="7" fill={C.neem} /><circle cx="118" cy="40" r="5" fill={C.neem} />
       </g>
-      <M x={24} y={308} size={10} fill={C.ink2}>GPS, capture time and a fingerprint checked; a person decides</M>
+      <M x={24} y={308} size={10} fill={C.ink2}>{tr('GPS, capture time and a fingerprint checked; a person decides', 'ಜಿಪಿಎಸ್, ತೆಗೆದ ಸಮಯ ಮತ್ತು ಚಿತ್ರದ ಗುರುತು ಪರಿಶೀಲನೆ; ತೀರ್ಮಾನ ವ್ಯಕ್ತಿಯದು')}</M>
     </Frame>
   )
 }
@@ -264,7 +265,7 @@ function Recorder() {
         <g key={i} transform={`translate(${26 + i * 73} 84)`}>
           <rect width="64" height="104" fill={i === 3 ? '#fff' : C.paper} stroke="#CFC6B2" />
           <rect width="64" height="6" fill={col(b)} />
-          <M x={6} y={22} size={10} fill={col(b)}>{b}</M>
+          <M x={6} y={22} size={10} fill={col(b)}>{tr(b, ({ PLAN: 'ಯೋಜನೆ', ACT: 'ಕ್ರಿಯೆ', CHECK: 'ಪರಿಶೀಲನೆ', DONE: 'ಮುಗಿದಿದೆ' } as Record<string, string>)[b])}</M>
           {[36, 46, 56].map(y => <rect key={y} x="6" y={y} width={y === 46 ? 40 : 50} height="4" rx="2" fill="#DDD5C5" />)}
           <M x={6} y={92} size={8} fill={C.ink2}>{['9c41e0', '3f8a12', 'a07d5b', '51e2c9', '0b6f3d', 'e48a07'][i]}</M>
           {i > 0 && <g transform="translate(-9 52)"><circle r="8" fill={C.paper} stroke={C.ink2} /><path d="M-4 0 h8" stroke={C.ink2} strokeWidth="2" /></g>}
@@ -272,8 +273,8 @@ function Recorder() {
       ))}
       <path d="M18 212 H462" stroke="#DDD5C5" strokeWidth="4" /><path d="M18 212 H300" stroke={C.ink} strokeWidth="4" />
       <g transform="translate(250 236)"><circle r="18" fill="none" stroke={C.ink} strokeWidth="4" /><path d="M13 13 l16 16" stroke={C.ink} strokeWidth="6" strokeLinecap="round" /></g>
-      <M x={24} y={58} size={11}>each seal = sha256(previous seal + step)</M>
-      <M x={24} y={308} size={10} fill={C.ink2}>Change one stored number and the chain breaks at that step</M>
+      <M x={24} y={58} size={11}>{tr('each seal = sha256(previous seal + step)', 'ಪ್ರತಿ ಮುದ್ರೆ = sha256(ಹಿಂದಿನ ಮುದ್ರೆ + ಹಂತ)')}</M>
+      <M x={24} y={308} size={10} fill={C.ink2}>{tr('Change one stored number and the chain breaks at that step', 'ಉಳಿಸಿದ ಒಂದು ಅಂಕಿ ಬದಲಿಸಿದರೆ ಸರಪಳಿ ಅದೇ ಹಂತದಲ್ಲಿ ಮುರಿಯುತ್ತದೆ')}</M>
     </Frame>
   )
 }
@@ -288,8 +289,8 @@ function Keys() {
         <g transform="translate(-36 -58)"><circle r="7" fill="none" stroke={C.gold} strokeWidth="3" /><path d="M0 7 v18 h6 M0 18 h5" stroke={C.gold} strokeWidth="3" fill="none" /></g>
       </Person>
       <Person x={384} kind="child" h={78} />
-      <M x={96} y={276} size={10} fill={C.ink2}>at least 25 sq m, with a toilet (₹12,000, SBM-G)</M>
-      <M x={24} y={308} size={10} fill={C.ink2}>Every stage verified against an accepted photo</M>
+      <M x={96} y={276} size={10} fill={C.ink2}>{tr('at least 25 sq m, with a toilet (₹12,000, SBM-G)', 'ಕನಿಷ್ಠ ೨೫ ಚ.ಮೀ, ಶೌಚಾಲಯದೊಂದಿಗೆ (₹೧೨,೦೦೦, SBM-G)')}</M>
+      <M x={24} y={308} size={10} fill={C.ink2}>{tr('Every stage verified against an accepted photo', 'ಪ್ರತಿ ಹಂತ ಒಪ್ಪಿದ ಫೋಟೋದ ಆಧಾರದಲ್ಲಿ ಪರಿಶೀಲಿತ')}</M>
     </Frame>
   )
 }

@@ -78,7 +78,8 @@ export default function PlotMap({ plot, photos = NO_PHOTOS, stops = NO_STOPS, ro
   // One Leaflet map for the life of the component.
   useEffect(() => {
     if (!box.current) return
-    const m = L.map(box.current, { center: here ?? KARNATAKA, zoom: here ? 18 : 7, scrollWheelZoom: false, zoomSnap: 0.5, attributionControl: true })
+    const m = L.map(box.current, { center: here ?? KARNATAKA, zoom: here ? 18 : 7, scrollWheelZoom: false, zoomSnap: 0.5, attributionControl: true, zoomControl: false })
+    L.control.zoom({ zoomInTitle: tr('Zoom in', 'ಹತ್ತಿರ ತೋರಿಸಿ'), zoomOutTitle: tr('Zoom out', 'ದೂರ ತೋರಿಸಿ') }).addTo(m)
     m.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>')
     m.on('click', e => pick.current?.([+e.latlng.lat.toFixed(6), +e.latlng.lng.toFixed(6)]))
     marks.current = L.layerGroup().addTo(m)

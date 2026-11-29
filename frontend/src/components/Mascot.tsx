@@ -3,9 +3,11 @@
  * One drawing, three moods. The silhouette (peaked tile roof, rounded walls,
  * sprout on the ridge) is the brand mark and must not change between screens.
  */
+import { tr } from '../lib/lang'
+
 type Mood = 'calm' | 'happy' | 'guide'
 
-export default function Mascot({ size = 96, mood = 'calm', title = 'Mane Maarga mascot', className }: { size?: number; mood?: Mood; title?: string; className?: string }) {
+export default function Mascot({ size = 96, mood = 'calm', title = tr('Mane Maarga mascot', 'ಮನೆ ಮಾರ್ಗದ ಚಿಹ್ನೆ'), className }: { size?: number; mood?: Mood; title?: string; className?: string }) {
   return (
     <svg className={className} width={size} height={size} viewBox="0 0 240 240" role="img" aria-label={title}>
       <title>{title}</title>

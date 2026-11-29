@@ -180,7 +180,7 @@ function SitePhoto({ e, url, stage, onOpen }: { e?: Evidence; url?: string | nul
         {onOpen && <button className="site-open" onClick={onOpen}>{e?.verification_status === 'pending_review' ? tr('Review this photo', 'ಈ ಫೋಟೋ ಪರಿಶೀಲಿಸಿ') : 'Open'}</button>}
       </div>
       <figcaption>
-        {e?.checks?.where.distance_m != null && <span><MapPin size={13} aria-hidden />{fmtDist(e.checks.where.distance_m)} from the plot pin</span>}
+        {e?.checks?.where.distance_m != null && <span><MapPin size={13} aria-hidden />{tr(`${fmtDist(e.checks.where.distance_m)} from the plot pin`, `ನಿವೇಶನದ ಗುರುತಿನಿಂದ ${fmtDist(e.checks.where.distance_m)}`)}</span>}
         {e?.checks?.when.taken_at && <span><Clock3 size={13} aria-hidden />{fmtWhen(e.checks.when.taken_at)}</span>}
         {credit && <a href={credit} target="_blank" rel="noreferrer">{tr('Photo: urbzoo, CC BY 2.0', 'ಫೋಟೋ: urbzoo, CC BY 2.0')}</a>}
       </figcaption>
@@ -260,7 +260,7 @@ function CaseBuild({ c }: { c: CaseItem }) {
         {current ? <SitePhoto e={current.e} stage={current.st} onOpen={() => setOpen(current.e.id)} /> : <House level={level} size={300} label={tr(`House drawing at ${pct}% complete`, `ಮನೆ ${num(pct)}% ಪೂರ್ಣ`)} />}
         <div>
           <p className="build-pct">{pct}<span>%</span></p>
-          <p className="muted">{doneCount} of {stages.length} stages verified or complete</p>
+          <p className="muted">{tr(`${doneCount} of ${stages.length} stages verified or complete`, digits(`${stages.length} ರಲ್ಲಿ ${doneCount} ಹಂತಗಳು ಪರಿಶೀಲಿತ ಅಥವಾ ಪೂರ್ಣ`))}</p>
           {current && <p className="build-stage">{active ? tr(`Now: ${current.st.stage_name.toLowerCase()}`, `ಈಗ: ${stg(current.st.stage_name)}`) : tr('Finished', 'ಮುಗಿದಿದೆ')}</p>}
           <p className="fine">{tr('A stage counts once a reviewer has accepted a site photo and marked it verified. The software never judges a photo; a person does.', 'ಪರಿಶೀಲಕರು ಸ್ಥಳದ ಫೋಟೋ ಒಪ್ಪಿ ಪರಿಶೀಲಿತ ಎಂದು ಗುರುತಿಸಿದ ಮೇಲೆ ಮಾತ್ರ ಹಂತ ಲೆಕ್ಕಕ್ಕೆ ಬರುತ್ತದೆ. ತಂತ್ರಾಂಶ ಫೋಟೋವನ್ನು ತೀರ್ಮಾನಿಸುವುದಿಲ್ಲ; ವ್ಯಕ್ತಿ ತೀರ್ಮಾನಿಸುತ್ತಾರೆ.')}</p>
           <ol className="ev-flow" aria-label={tr('How a stage is verified', 'ಹಂತವನ್ನು ಹೇಗೆ ಪರಿಶೀಲಿಸಲಾಗುತ್ತದೆ')}><li><Camera size={15} aria-hidden />{tr('Field officer adds a site photo', 'ಕ್ಷೇತ್ರ ಅಧಿಕಾರಿ ಸ್ಥಳದ ಫೋಟೋ ಸೇರಿಸುತ್ತಾರೆ')}</li><li><ShieldCheck size={15} aria-hidden />{tr('Reviewer accepts it or asks for a retake', 'ಪರಿಶೀಲಕರು ಒಪ್ಪುತ್ತಾರೆ ಅಥವಾ ಮತ್ತೆ ತೆಗೆಯಲು ಕೇಳುತ್ತಾರೆ')}</li><li><CheckCircle2 size={15} aria-hidden />{tr('Stage marked verified; the photo moves to the next stage', 'ಹಂತ ಪರಿಶೀಲಿತ; ಫೋಟೋ ಮುಂದಿನ ಹಂತಕ್ಕೆ ಸಾಗುತ್ತದೆ')}</li></ol>

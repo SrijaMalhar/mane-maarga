@@ -75,14 +75,36 @@ const PHRASE_KN: Record<string, string> = {
   'Existing repayments already at or above the cap; no new loan.': 'ಈಗಿರುವ ಮರುಪಾವತಿಗಳು ಈಗಾಗಲೇ ಮಿತಿಯಲ್ಲಿ ಅಥವಾ ಅದರ ಮೇಲಿವೆ; ಹೊಸ ಸಾಲ ಇಲ್ಲ.',
   'PMAY-G unit assistance': 'PMAY-G ಘಟಕ ನೆರವು', 'Self-help group savings': 'ಸ್ವಸಹಾಯ ಗುಂಪಿನ ಉಳಿತಾಯ', 'PMAY-G scheme loan (applied)': 'PMAY-G ಯೋಜನೆಯ ಸಾಲ (ಅರ್ಜಿ ಸಲ್ಲಿಸಲಾಗಿದೆ)',
   'MGNREGA unskilled labour days': 'ನರೇಗಾ ಕೌಶಲ್ಯರಹಿತ ಕೂಲಿ ದಿನಗಳು', 'PMAY-G scheme loan': 'PMAY-G ಯೋಜನೆಯ ಸಾಲ',
+  'Widow, two school-going children. Roof stage pending.': 'ವಿಧವೆ, ಶಾಲೆಗೆ ಹೋಗುವ ಇಬ್ಬರು ಮಕ್ಕಳು. ಚಾವಣಿ ಹಂತ ಬಾಕಿ.',
+  'Daily-wage farm worker; savings of about ₹20,000.': 'ದಿನಗೂಲಿ ಕೃಷಿ ಕಾರ್ಮಿಕ; ಸುಮಾರು ₹೨೦,೦೦೦ ಉಳಿತಾಯ.',
+  'Needs plan approval from the gram panchayat.': 'ಗ್ರಾಮ ಪಂಚಾಯಿತಿಯಿಂದ ನಕ್ಷೆ ಅನುಮೋದನೆ ಬೇಕು.', 'Keys handed over.': 'ಕೀಲಿ ಹಸ್ತಾಂತರಿಸಲಾಗಿದೆ.',
+  'First visit done; land record to be collected.': 'ಮೊದಲ ಭೇಟಿ ಮುಗಿದಿದೆ; ಭೂ ದಾಖಲೆ ಸಂಗ್ರಹಿಸಬೇಕಿದೆ.', 'Cost estimate not yet prepared.': 'ಖರ್ಚಿನ ಅಂದಾಜು ಇನ್ನೂ ಸಿದ್ಧವಾಗಿಲ್ಲ.',
+  'Run extraction and review uploaded documents': 'ಸೇರಿಸಿದ ದಾಖಲೆಗಳನ್ನು ಓದಿಸಿ ಪರಿಶೀಲಿಸಿ', 'Resolve document mismatch flags': 'ದಾಖಲೆಯ ವ್ಯತ್ಯಾಸಗಳನ್ನು ಬಗೆಹರಿಸಿ',
+  'Extraction indicates fields requiring human review.': 'ಓದಿದ ಕೆಲವು ಅಂಶಗಳನ್ನು ವ್ಯಕ್ತಿ ಪರಿಶೀಲಿಸಬೇಕು.', 'Collect required land and sanction documents': 'ಬೇಕಾದ ಭೂ ಮತ್ತು ಮಂಜೂರಾತಿ ದಾಖಲೆಗಳನ್ನು ಸಂಗ್ರಹಿಸಿ',
+  'No documents are attached to this case yet.': 'ಈ ಕಡತಕ್ಕೆ ಇನ್ನೂ ಯಾವ ದಾಖಲೆಯೂ ಸೇರಿಲ್ಲ.', 'Record a construction cost estimate': 'ನಿರ್ಮಾಣ ಖರ್ಚಿನ ಅಂದಾಜು ದಾಖಲಿಸಿ',
+  'A funding gap cannot be estimated without a cost estimate.': 'ಖರ್ಚಿನ ಅಂದಾಜು ಇಲ್ಲದೆ ಹಣದ ಕೊರತೆಯನ್ನು ಲೆಕ್ಕಿಸಲು ಆಗದು.', 'Review funding gap and stage-wise cash needs': 'ಹಣದ ಕೊರತೆ ಮತ್ತು ಹಂತವಾರು ಹಣದ ಅಗತ್ಯ ಪರಿಶೀಲಿಸಿ',
+  'Verify proposed funding sources': 'ಪ್ರಸ್ತಾಪಿತ ಹಣದ ಮೂಲಗಳನ್ನು ಪರಿಶೀಲಿಸಿ', 'Create a construction stage plan': 'ನಿರ್ಮಾಣ ಹಂತಗಳ ಯೋಜನೆ ರಚಿಸಿ',
+  'No stages are recorded for this case.': 'ಈ ಕಡತಕ್ಕೆ ಯಾವ ಹಂತವೂ ದಾಖಲಾಗಿಲ್ಲ.', 'Review planned or delayed construction stages': 'ಯೋಜಿತ ಅಥವಾ ತಡವಾದ ನಿರ್ಮಾಣ ಹಂತಗಳನ್ನು ಪರಿಶೀಲಿಸಿ',
+  'Create a recovery checklist with owner and due date': 'ಹೊಣೆಗಾರ ಮತ್ತು ಗಡುವಿನೊಂದಿಗೆ ಪರಿಹಾರ ಪಟ್ಟಿ ರಚಿಸಿ', 'Multiple unresolved blockers may delay the case.': 'ಬಗೆಹರಿಯದ ಹಲವು ಅಡೆತಡೆಗಳು ಕಡತವನ್ನು ತಡಮಾಡಬಹುದು.',
+  'No external action was performed. Operator review and beneficiary consent are required.': 'ಯಾವ ಹೊರಗಿನ ಕ್ರಮವನ್ನೂ ಮಾಡಿಲ್ಲ. ಸಿಬ್ಬಂದಿ ಪರಿಶೀಲನೆ ಮತ್ತು ಫಲಾನುಭವಿಯ ಒಪ್ಪಿಗೆ ಬೇಕು.',
+  'no documents': 'ದಾಖಲೆಗಳಿಲ್ಲ', 'no cost estimate': 'ಖರ್ಚಿನ ಅಂದಾಜು ಇಲ್ಲ', 'funding gap': 'ಹಣದ ಕೊರತೆ', 'no construction stages': 'ನಿರ್ಮಾಣ ಹಂತಗಳಿಲ್ಲ',
   'Demo visitor': 'ಡೆಮೊ ಸಂದರ್ಶಕ', 'Demo mode cannot read uploaded files. Text extraction runs on the API (pypdf + Tesseract).': 'ಡೆಮೊದಲ್ಲಿ ಸೇರಿಸಿದ ಕಡತಗಳನ್ನು ಓದಲು ಆಗದು. ಪಠ್ಯ ಓದುವಿಕೆ API ನಲ್ಲಿ ನಡೆಯುತ್ತದೆ (pypdf + Tesseract).', 'Beneficiary case created': 'ಫಲಾನುಭವಿ ಕಡತ ರಚಿಸಲಾಗಿದೆ', 'Beneficiary case deleted': 'ಫಲಾನುಭವಿ ಕಡತ ಅಳಿಸಲಾಗಿದೆ',
   'Deterministic prototype agent plan generated (demo)': 'ನಿಯಮಾಧಾರಿತ ಮಾದರಿ ಯೋಜನೆ ರಚಿಸಲಾಗಿದೆ (ಡೆಮೊ)', 'Indicative budget plan created': 'ಸೂಚಕ ಬಜೆಟ್ ಯೋಜನೆ ರಚಿಸಲಾಗಿದೆ',
 }
+/** Data sentences with a number or name inside them. */
+const PATTERN_KN: Array<[RegExp, string]> = [
+  [/^(\d+) uploaded document\(s\) have no extraction record\.$/, '$1 ಸೇರಿಸಿದ ದಾಖಲೆಗಳಿಗೆ ಓದಿದ ದಾಖಲೆ ಇಲ್ಲ.'],
+  [/^Estimated unfunded amount is (₹[\d,]+); proposed funding is not counted as confirmed\.$/, 'ಅಂದಾಜು ಕೊರತೆಯ ಮೊತ್ತ $1; ಪ್ರಸ್ತಾಪಿತ ಹಣವನ್ನು ಖಚಿತವೆಂದು ಲೆಕ್ಕಿಸಿಲ್ಲ.'],
+  [/^(₹[\d,]+) is proposed and not treated as confirmed\/received\.$/, '$1 ಪ್ರಸ್ತಾಪಿತ, ಖಚಿತ/ಬಂದದ್ದು ಎಂದು ಪರಿಗಣಿಸಿಲ್ಲ.'],
+  [/^(\d+) stage\(s\) need progress review\.$/, '$1 ಹಂತಗಳ ಪ್ರಗತಿ ಪರಿಶೀಲಿಸಬೇಕು.'],
+  [/^Accepted by the family \(approval (\d+)\)$/, 'ಕುಟುಂಬ ಒಪ್ಪಿದೆ (ಅನುಮೋದನೆ $1)'],
+]
 const REPLACE_KN = Object.entries({ ...NAME_KN, ...PHRASE_KN }).sort((a, b) => b[0].length - a[0].length)
 /** A person's or place's name, or a known data sentence, in Kannada where the demo knows it. */
 export function name(s: string | null | undefined) {
   if (!s || current !== 'kn') return s ?? ''
   let out = s
+  for (const [re, kn] of PATTERN_KN) if (re.test(out.trim())) out = out.trim().replace(re, kn)
   for (const [en, kn] of REPLACE_KN) if (out.includes(en)) out = out.split(en).join(kn)
   return out
 }

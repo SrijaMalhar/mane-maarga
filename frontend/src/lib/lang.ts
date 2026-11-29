@@ -27,6 +27,9 @@ const ENUM_KN: Record<string, string> = {
   proposed: 'ಪ್ರಸ್ತಾಪಿತ', confirmed: 'ದೃಢಪಡಿಸಲಾಗಿದೆ', received: 'ಸ್ವೀಕರಿಸಲಾಗಿದೆ', given: 'ನೀಡಲಾಗಿದೆ', withdrawn: 'ಹಿಂಪಡೆಯಲಾಗಿದೆ', asked: 'ಕೇಳಲಾಗಿದೆ',
   insufficient_data: 'ಮಾಹಿತಿ ಸಾಲದು', review_required: 'ಪರಿಶೀಲನೆ ಬೇಕು', step_limit: 'ಹಂತಗಳ ಮಿತಿ ತಲುಪಿದೆ', match: 'ಹೊಂದುತ್ತದೆ', mismatch: 'ಹೊಂದುವುದಿಲ್ಲ', missing: 'ಇಲ್ಲ',
   pay_any_amount: 'ಪಾವತಿ', accept_loan: 'ಸಾಲ ಒಪ್ಪುವುದು', request_tranche: 'ಕಂತು ಕೋರಿಕೆ', submit_to_portal: 'ಪೋರ್ಟಲ್‌ಗೆ ಸಲ್ಲಿಕೆ', change_case_status: 'ಕಡತದ ಸ್ಥಿತಿ ಬದಲಾವಣೆ',
+  document_agent: 'ದಾಖಲೆಗಳು', finance_agent: 'ಹಣಕಾಸು', construction_agent: 'ನಿರ್ಮಾಣ', recovery_agent: 'ಅಡೆತಡೆಗಳು', central: 'ಕೇಂದ್ರ', state: 'ರಾಜ್ಯ',
+  government_or_bank_submission: 'ಸರ್ಕಾರ ಅಥವಾ ಬ್ಯಾಂಕ್‌ಗೆ ಸಲ್ಲಿಕೆ', financial_offer_or_loan: 'ಹಣಕಾಸು ಕೊಡುಗೆ ಅಥವಾ ಸಾಲ', payment_or_disbursement: 'ಪಾವತಿ ಅಥವಾ ಬಿಡುಗಡೆ', case_status_change: 'ಕಡತದ ಸ್ಥಿತಿ ಬದಲಾವಣೆ',
+  labor: 'ಕೂಲಿ', materials: 'ಸಾಮಗ್ರಿ', contingency: 'ಅನಿರೀಕ್ಷಿತ ಖರ್ಚು', follow_up: 'ಮುಂದಿನ ಕೆಲಸ', document: 'ದಾಖಲೆ',
   admin: 'ನಿರ್ವಾಹಕ', operator: 'ಸಿಬ್ಬಂದಿ', viewer: 'ವೀಕ್ಷಕ', case_processing: 'ಕಡತ ನಿರ್ವಹಣೆ', otp: 'OTP', high: 'ಹೆಚ್ಚು', medium: 'ಮಧ್ಯಮ', low: 'ಕಡಿಮೆ', 'agent:demo': 'ಡೆಮೊ ಸಹಾಯಕ', family: 'ಕುಟುಂಬ',
   // funding types
   subsidy: 'ಸಹಾಯಧನ', loan: 'ಸಾಲ', savings: 'ಉಳಿತಾಯ', wages: 'ಕೂಲಿ', grant: 'ಅನುದಾನ', other: 'ಇತರ',
@@ -90,6 +93,18 @@ const PHRASE_KN: Record<string, string> = {
   'Create a recovery checklist with owner and due date': 'ಹೊಣೆಗಾರ ಮತ್ತು ಗಡುವಿನೊಂದಿಗೆ ಪರಿಹಾರ ಪಟ್ಟಿ ರಚಿಸಿ', 'Multiple unresolved blockers may delay the case.': 'ಬಗೆಹರಿಯದ ಹಲವು ಅಡೆತಡೆಗಳು ಕಡತವನ್ನು ತಡಮಾಡಬಹುದು.',
   'No external action was performed. Operator review and beneficiary consent are required.': 'ಯಾವ ಹೊರಗಿನ ಕ್ರಮವನ್ನೂ ಮಾಡಿಲ್ಲ. ಸಿಬ್ಬಂದಿ ಪರಿಶೀಲನೆ ಮತ್ತು ಫಲಾನುಭವಿಯ ಒಪ್ಪಿಗೆ ಬೇಕು.',
   'no documents': 'ದಾಖಲೆಗಳಿಲ್ಲ', 'no cost estimate': 'ಖರ್ಚಿನ ಅಂದಾಜು ಇಲ್ಲ', 'funding gap': 'ಹಣದ ಕೊರತೆ', 'no construction stages': 'ನಿರ್ಮಾಣ ಹಂತಗಳಿಲ್ಲ',
+  // Scheme reference (demo catalogue)
+  'Pradhan Mantri Awaas Yojana - Gramin': 'ಪ್ರಧಾನ ಮಂತ್ರಿ ಆವಾಸ್ ಯೋಜನೆ - ಗ್ರಾಮೀಣ', 'PMAY Urban 2.0 - Beneficiary Led Construction': 'PMAY ನಗರ ೨.೦ - ಫಲಾನುಭವಿ ನೇತೃತ್ವದ ನಿರ್ಮಾಣ',
+  'Basava Vasati Yojana': 'ಬಸವ ವಸತಿ ಯೋಜನೆ', 'Dr. B.R. Ambedkar Nivas Yojana': 'ಡಾ. ಬಿ.ಆರ್. ಅಂಬೇಡ್ಕರ್ ನಿವಾಸ ಯೋಜನೆ',
+  'rural housing assistance': 'ಗ್ರಾಮೀಣ ವಸತಿ ನೆರವು', 'urban housing assistance': 'ನಗರ ವಸತಿ ನೆರವು', 'Karnataka housing scheme': 'ಕರ್ನಾಟಕ ವಸತಿ ಯೋಜನೆ',
+  'identity proof': 'ಗುರುತಿನ ಪುರಾವೆ', 'land/household records': 'ಭೂ/ಮನೆ ದಾಖಲೆಗಳು', 'bank details': 'ಬ್ಯಾಂಕ್ ವಿವರ', 'local verification records': 'ಸ್ಥಳೀಯ ಪರಿಶೀಲನಾ ದಾಖಲೆಗಳು',
+  'land ownership/tenure proof': 'ಭೂ ಮಾಲೀಕತ್ವ/ಹಿಡುವಳಿ ಪುರಾವೆ', 'income documents': 'ಆದಾಯ ದಾಖಲೆಗಳು', 'residence records': 'ವಾಸಸ್ಥಳ ದಾಖಲೆಗಳು', 'income records': 'ಆದಾಯ ದಾಖಲೆಗಳು',
+  'land/household details': 'ಭೂ/ಮನೆ ವಿವರ', 'category documents where applicable': 'ಅನ್ವಯವಾದಲ್ಲಿ ವರ್ಗದ ದಾಖಲೆಗಳು',
+  'Reference catalogue only. Current eligibility, amount, availability and process must be verified with official sources and local authorities.': 'ಮಾಹಿತಿಗಾಗಿ ಮಾತ್ರ. ಈಗಿನ ಅರ್ಹತೆ, ಮೊತ್ತ, ಲಭ್ಯತೆ ಮತ್ತು ಪ್ರಕ್ರಿಯೆಯನ್ನು ಅಧಿಕೃತ ಮೂಲಗಳು ಮತ್ತು ಸ್ಥಳೀಯ ಅಧಿಕಾರಿಗಳೊಂದಿಗೆ ಪರಿಶೀಲಿಸಬೇಕು.',
+  'Reference catalogue only. Do not infer eligibility or benefit amounts from this prototype.': 'ಮಾಹಿತಿಗಾಗಿ ಮಾತ್ರ. ಈ ಮಾದರಿಯಿಂದ ಅರ್ಹತೆ ಅಥವಾ ಸೌಲಭ್ಯದ ಮೊತ್ತ ಊಹಿಸಬೇಡಿ.',
+  "State scheme reference. Verify active rules and availability with Karnataka's official housing department.": 'ರಾಜ್ಯ ಯೋಜನೆಯ ಮಾಹಿತಿ. ಚಾಲ್ತಿಯ ನಿಯಮ ಮತ್ತು ಲಭ್ಯತೆಯನ್ನು ಕರ್ನಾಟಕದ ಅಧಿಕೃತ ವಸತಿ ಇಲಾಖೆಯೊಂದಿಗೆ ಪರಿಶೀಲಿಸಿ.',
+  'Reference only; no caste/category inference or eligibility determination is performed.': 'ಮಾಹಿತಿಗಾಗಿ ಮಾತ್ರ; ಜಾತಿ/ವರ್ಗದ ಊಹೆ ಅಥವಾ ಅರ್ಹತೆಯ ತೀರ್ಮಾನ ಮಾಡುವುದಿಲ್ಲ.',
+  'These are workflow suggestions, not legal, scheme-eligibility, credit, or payment decisions. Verify evidence and obtain beneficiary approval before submissions or payments.': 'ಇವು ಕೆಲಸದ ಹರಿವಿನ ಸಲಹೆಗಳು; ಕಾನೂನು, ಯೋಜನೆ ಅರ್ಹತೆ, ಸಾಲ ಅಥವಾ ಪಾವತಿಯ ತೀರ್ಮಾನಗಳಲ್ಲ. ಸಲ್ಲಿಕೆ ಅಥವಾ ಪಾವತಿಗೆ ಮೊದಲು ಆಧಾರ ಪರಿಶೀಲಿಸಿ, ಫಲಾನುಭವಿಯ ಅನುಮೋದನೆ ಪಡೆಯಿರಿ.',
   'Demo visitor': 'ಡೆಮೊ ಸಂದರ್ಶಕ', 'Demo mode cannot read uploaded files. Text extraction runs on the API (pypdf + Tesseract).': 'ಡೆಮೊದಲ್ಲಿ ಸೇರಿಸಿದ ಕಡತಗಳನ್ನು ಓದಲು ಆಗದು. ಪಠ್ಯ ಓದುವಿಕೆ API ನಲ್ಲಿ ನಡೆಯುತ್ತದೆ (pypdf + Tesseract).', 'Beneficiary case created': 'ಫಲಾನುಭವಿ ಕಡತ ರಚಿಸಲಾಗಿದೆ', 'Beneficiary case deleted': 'ಫಲಾನುಭವಿ ಕಡತ ಅಳಿಸಲಾಗಿದೆ',
   'Deterministic prototype agent plan generated (demo)': 'ನಿಯಮಾಧಾರಿತ ಮಾದರಿ ಯೋಜನೆ ರಚಿಸಲಾಗಿದೆ (ಡೆಮೊ)', 'Indicative budget plan created': 'ಸೂಚಕ ಬಜೆಟ್ ಯೋಜನೆ ರಚಿಸಲಾಗಿದೆ',
 }

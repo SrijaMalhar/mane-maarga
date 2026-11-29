@@ -7,6 +7,7 @@ import { type AuditEntry, type CaseDocument, type CaseItem, type Extraction } fr
 import { useApp } from '../lib/app-context'
 import { useI18n } from '../lib/i18n'
 import { bytes, dateShort, timeAgo, human } from '../lib/format'
+import { digits, tr } from '../lib/lang'
 
 type QDoc = CaseDocument & { c: CaseItem }
 const order = { pending: 0, rejected: 1, verified: 2 }
@@ -52,20 +53,20 @@ export default function Verification({ initialCase }: { initialCase?: number }) 
   async function extract(force = false) {
     if (!current) return
     setBusy('extract'); setExtErr('')
-    try { setExt(await api.post<Extraction>(`/api/documents/${current.id}/extract`, { force })) } catch (e) { setExtErr(e instanceof Error ? e.message : 'Could not read the document') } finally { setBusy('') }
+    try { setExt(await api.post<Extraction>(`/api/documents/${current.id}/extract`, { force })) } catch (e) { setExtErr(e instanceof Error ? e.message : tr('Could not read the document', 'ದಾಖಲೆಯನ್ನು ಓದಲು ಆಗಲಿಲ್ಲ')) } finally { setBusy('') }
   }
   async function decide(status: 'verified' | 'rejected', correction = false) {
     if (!current) return
     let note = ''
-    if (correction) { note = window.prompt('What needs correcting? This creates a follow-up task on the case.') ?? ''; if (!note.trim()) return }
+    if (correction) { note = window.prompt(tr('What needs correcting? This creates a follow-up task on the case.', 'ಏನನ್ನು ಸರಿಪಡಿಸಬೇಕು? ಇದು ಕಡತದಲ್ಲಿ ಮುಂದಿನ ಕೆಲಸವನ್ನು ರಚಿಸುತ್ತದೆ.')) ?? ''; if (!note.trim()) return }
     setBusy(status)
     try {
       await api.json(`/api/documents/${current.id}/verification?status=${status}`, { method: 'PATCH' })
-      if (correction) await api.post(`/api/cases/${current.case_id}/recovery-tasks`, { title: `Correct document: ${current.original_name}`, category: 'document', description: note })
-      toast(correction ? 'Correction requested and task created' : status === 'verified' ? 'Marked verified' : 'Rejected')
+      if (correction) await api.post(`/api/cases/${current.case_id}/recovery-tasks`, { title: tr(`Correct document: ${current.original_name}`, `ದಾಖಲೆ ಸರಿಪಡಿಸಿ: ${current.original_name}`), category: 'document', description: note })
+      toast(correction ? tr('Correction requested and task created', 'ತಿದ್ದುಪಡಿ ಕೇಳಲಾಗಿದೆ ಮತ್ತು ಕೆಲಸ ರಚಿಸಲಾಗಿದೆ') : status === 'verified' ? tr('Marked verified', 'ಪರಿಶೀಲಿತ ಎಂದು ಗುರುತಿಸಲಾಗಿದೆ') : tr('Rejected', 'ತಿರಸ್ಕರಿಸಲಾಗಿದೆ'))
       const nextPending = (docs ?? []).find(d => d.id !== current.id && d.verification_status === 'pending')
       await loadQueue(); if (nextPending) setSel(nextPending.id)
-    } catch (e) { toast(e instanceof Error ? e.message : 'Could not update', 'error') } finally { setBusy('') }
+    } catch (e) { toast(e instanceof Error ? e.message : tr('Could not update', 'ಬದಲಿಸಲು ಆಗಲಿಲ್ಲ'), 'error') } finally { setBusy('') }
   }
 
   const pendingCount = (docs ?? []).filter(d => d.verification_status === 'pending').length
@@ -86,13 +87,13 @@ export default function Verification({ initialCase }: { initialCase?: number }) 
 
   return (
     <div className="verify">
-      <PageHead eyebrow={initialCase ? `Case #${initialCase}` : `${pendingCount} waiting for a reviewer`} title={t('verify.title')} />
+      <PageHead eyebrow={initialCase ? tr(`Case #${initialCase}`, digits(`ಕಡತ #${initialCase}`)) : tr(`${pendingCount} waiting for a reviewer`, digits(`${pendingCount} ಪರಿಶೀಲಕರಿಗಾಗಿ ಕಾಯುತ್ತಿವೆ`))} title={t('verify.title')} />
       {docs === null ? <div className="panel"><Skeleton lines={6} /></div> : docs.length === 0 ? (
-        <div className="panel"><Empty title={t('verify.empty')} sub="Documents uploaded on a case file appear here for review." /></div>
+        <div className="panel"><Empty title={t('verify.empty')} sub={tr('Documents uploaded on a case file appear here for review.', 'ಕಡತಕ್ಕೆ ಸೇರಿಸಿದ ದಾಖಲೆಗಳು ಪರಿಶೀಲನೆಗಾಗಿ ಇಲ್ಲಿ ಕಾಣುತ್ತವೆ.')} /></div>
       ) : (
         <div className="vd">
           <aside className="vd-queue" aria-label={t('verify.queue')}>
-            <div className="seg full" role="group" aria-label="Filter">
+            <div className="seg full" role="group" aria-label={tr('Filter', 'ಸೋಸಿ')}>
               <button aria-pressed={filter === 'pending'} onClick={() => setFilter('pending')}>{t('doc.pending')} · {pendingCount}</button>
               <button aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>{t('common.all')} · {docs.length}</button>
             </div>
@@ -112,24 +113,24 @@ export default function Verification({ initialCase }: { initialCase?: number }) 
           </aside>
 
           {current && (
-            <section className="vd-main" aria-label="Review">
+            <section className="vd-main" aria-label={tr('Review', 'ಪರಿಶೀಲನೆ')}>
               <header className="vd-head">
                 <div>
                   <h2>{current.original_name}</h2>
-                  <p className="muted">{current.c.beneficiary_name}, {current.c.village} · uploaded by {current.uploaded_by}, {dateShort(current.uploaded_at, lang)} · {bytes(current.size_bytes)}</p>
+                  <p className="muted">{current.c.beneficiary_name}, {current.c.village} · {tr('uploaded by', 'ಸೇರಿಸಿದವರು')} {human(current.uploaded_by)}, {dateShort(current.uploaded_at, lang)} · {bytes(current.size_bytes)}</p>
                 </div>
                 <DocStatus status={current.verification_status} />
               </header>
 
               {!ext ? (
-                <Answer kn="ಈ ದಾಖಲೆಯನ್ನು ಇನ್ನೂ ಓದಿಲ್ಲ" action={canEdit && <button className="btn primary" onClick={() => extract()} disabled={busy === 'extract'}><ScanText size={16} />{busy === 'extract' ? 'Reading…' : t('verify.extract')}</button>}>
-                  Read the document to compare it with {current.c.beneficiary_name.replace(' (sample)', '')}'s case file, field by field.
+                <Answer kn="ಈ ದಾಖಲೆಯನ್ನು ಇನ್ನೂ ಓದಿಲ್ಲ" action={canEdit && <button className="btn primary" onClick={() => extract()} disabled={busy === 'extract'}><ScanText size={16} />{busy === 'extract' ? tr('Reading…', 'ಓದುತ್ತಿದೆ…') : t('verify.extract')}</button>}>
+                  {tr(`Read the document to compare it with ${current.c.beneficiary_name.replace(' (sample)', '')}'s case file, field by field.`, `${current.c.beneficiary_name.replace(' (sample)', '')} ಅವರ ಕಡತದೊಂದಿಗೆ ಒಂದೊಂದೇ ಅಂಶ ಹೋಲಿಸಲು ದಾಖಲೆಯನ್ನು ಓದಿ.`)}
                 </Answer>
               ) : (
                 <Answer kn={differ ? `ಕಡತದೊಂದಿಗೆ ${differ} ವ್ಯತ್ಯಾಸ` : 'ಕಡತದೊಂದಿಗೆ ಹೊಂದುತ್ತದೆ'} action={decisionButtons}>
                   {differ
-                    ? <><span className="num">{differ} of {compared}</span> fields differ from the case file. Check them before you decide.</>
-                    : <>All <span className="num good">{compared}</span> compared fields match the case file.</>}
+                    ? tr(<><span className="num">{differ} of {compared}</span> fields differ from the case file. Check them before you decide.</>, <><span className="num">{compared} ರಲ್ಲಿ {differ}</span> ಅಂಶಗಳು ಕಡತಕ್ಕಿಂತ ಭಿನ್ನವಾಗಿವೆ. ತೀರ್ಮಾನಿಸುವ ಮೊದಲು ಅವುಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.</>)
+                    : tr(<>All <span className="num good">{compared}</span> compared fields match the case file.</>, <>ಹೋಲಿಸಿದ ಎಲ್ಲಾ <span className="num good">{compared}</span> ಅಂಶಗಳು ಕಡತಕ್ಕೆ ಹೊಂದುತ್ತವೆ.</>)}
                 </Answer>
               )}
               {extErr && <Notice tone="warn">{extErr}</Notice>}
@@ -137,37 +138,37 @@ export default function Verification({ initialCase }: { initialCase?: number }) 
               {ext && (
                 <>
                   <table className="vd-compare">
-                    <thead><tr><th>Field</th><th>In the document</th><th>In the case file</th><th>Result</th></tr></thead>
+                    <thead><tr><th>{tr('Field', 'ಅಂಶ')}</th><th>{tr('In the document', 'ದಾಖಲೆಯಲ್ಲಿ')}</th><th>{tr('In the case file', 'ಕಡತದಲ್ಲಿ')}</th><th>{tr('Result', 'ಫಲಿತಾಂಶ')}</th></tr></thead>
                     <tbody>
                       {rows.map(r => (
                         <tr key={r.field} className={r.status}>
                           <td>{human(r.field)}</td>
                           <td className="v">{r.status === 'mismatch' ? <RedPen was={r.doc} /> : r.doc || '—'}</td>
-                          <td className="v">{r.status === 'mismatch' ? <RedPen now={r.cas} /> : r.cas || <span className="muted">not in case file</span>}</td>
-                          <td className="res">{r.status === 'match' ? <span className="ok"><CheckCircle2 size={15} /> Match</span> : r.status === 'only_document' ? <span className="muted">Recorded only</span> : <span className="bad"><MessageSquareWarning size={15} /> {human(r.status)}</span>}{r.message && <small>{r.message}</small>}</td>
+                          <td className="v">{r.status === 'mismatch' ? <RedPen now={r.cas} /> : r.cas || <span className="muted">{tr('not in case file', 'ಕಡತದಲ್ಲಿ ಇಲ್ಲ')}</span>}</td>
+                          <td className="res">{r.status === 'match' ? <span className="ok"><CheckCircle2 size={15} /> {tr('Match', 'ಹೊಂದುತ್ತದೆ')}</span> : r.status === 'only_document' ? <span className="muted">{tr('Recorded only', 'ದಾಖಲೆಯಲ್ಲಿ ಮಾತ್ರ')}</span> : <span className="bad"><MessageSquareWarning size={15} /> {human(r.status)}</span>}{r.message && <small>{r.message}</small>}</td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
-                  <p className="vd-meta">Read as {human(ext.document_type).toLowerCase()} · {ext.engine} · confidence {Math.round(ext.confidence * 100)}%. Suggestions only; the reviewer decides. {canEdit && <button className="link-btn" onClick={() => extract(true)} disabled={busy === 'extract'}>Read again</button>}</p>
+                  <p className="vd-meta">{tr(`Read as ${human(ext.document_type).toLowerCase()} · ${ext.engine} · confidence ${Math.round(ext.confidence * 100)}%. Suggestions only; the reviewer decides.`, digits(`${human(ext.document_type)} ಎಂದು ಓದಲಾಗಿದೆ · ${ext.engine} · ವಿಶ್ವಾಸ ${Math.round(ext.confidence * 100)}%. ಇವು ಸಲಹೆಗಳು ಮಾತ್ರ; ಪರಿಶೀಲಕರು ತೀರ್ಮಾನಿಸುತ್ತಾರೆ.`))} {canEdit && <button className="link-btn" onClick={() => extract(true)} disabled={busy === 'extract'}>{tr('Read again', 'ಮತ್ತೆ ಓದಿ')}</button>}</p>
                 </>
               )}
               {!ext && canEdit && <div className="vd-later">{decisionButtons}</div>}
 
               <details className="vd-doc">
-                <summary>Show the document</summary>
+                <summary>{tr('Show the document', 'ದಾಖಲೆ ತೋರಿಸಿ')}</summary>
                 <div className="vd-preview">
                   {!preview ? <Skeleton lines={8} /> : preview.type === 'application/pdf'
-                    ? <object data={preview.url} type="application/pdf" aria-label={current.original_name}><p className="muted pad">This browser can't show PDFs inline. <a href={preview.url} target="_blank" rel="noreferrer">Open the PDF <ExternalLink size={13} /></a></p></object>
-                    : <img src={preview.url} alt={`Uploaded document: ${current.original_name}`} />}
+                    ? <object data={preview.url} type="application/pdf" aria-label={current.original_name}><p className="muted pad">{tr("This browser can't show PDFs inline.", 'ಈ ಬ್ರೌಸರ್ ಪುಟದೊಳಗೆ PDF ತೋರಿಸಲು ಆಗದು.')} <a href={preview.url} target="_blank" rel="noreferrer">{tr('Open the PDF', 'PDF ತೆರೆಯಿರಿ')} <ExternalLink size={13} /></a></p></object>
+                    : <img src={preview.url} alt={tr(`Uploaded document: ${current.original_name}`, `ಸೇರಿಸಿದ ದಾಖಲೆ: ${current.original_name}`)} />}
                 </div>
-                {preview && <a className="link-btn" href={preview.url} target="_blank" rel="noreferrer">Open in a new tab <ExternalLink size={14} /></a>}
+                {preview && <a className="link-btn" href={preview.url} target="_blank" rel="noreferrer">{tr('Open in a new tab', 'ಹೊಸ ಟ್ಯಾಬ್‌ನಲ್ಲಿ ತೆರೆಯಿರಿ')} <ExternalLink size={14} /></a>}
               </details>
 
               {isAdmin && history.length > 0 && (
                 <div className="vd-history">
-                  <h3>History</h3>
-                  <ol className="feed small">{history.map(h => <li key={h.id}><span className="feed-dot" aria-hidden /><span>{human(h.action)} · {h.detail.split('; ').slice(1).join(', ')}<small>{h.actor} · {timeAgo(h.created_at)}</small></span></li>)}</ol>
+                  <h3>{tr('History', 'ಇತಿಹಾಸ')}</h3>
+                  <ol className="feed small">{history.map(h => <li key={h.id}><span className="feed-dot" aria-hidden /><span>{human(h.action)} · {h.detail.split('; ').slice(1).join(', ')}<small>{human(h.actor)} · {timeAgo(h.created_at)}</small></span></li>)}</ol>
                 </div>
               )}
               {!canEdit && <p className="muted">{t('common.readOnly')}</p>}

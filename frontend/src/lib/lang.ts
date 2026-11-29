@@ -75,7 +75,7 @@ const PHRASE_KN: Record<string, string> = {
   'Existing repayments already at or above the cap; no new loan.': 'ಈಗಿರುವ ಮರುಪಾವತಿಗಳು ಈಗಾಗಲೇ ಮಿತಿಯಲ್ಲಿ ಅಥವಾ ಅದರ ಮೇಲಿವೆ; ಹೊಸ ಸಾಲ ಇಲ್ಲ.',
   'PMAY-G unit assistance': 'PMAY-G ಘಟಕ ನೆರವು', 'Self-help group savings': 'ಸ್ವಸಹಾಯ ಗುಂಪಿನ ಉಳಿತಾಯ', 'PMAY-G scheme loan (applied)': 'PMAY-G ಯೋಜನೆಯ ಸಾಲ (ಅರ್ಜಿ ಸಲ್ಲಿಸಲಾಗಿದೆ)',
   'MGNREGA unskilled labour days': 'ನರೇಗಾ ಕೌಶಲ್ಯರಹಿತ ಕೂಲಿ ದಿನಗಳು', 'PMAY-G scheme loan': 'PMAY-G ಯೋಜನೆಯ ಸಾಲ',
-  'Demo visitor': 'ಡೆಮೊ ಸಂದರ್ಶಕ', 'Beneficiary case created': 'ಫಲಾನುಭವಿ ಕಡತ ರಚಿಸಲಾಗಿದೆ', 'Beneficiary case deleted': 'ಫಲಾನುಭವಿ ಕಡತ ಅಳಿಸಲಾಗಿದೆ',
+  'Demo visitor': 'ಡೆಮೊ ಸಂದರ್ಶಕ', 'Demo mode cannot read uploaded files. Text extraction runs on the API (pypdf + Tesseract).': 'ಡೆಮೊದಲ್ಲಿ ಸೇರಿಸಿದ ಕಡತಗಳನ್ನು ಓದಲು ಆಗದು. ಪಠ್ಯ ಓದುವಿಕೆ API ನಲ್ಲಿ ನಡೆಯುತ್ತದೆ (pypdf + Tesseract).', 'Beneficiary case created': 'ಫಲಾನುಭವಿ ಕಡತ ರಚಿಸಲಾಗಿದೆ', 'Beneficiary case deleted': 'ಫಲಾನುಭವಿ ಕಡತ ಅಳಿಸಲಾಗಿದೆ',
   'Deterministic prototype agent plan generated (demo)': 'ನಿಯಮಾಧಾರಿತ ಮಾದರಿ ಯೋಜನೆ ರಚಿಸಲಾಗಿದೆ (ಡೆಮೊ)', 'Indicative budget plan created': 'ಸೂಚಕ ಬಜೆಟ್ ಯೋಜನೆ ರಚಿಸಲಾಗಿದೆ',
 }
 const REPLACE_KN = Object.entries({ ...NAME_KN, ...PHRASE_KN }).sort((a, b) => b[0].length - a[0].length)

@@ -61,7 +61,7 @@ const NAME_KN: Record<string, string> = {
   'Lakshmamma': 'ಲಕ್ಷ್ಮಮ್ಮ', 'Nagaraju K': 'ನಾಗರಾಜು ಕೆ', 'Shivamma': 'ಶಿವಮ್ಮ', 'Manjunath G': 'ಮಂಜುನಾಥ್ ಜಿ', 'Gowramma': 'ಗೌರಮ್ಮ',
   'Ravi Kumar': 'ರವಿ ಕುಮಾರ್', 'Saroja B': 'ಸರೋಜಾ ಬಿ', 'Saroja': 'ಸರೋಜಾ', 'Thimmaiah': 'ತಿಮ್ಮಯ್ಯ', 'Kamala D': 'ಕಮಲಾ ಡಿ',
   'Hosahalli': 'ಹೊಸಹಳ್ಳಿ', 'Bidadi': 'ಬಿಡದಿ', 'Kudur': 'ಕುದೂರು', 'Harohalli': 'ಹಾರೋಹಳ್ಳಿ', 'Magadi': 'ಮಾಗಡಿ', 'Ramanagara': 'ರಾಮನಗರ', 'Kanakapura': 'ಕನಕಪುರ',
-  '(sample)': '(ಮಾದರಿ)', 'demo_visitor': 'ಡೆಮೊ ಸಂದರ್ಶಕ', 'field_officer_magadi': 'ಮಾಗಡಿ ಕ್ಷೇತ್ರ ಅಧಿಕಾರಿ', 'field_supervisor': 'ಕ್ಷೇತ್ರ ಮೇಲ್ವಿಚಾರಕ',
+  ' acre': ' ಎಕರೆ', '(sample)': '(ಮಾದರಿ)', 'demo_visitor': 'ಡೆಮೊ ಸಂದರ್ಶಕ', 'field_officer_magadi': 'ಮಾಗಡಿ ಕ್ಷೇತ್ರ ಅಧಿಕಾರಿ', 'field_supervisor': 'ಕ್ಷೇತ್ರ ಮೇಲ್ವಿಚಾರಕ',
   'Demo · Admin': 'ಡೆಮೊ · ನಿರ್ವಾಹಕ',
 }
 /** A person's or place's name in the chosen script, where the demo knows it. */

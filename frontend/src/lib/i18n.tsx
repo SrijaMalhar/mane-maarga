@@ -169,13 +169,30 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       const out = digits(name(v))
       if (out !== v) n.nodeValue = out
     }
+    // Labels a screen reader speaks get the same treatment as visible text.
+    const ATTRS = ['aria-label', 'title', 'alt']
+    const convAttr = (el: Element, a: string) => {
+      const v = el.getAttribute(a)
+      if (!v || !/[0-9A-Za-z]/.test(v) || el.closest('code, [data-latin], .lang-switch')) return
+      const out = digits(name(v))
+      if (out !== v) el.setAttribute(a, out)
+    }
     const fix = (root: Node) => {
       const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
       for (let n = w.nextNode(); n; n = w.nextNode()) conv(n)
+      if (root instanceof Element) {
+        for (const a of ATTRS) { if (root.hasAttribute(a)) convAttr(root, a); root.querySelectorAll(`[${a}]`).forEach(el => convAttr(el, a)) }
+      }
     }
     fix(document.body)
-    const mo = new MutationObserver(ms => { for (const m of ms) { if (m.type === 'characterData') conv(m.target); else m.addedNodes.forEach(n => (n.nodeType === Node.TEXT_NODE ? conv(n) : fix(n))) } })
-    mo.observe(document.body, { subtree: true, childList: true, characterData: true })
+    const mo = new MutationObserver(ms => {
+      for (const m of ms) {
+        if (m.type === 'characterData') conv(m.target)
+        else if (m.type === 'attributes') convAttr(m.target as Element, m.attributeName!)
+        else m.addedNodes.forEach(n => (n.nodeType === Node.TEXT_NODE ? conv(n) : fix(n)))
+      }
+    })
+    mo.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS })
     return () => mo.disconnect()
   }, [lang])
   return <I18n.Provider value={{ lang, setLang, t, tr: trFn }}>{children}</I18n.Provider>

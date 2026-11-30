@@ -4,12 +4,8 @@ import VillageScene, { Photo } from '../components/VillageScene'
 import { LanguageSwitch, useI18n } from '../lib/i18n'
 import VoiceConversation from '../components/VoiceConversation'
 import BuildStory from '../components/BuildStory'
-import { citeLabel, digits, num, tr } from '../lib/lang'
-import KA from '../generated/public/ka_pmayg_progress.json'
+import { digits, tr } from '../lib/lang'
 
-const K = KA.latest.karnataka
-const LS = KA.sources.LS3722
-const UNFINISHED = K.sanctioned - K.completed
 
 const refusals = () => [
   { no: tr('It never moves money without the family.', 'ಕುಟುಂಬವಿಲ್ಲದೆ ಹಣ ಎಂದೂ ಚಲಿಸದು.'),
@@ -60,25 +56,6 @@ export default function Landing({ onEnter, onTour }: { onEnter: () => void; onTo
           </figcaption>
           <div className="l-hero-mitra"><Mascot size={96} mood="guide" /></div>
         </figure>
-      </section>
-
-      <section className="l-stake" aria-labelledby="stake-title">
-        <div className="l-stake-in">
-          <div className="l-stake-num">
-            <p className="l-stake-big" id="stake-title">{num(UNFINISHED)}</p>
-            <p className="l-stake-what">{tr('houses sanctioned in Karnataka under PMAY-G are not finished yet.', 'ಕರ್ನಾಟಕದಲ್ಲಿ PMAY-G ಅಡಿ ಮಂಜೂರಾದ ಮನೆಗಳು ಇನ್ನೂ ಪೂರ್ಣಗೊಂಡಿಲ್ಲ.')}</p>
-            <p className="l-stake-cite">{tr(`${num(K.completed)} of ${num(K.sanctioned)} are finished.`, `${num(K.sanctioned)} ರಲ್ಲಿ ${num(K.completed)} ಮಾತ್ರ ಪೂರ್ಣ.`)} <a href={LS.url} target="_blank" rel="noreferrer">{citeLabel(LS.short)}</a></p>
-          </div>
-          <div className="l-stake-why">
-            <p className="l-stake-lead">{tr('They stall in the same three places.', 'ಅವು ಅದೇ ಮೂರು ಜಾಗಗಳಲ್ಲಿ ನಿಲ್ಲುತ್ತವೆ.')}</p>
-            <ul>
-              <li><b>{tr('Papers that do not match.', 'ಹೊಂದದ ದಾಖಲೆಗಳು.')}</b> {tr('The land record names one village, the case file another, and nobody notices until a payment is refused.', 'ಭೂ ದಾಖಲೆಯಲ್ಲಿ ಒಂದು ಗ್ರಾಮ, ಕಡತದಲ್ಲಿ ಇನ್ನೊಂದು; ಪಾವತಿ ನಿರಾಕರಿಸುವವರೆಗೆ ಯಾರೂ ಗಮನಿಸುವುದಿಲ್ಲ.')}</li>
-              <li><b>{tr('Money that arrives after the work.', 'ಕೆಲಸದ ನಂತರ ಬರುವ ಹಣ.')}</b> {tr('Each instalment comes once a stage is built, so the family pays for it first.', 'ಪ್ರತಿ ಕಂತು ಹಂತ ಕಟ್ಟಿದ ನಂತರ ಬರುತ್ತದೆ, ಹಾಗಾಗಿ ಕುಟುಂಬ ಮೊದಲು ಖರ್ಚು ಮಾಡಬೇಕು.')}</li>
-              <li><b>{tr('Forms a family cannot read.', 'ಕುಟುಂಬ ಓದಲಾಗದ ಅರ್ಜಿಗಳು.')}</b> {tr('Decisions about their own house, written for an office.', 'ಅವರದೇ ಮನೆಯ ತೀರ್ಮಾನಗಳು, ಕಚೇರಿಗಾಗಿ ಬರೆದ ಭಾಷೆಯಲ್ಲಿ.')}</li>
-            </ul>
-            <p className="l-stake-close">{tr('Mane Maarga is built for those three places.', 'ಮನೆ ಮಾರ್ಗವನ್ನು ಆ ಮೂರು ಜಾಗಗಳಿಗಾಗಿಯೇ ಕಟ್ಟಲಾಗಿದೆ.')}</p>
-          </div>
-        </div>
       </section>
 
       <BuildStory />

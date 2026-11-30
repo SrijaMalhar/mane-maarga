@@ -257,19 +257,6 @@ code { font-family: var(--font-mono); font-size: .88em; background: var(--sunken
 .section-intro { max-width: 760px; }
 .section-intro p:last-child { color: var(--ink-2); margin-top: var(--s4); font-size: 17px; }
 .section-intro .display-2 { margin-top: var(--s3); color: var(--forest); }
-/* The stake: one cited number, set big, on the forest band that follows the hero. */
-.l-stake { background: var(--forest); color: var(--ivory); padding: clamp(64px, 9vw, 128px) clamp(20px, 5vw, 72px); }
-.l-stake-in { max-width: 1296px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(40px, 7vw, 112px); align-items: end; }
-.l-stake-big { font-family: var(--font-display); font-weight: 380; font-size: clamp(72px, 11.5vw, 172px); line-height: .88; letter-spacing: -.045em; color: var(--mustard-tint); font-variant-numeric: tabular-nums; }
-.l-stake-what { font-family: var(--font-display); font-size: clamp(21px, 2.1vw, 30px); line-height: 1.22; max-width: 21ch; margin-top: var(--s5); }
-.l-stake-cite { margin-top: var(--s5); color: var(--sand); font-size: 14px; }
-.l-stake-cite a { color: var(--mustard-tint); text-underline-offset: 3px; }
-.l-stake-lead { font-family: var(--font-display); font-size: clamp(20px, 1.8vw, 24px); color: var(--ivory); }
-.l-stake-why ul { list-style: none; padding: 0; margin: var(--s4) 0 0; }
-.l-stake-why li { padding: 16px 0; border-top: 1px solid rgba(244, 239, 228, .16); color: var(--sand); font-size: 16px; line-height: 1.55; }
-.l-stake-why li b { color: var(--ivory); font-weight: 620; }
-.l-stake-close { padding-top: 18px; border-top: 1px solid rgba(244, 239, 228, .16); color: var(--mustard-tint); font-weight: 620; font-size: 17px; }
-
 /* One house, built by scrolling: an architect's elevation with the money of each stage. */
 .bs { position: relative; height: calc(var(--n) * 85vh); background: var(--paper); border-top: 1px solid var(--line); }
 .bs-stick { position: sticky; top: 68px; height: calc(100vh - 68px); max-width: 1440px; margin: 0 auto; padding: 0 clamp(20px, 5vw, 72px); display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
@@ -327,7 +314,7 @@ html:lang(kn) .l-close-line { font-family: var(--font-kn-display); font-size: cl
 .l-close > small { display: block; max-width: 1296px; margin: clamp(56px, 7vw, 96px) auto 0; padding-top: var(--s4); border-top: 1px solid rgba(244, 239, 228, .16); color: var(--sand); font-size: 12.5px; }
 .l-close a { color: var(--mustard-tint); }
 @media (max-width: 960px) {
-  .l-stake-in, .l-never li { grid-template-columns: 1fr; }
+  .l-never li { grid-template-columns: 1fr; }
   .l-never li { gap: 10px; }
 }
 

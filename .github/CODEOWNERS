@@ -1,0 +1,8 @@
+# Every change is reviewed by the maintainer. Paths that touch money, eligibility,
+# approvals or personal data are listed separately so the rule stays visible if owners are added.
+*                                   @SrijaMalhar
+/backend/app/engine/                @SrijaMalhar
+/backend/app/agents/                @SrijaMalhar
+/backend/app/api/approvals.py       @SrijaMalhar
+/backend/app/core/security.py       @SrijaMalhar
+/.github/                           @SrijaMalhar

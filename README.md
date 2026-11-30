@@ -11,6 +11,7 @@
 <p>
 <a href="https://github.com/SrijaMalhar/mane-maarga/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/SrijaMalhar/mane-maarga/actions/workflows/ci.yml/badge.svg?branch=main" /></a>
 <a href="https://github.com/SrijaMalhar/mane-maarga/actions/workflows/security.yml"><img alt="Security" src="https://github.com/SrijaMalhar/mane-maarga/actions/workflows/security.yml/badge.svg?branch=main" /></a>
+<a href="https://github.com/SrijaMalhar/mane-maarga/releases"><img alt="Release" src="https://img.shields.io/github/v/tag/SrijaMalhar/mane-maarga?label=release&style=flat-square&color=1F3D2F" /></a>
 <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/SrijaMalhar/mane-maarga?style=flat-square&color=C9A03A" /></a>
 <img alt="Python 3.12" src="https://img.shields.io/badge/Python-3.12-B5573A?style=flat-square&logo=python&logoColor=F6F1E7" />
 <img alt="Node 20" src="https://img.shields.io/badge/Node-20-1F3D2F?style=flat-square&logo=nodedotjs&logoColor=F6F1E7" />

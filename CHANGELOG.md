@@ -2,6 +2,15 @@
 
 Dates are build days of the Mane Maarga Master Plan v2. Each line names what changed and how it was checked.
 
+## v0.1.0 · 30 Nov 2026 · First tagged release
+Everything below this line, plus the groundwork that makes the repository easy to trust and contribute to. Versions follow [semantic versioning](https://semver.org/): until 1.0, a minor version may change behaviour.
+- **Landing and explore pages.** The landing page leads from the hero into a house that builds itself as you scroll, with the money that matters at each stage. The explore page asks who you want to be (field officer, reviewer or family) and opens the demo on that person's screen.
+- **Open-source groundwork.** Contributing guide, code of conduct, security policy, support page, citation file, roadmap, issue forms, pull request template, CODEOWNERS, `.editorconfig` and `.gitattributes`.
+- **Docs.** An API reference for all 78 routes with who may call each, plus development, testing and benchmark guides and three new decision records (photo checks, one language at a time, the in-browser demo). The README follows a twelve-part order with live CI and security badges.
+- **Security automation.** Every push and every Monday: CodeQL for Python and TypeScript, pip-audit and npm audit. Dependabot proposes grouped minor and patch updates.
+- **Fixed.** Vite upgraded from 5.4.14 to 6.4.6 for a high-severity advisory (GHSA-67mh-4wv8-2f99); npm audit reports no vulnerabilities. The script that regenerates the API route fixture is now in the repository.
+- Checked by: 139 backend tests, ruff, mypy, ESLint, the style lint, rule-pack sync, the build, CodeQL and both audits passing on `main`, and every page opened in English and Kannada.
+
 ## One language at a time · 30 Nov 2026 · Kannada means Kannada, English means English
 - Choosing **ಕನ್ನಡ** now turns every screen into Kannada: page text, buttons, statuses, stage names (ತಳಪಾಯ, ಲಿಂಟಲ್‌ವರೆಗೆ ಗೋಡೆ…), roles, toasts and confirm dialogs, screen-reader labels, map controls, the tour and its illustrations. Numbers, money, dates and distances use Kannada digits (₹೧,೨೦,೦೦೦; ೨೫ ಮೀ). Choosing **English** shows English only; the one Kannada line left is the landing page's tagline, ಮನೆಗೆ ದಾರಿ, ಬದುಕಿಗೆ ಭರವಸೆ.
 - Places that stacked both languages now show one: the agent's answers, approval summaries, the flight recorder's phases and messages, the voice conversation's transcript (the audio stays Kannada), and both family pages. The family's progress and approval pages have the ಕನ್ನಡ / English switch and start in Kannada on a phone that has not chosen yet.

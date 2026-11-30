@@ -66,7 +66,7 @@ npm run sync:rules     # copy them over after changing a rule pack
 
 ## Common changes
 
-**A rule or an amount.** Edit the pack in `backend/app/engine/rules/`, give the clause an ID, an official source and an effective date, then run `make rules-lint`, `cd frontend && npm run sync:rules`, and the tests. See [ADR 0001](adr/0001-rules-as-code.md).
+**A rule or an amount.** Edit the pack in `backend/app/engine/rules_data/`, give the clause an ID, an official source and an effective date, then run `make rules-lint`, `cd frontend && npm run sync:rules`, and the tests. See [ADR 0001](adr/0001-rules-as-code.md).
 
 **An API route.** Add it to the right router in `backend/app/api/`, protect it with `Admin`, `Operator` or `Authenticated`, add tests, then run `python backend/scripts/dump_routes.py` so the route fixture matches. Update [API.md](API.md).
 

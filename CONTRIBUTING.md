@@ -6,7 +6,7 @@ Thank you for helping. Mane Maarga handles records about families and public mon
 
 - **No real people's data.** Never commit, paste into an issue, or attach a real family's name, phone number, Aadhaar number, land record or photo. Use the synthetic families in `scripts/seed_demo.py` and the in-browser demo.
 - **Code decides, the model explains.** Eligibility, money and approvals live in code and rule packs, with a cited source. A change that lets a model decide any of these will not be merged.
-- **Every rule has a source.** A new or changed rule in `backend/app/engine/rules/` needs a clause ID, the official source and its date. `make rules-lint` checks this.
+- **Every rule has a source.** A new or changed rule in `backend/app/engine/rules_data/` needs a clause ID, the official source and its date. `make rules-lint` checks this.
 - **Both languages, always.** Every string a person sees needs English and Kannada. In the frontend, write `tr('English', 'ಕನ್ನಡ')`; `npm run lint:style` fails on missing Kannada.
 
 ## Set up
@@ -39,7 +39,7 @@ cd frontend && npm run lint:style && npm run check:rules
 ```
 
 - Add or update tests for behaviour you change. Money, eligibility and approval code needs a test for the failure case, not only the happy path.
-- If you add an API route, regenerate `backend/tests/fixtures/routes_v1.txt` and say why in the pull request.
+- If you add, remove or rename an API route, run `python backend/scripts/dump_routes.py` to update the route fixture, and say why in the pull request.
 - If you change a database model, add an Alembic migration.
 - Add a line to `CHANGELOG.md` for anything a user would notice.
 - For a decision that is hard to reverse (a new dependency, a storage change, a new external service), add a short record in `docs/adr/`.

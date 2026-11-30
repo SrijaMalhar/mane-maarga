@@ -1,24 +1,28 @@
 <div align="center">
 
-<img src="docs/assets/mascot.svg" width="88" alt="The Mane Maarga mascot: a small tiled-roof house with a green door and a sprout on its ridge" />
+<img src="docs/assets/mascot.svg" width="96" alt="The Mane Maarga mascot: a small tiled-roof house with a green door and a sprout on its ridge" />
 
 # Mane Maarga · ಮನೆ ಮಾರ್ಗ
 
-**A case file for rural housing in Karnataka, from the first visit to the keys.**
+### The case file for rural housing in Karnataka, from the first visit to the keys.
 
-<img src="docs/assets/tagline.svg" width="760" alt="ಮನೆಗೆ ದಾರಿ, ಬದುಕಿಗೆ ಭರವಸೆ — The path to a home. Hope for a better life." />
+<img src="docs/assets/tagline.svg" width="720" alt="ಮನೆಗೆ ದಾರಿ, ಬದುಕಿಗೆ ಭರವಸೆ — The path to a home. Hope for a better life." />
 
 <p>
 <a href="https://github.com/SrijaMalhar/mane-maarga/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/SrijaMalhar/mane-maarga/actions/workflows/ci.yml/badge.svg?branch=main" /></a>
 <a href="https://github.com/SrijaMalhar/mane-maarga/actions/workflows/security.yml"><img alt="Security" src="https://github.com/SrijaMalhar/mane-maarga/actions/workflows/security.yml/badge.svg?branch=main" /></a>
 <a href="https://github.com/SrijaMalhar/mane-maarga/releases"><img alt="Release" src="https://img.shields.io/github/v/tag/SrijaMalhar/mane-maarga?label=release&style=flat-square&color=1F3D2F" /></a>
 <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/SrijaMalhar/mane-maarga?style=flat-square&color=C9A03A" /></a>
-<img alt="Python 3.12" src="https://img.shields.io/badge/Python-3.12-B5573A?style=flat-square&logo=python&logoColor=F6F1E7" />
-<img alt="Node 20" src="https://img.shields.io/badge/Node-20-1F3D2F?style=flat-square&logo=nodedotjs&logoColor=F6F1E7" />
-<img alt="Languages: Kannada and English" src="https://img.shields.io/badge/UI-ಕನ್ನಡ_·_English-4A3426?style=flat-square" />
+<img alt="Interface: Kannada and English" src="https://img.shields.io/badge/interface-ಕನ್ನಡ_·_English-4A3426?style=flat-square" />
 </p>
 
-[Live preview](https://mane-maarga.vercel.app) · [Getting started](#07--getting-started) · [API](docs/API.md) · [Roadmap](ROADMAP.md)
+**[Live preview](https://mane-maarga.vercel.app)** · [Getting started](#07--getting-started) · [API reference](docs/API.md) · [Architecture](ARCHITECTURE.md) · [Roadmap](ROADMAP.md)
+
+<br />
+
+| 17 | 6 | 11 | 78 | 139 | 0 |
+|:---:|:---:|:---:|:---:|:---:|:---:|
+| **cited rule clauses**<br /><sub>every rupee has a source</sub> | **gated actions**<br /><sub>wait for the family's yes</sub> | **typed agent tools**<br /><sub>the model picks, code runs</sub> | **API routes**<br /><sub>each with who may call it</sub> | **backend tests**<br /><sub>many try to break a safeguard</sub> | **known vulnerabilities**<br /><sub>audited on every push</sub> |
 
 </div>
 
@@ -26,20 +30,45 @@
 
 ## Contents
 
-01 [What is this?](#01--what-is-this) · 02 [Why we built it](#02--why-we-built-it) · 03 [See it in action](#03--see-it-in-action) · 04 [Key capabilities](#04--key-capabilities) · 05 [How it works](#05--how-it-works) · 06 [Technology stack](#06--technology-stack) · 07 [Getting started](#07--getting-started) · 08 [Engineering decisions](#08--engineering-decisions) · 09 [Testing and benchmarks](#09--testing-and-benchmarks) · 10 [Security and privacy](#10--security-and-privacy) · 11 [Limitations and roadmap](#11--limitations-and-roadmap) · 12 [Contributing and license](#12--contributing-and-license)
+| | | |
+|---|---|---|
+| 01 [What is this?](#01--what-is-this) | 05 [How it works](#05--how-it-works) | 09 [Testing and benchmarks](#09--testing-and-benchmarks) |
+| 02 [Why we built it](#02--why-we-built-it) | 06 [Technology stack](#06--technology-stack) | 10 [Security and privacy](#10--security-and-privacy) |
+| 03 [See it in action](#03--see-it-in-action) | 07 [Getting started](#07--getting-started) | 11 [Limitations and roadmap](#11--limitations-and-roadmap) |
+| 04 [Key capabilities](#04--key-capabilities) | 08 [Engineering decisions](#08--engineering-decisions) | 12 [Contributing and license](#12--contributing-and-license) |
 
 ## 01 — What is this?
 
-Mane Maarga helps case workers take rural families in Karnataka from their first PMAY-G housing record to their front door. It keeps documents, money and construction stages in one record that anyone can check, works fully in Kannada or fully in English, and never lets software decide what a person should: every payment, loan and submission waits for the family's own yes.
+Mane Maarga is a case-management platform for **PMAY-G**, India's rural housing scheme, built for Karnataka. It follows one family from the first home visit to the day the keys are handed over, and keeps everything that happens in between (documents, money, construction stages, decisions) in a single record that anyone can check.
 
-- **Try it:** open [mane-maarga.vercel.app](https://mane-maarga.vercel.app), choose **Access the platform**, then step in as a **field officer**, a **reviewer** or the **family**. Or follow one family through the guided tour. The demo runs entirely in your browser; nothing leaves the tab.
-- **What's real:** Karnataka's PMAY-G figures (Lok Sabha and PIB), the scheme rules (17 cited clauses), the taluks and villages, and the site photos (real village houses, CC BY 2.0). The families are invented, because real beneficiaries' records are private.
+It is built around one principle: **software assists, people decide.** Amounts and eligibility come from cited government rules run in code, not from a model's guess. Payments, loans and submissions wait for the family's own one-time code on their own phone. Every site photo, document check and agent step is recorded so it can be audited later.
+
+### Who it is for
+
+| | Their job | What Mane Maarga gives them |
+|---|---|---|
+| **Field officer** | Visits the family, records the household, photographs each stage | Kannada voice intake, a plot map with DIGIPIN, site-visit routes, photo upload with location checks |
+| **Reviewer** | Checks papers and photos before money is released | Field-by-field document comparison in red pen, photo warnings with evidence, a written reason to overrule them |
+| **Family** | Owns the house and every decision about it | A no-login page to watch the house go up, and the final say on any loan or payment, in Kannada |
+| **Administrator** | Runs the office | Roles, an audit trail, case-status approvals, and a flight recorder for every agent run |
+
+### Try it in a minute
+
+Open **[mane-maarga.vercel.app](https://mane-maarga.vercel.app)**, choose **Access the platform**, and step in as a field officer, a reviewer or the family; or follow one family through the nine-step guided tour. The demo runs entirely in your browser with nine invented families, Karnataka's real figures, the real rule pack and real taluks and villages. Nothing you type leaves the tab.
 
 ## 02 — Why we built it
 
-As on 7 Aug 2025, Karnataka had sanctioned 5,20,862 PMAY-G houses and completed 1,58,520 of them: **30.4%, against 73.4% across India**. That leaves **3,62,342 sanctioned houses not yet finished** ([Lok Sabha Q. 3722](https://eparlib.sansad.in/bitstream/123456789/2995468/1/AU3722_13vkmB.pdf)). A sanction is not a home.
+As on 7 Aug 2025, Karnataka had sanctioned **5,20,862** PMAY-G houses and completed **1,58,520**: **30.4%, against 73.4% across India.** That leaves **3,62,342 sanctioned houses not yet finished** ([Lok Sabha Unstarred Question 3722](https://eparlib.sansad.in/bitstream/123456789/2995468/1/AU3722_13vkmB.pdf)). A sanction is not a home.
 
-Under PMAY-G, a family in the plains receives ₹1.20 lakh, released in instalments after each construction stage is verified. The bills come due before the instalment arrives, and that timing gap is where families stall. Mane Maarga shows the gap stage by stage, keeps confirmed, proposed and estimated money apart so nothing is counted twice, and takes every rule and rupee from a dated, cited rule pack. [PROBLEM.md](PROBLEM.md) maps each part of the problem to its evidence and the feature that answers it.
+Houses stall in the same three places, and each has a specific answer in the product:
+
+| Where houses stall | What actually happens | How Mane Maarga answers it |
+|---|---|---|
+| **Papers that do not match** | The land record names one village, the case file another, and nobody notices until a payment is refused months later. | Documents are read on upload and compared with the case field by field; every mismatch is marked for a reviewer to decide. |
+| **Money that arrives after the work** | A family in the plains receives ₹1,20,000, but in instalments released *after* each stage is verified. The plinth must be paid for before any money arrives. | The money ladder shows the cash needed before each instalment, apart from the gap the scheme never covers, with a 30% repayment cap on any loan. |
+| **Forms a family cannot read** | Decisions about their own house are written in English, for an office, and signed on someone's word. | The whole product works in Kannada, numerals included; loans and payments are explained in plain Kannada and need the family's own code. |
+
+Every figure and rule above comes from a dated, cited source. [PROBLEM.md](PROBLEM.md) maps each part of the problem to its evidence and to the feature that answers it.
 
 ## 03 — See it in action
 
@@ -61,20 +90,29 @@ Under PMAY-G, a family in the plains receives ₹1.20 lakh, released in instalme
 
 ## 04 — Key capabilities
 
-| | What it does | Where to see it |
-|---|---|---|
-| **Money ladder** | Shows the cash a family must find before each instalment arrives, kept apart from the gap no scheme covers. | Financial planning |
-| **Rules with receipts** | Every amount and eligibility rule has a clause ID, Kannada and English text, and its government source. Missing facts give "needs information", never a guess. | Every amount in the app |
-| **The family says yes** | Payments, loans, submissions and document sharing wait for the family's one-time code, on a Kannada page that says what, how much and to whom. | Case file → Approvals |
-| **Site photo checks** | Each stage is proven by a site photo, checked against the family's plot pin (GPS), its capture time, and every other photo on file. A person decides; accepting a flagged photo needs a written reason. | Construction |
-| **Flight recorder** | Every agent step is sealed into a SHA-256 chain, so an edited record is caught at the exact step. Replay runs the reads again to show whether the advice still holds. | Flight recorder |
-| **No invented numbers** | The assistant picks tools; code does the arithmetic. An answer with a rupee figure it cannot trace is withheld. | Intelligence → Run the agent |
-| **Fully in Kannada, or fully in English** | One switch changes every screen: labels, statuses, stage names, toasts, screen-reader labels, and numbers in Kannada digits (೧೨,೩೪೫). English mode shows no Kannada except the landing page's tagline. The family's pages start in Kannada. | The ಕನ್ನಡ / English switch, top right |
-| **A Kannada voice** | Intake questions in everyday spoken Kannada, recorded in a warm human voice; families can answer by talking. | Intelligence, landing page |
-| **Red-pen document checks** | Land records are compared with the case field by field; a reviewer decides on every mismatch. | Verification |
-| **The family watches it go up** | A no-login page that opens in Kannada (with a switch to English), opened from a QR code, SMS or WhatsApp: a real photo of their own house as it stands today, what is happening now, each stage with its accepted photos, then and now. It refreshes itself, says what is new since the family last looked, and works offline with the last copy. Only verified work, never money or documents. | Construction → For the family |
-| **The plot, exactly** | A satellite map of the plot with India Post's DIGIPIN for its 4 m square, the survey number from the land record, and every site photo where it was taken. | Construction → the map |
-| **Site visits** | Every pinned plot on one map with what it needs today, and the shortest order to visit them (exact up to 12 plots), handed to Google Maps by two-wheeler. | Construction → Site visits |
+### For the family
+
+- **The family says yes.** Payments, loans, instalment requests, portal submissions and document sharing wait for a one-time code on the family's phone, on a page that says in Kannada what, how much and to whom. Staff cannot approve on their behalf.
+- **They watch it go up.** A no-login page, opened from a QR code, SMS or WhatsApp, shows a real photo of their house as it stands today, what is happening now and what is new since they last looked. It works offline with the last copy and never shows money, documents or phone numbers.
+- **Fully in Kannada.** One switch turns every screen into Kannada: labels, statuses, stage names, messages, screen-reader labels and numerals (₹೧,೨೦,೦೦೦). The family's pages start in Kannada.
+
+### For field officers
+
+- **A conversation, not a form.** Eight intake questions in everyday spoken Kannada, in a recorded human voice; families can answer by talking, through Bhashini speech recognition.
+- **The plot, exactly.** A satellite map with India Post's **DIGIPIN** for the plot's 4 m square, the survey number from the land record, and every site photo shown where it was taken.
+- **The day's route.** Every pinned plot with what it needs today, and the shortest order to visit them (exact for up to 12 plots), handed to Google Maps.
+
+### For reviewers
+
+- **Red-pen document checks.** Land records and sanction orders are read (pypdf and Tesseract, English and Kannada) and compared with the case field by field. A person verifies, rejects or asks for a correction.
+- **Site photos that prove the stage.** Each photo is checked for **where** (GPS against the plot pin), **when** (capture time against upload) and **whether it was used before** (a fingerprint compared with every photo on file). The checks warn; accepting a flagged photo needs a written reason.
+
+### For administrators and auditors
+
+- **Rules with receipts.** 17 clauses in a dated Karnataka rule pack, each with an ID, English and Kannada text and its government source. A missing fact gives *needs information*, never a guess.
+- **No invented numbers.** An agent picks from 11 typed tools; code does the arithmetic. A citation guard withholds any answer with a rupee figure or clause it cannot trace.
+- **The flight recorder.** Every agent step is sealed into a SHA-256 chain, so an edited record is caught at the exact step; replay re-runs the reads to show whether the advice still holds today.
+- **Accountability.** Admin, operator and viewer roles enforced on the server, an audit trail of every sensitive action, rate-limited sign-in, and consent that can be withdrawn.
 
 <details>
 <summary><b>Everything that works today, area by area</b></summary>
@@ -100,13 +138,64 @@ Under PMAY-G, a family in the plains receives ₹1.20 lakh, released in instalme
 
 ## 05 — How it works
 
+### Architecture
+
 ```mermaid
 flowchart LR
-    A[Intake<br/>ನೋಂದಣಿ] --> B[Verification<br/>ಪರಿಶೀಲನೆ]
-    B --> C[Housing planning<br/>ಮನೆ ಯೋಜನೆ]
-    C --> D[Financial assistance<br/>ಹಣಕಾಸು ನೆರವು]
-    D --> E[Construction<br/>ನಿರ್ಮಾಣ]
-    E --> F[Home completed<br/>ಮನೆ ಪೂರ್ಣ]
+    subgraph Client["Browser"]
+        UI["React + TypeScript<br/>Kannada / English"]
+        DEMO["In-browser demo API<br/>(hosted preview)"]
+    end
+    subgraph Server["FastAPI"]
+        API["REST API<br/>78 routes · JWT · roles"]
+        ENG["Rules engine<br/>rule packs · ladder · 30% cap"]
+        RT["Agent runtime<br/>11 tools · citation guard"]
+        GATE["Approval gate<br/>one executor"]
+        DOC["Document AI<br/>pypdf · Tesseract"]
+        PH["Photo checks<br/>where · when · reused"]
+    end
+    UI -- "REST" --> API
+    UI -. "no API found" .-> DEMO
+    API --> ENG & DOC & PH
+    API --> RT
+    RT -- "one JSON decision per turn" --> LLM["Lyzr or scripted mock"]
+    RT --> ENG
+    RT -- "request only" --> GATE
+    GATE -- "family's code or admin" --> OUT["Simulated outbox<br/>SMS · payment · portal"]
+    API --> DB[("PostgreSQL<br/>19 tables")]
+    API --> VOICE["Bhashini<br/>speech"]
+```
+
+The engine (`backend/app/engine`) is pure Python with no I/O. It reads dated rule packs at `rules_data/<STATE>/<scheme>/<year>.json`, so a change in the scheme's rules is a data change with a source citation, not a code change. The model never computes money or eligibility: it picks a tool, the server runs it, and the guard checks the answer. More in [ARCHITECTURE.md](ARCHITECTURE.md).
+
+### A loan, from request to execution
+
+The most important path in the system: nothing that moves money can run without the family.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant O as Officer or agent
+    participant API as API
+    participant G as Approval gate
+    participant F as Family's phone
+    participant X as Executor
+    O->>API: request accept_loan for ₹70,000
+    API->>G: create a pending approval (payload hash, Kannada summary)
+    G-->>F: SMS link (simulated outbox)
+    F->>G: opens the page, reads it in Kannada, asks for a code
+    G-->>F: one-time code (stored as an HMAC, 5 minutes, 3 tries)
+    F->>G: enters the code and agrees
+    G->>X: approved
+    X->>X: re-hash the payload, check expiry, run exactly once
+    X-->>API: executed and written to the audit trail
+```
+
+### How a family moves through it
+
+```mermaid
+flowchart LR
+    A[Intake] --> B[Verification] --> C[Housing planning] --> D[Financial assistance] --> E[Construction] --> F[Home completed]
     style A fill:#F6F1E7,stroke:#857D71,color:#23221F
     style B fill:#E3EBDF,stroke:#2E5641,color:#1F3D2F
     style C fill:#F4E9C6,stroke:#C9A03A,color:#4A3426
@@ -115,43 +204,68 @@ flowchart LR
     style F fill:#1F3D2F,stroke:#1F3D2F,color:#F6F1E7
 ```
 
-**Intake** records the household, with consent. **Verification** checks land and identity documents against the case. **Planning** settles the design and the estimate. **Financial assistance** keeps scheme money, savings, wages and loans apart. **Construction** tracks each stage with evidence. The case file won't move a family forward until consent is recorded, and every stage change is written to the audit trail.
+**Intake** records the household, with consent. **Verification** checks land and identity documents against the case. **Planning** settles the design and the estimate. **Financial assistance** keeps scheme money, savings, wages and loans apart. **Construction** tracks each stage with photo evidence. A case cannot move forward until consent is recorded, and every step is written to the audit trail.
+
+### Data model
 
 ```mermaid
-flowchart LR
-    UI["React + TS<br/>Kannada / English"] -- "REST · JWT" --> API["FastAPI<br/>cases · documents · audit"]
-    API --> ENG["Engine<br/>rule packs · ladder · 30% cap"]
-    API --> RT["Agent runtime<br/>tools · citation guard"]
-    RT -- "one JSON decision per turn" --> LLM["Mock script or Lyzr"]
-    RT --> ENG
-    RT --> GATE["Approval requests<br/>(admin decides)"]
-    API --> DB[("PostgreSQL")]
-    API --> OCR["pypdf + Tesseract"]
+erDiagram
+    CASE ||--o{ CONSENT_RECORD : "consent, scope and version"
+    CASE ||--o{ CASE_DOCUMENT : has
+    CASE_DOCUMENT ||--o| DOCUMENT_EXTRACTION : "read into"
+    CASE ||--o{ FUNDING_SOURCE : "proposed, confirmed, received"
+    CASE ||--o{ CONSTRUCTION_STAGE : "built in"
+    CONSTRUCTION_STAGE ||--o{ CONSTRUCTION_EVIDENCE : "proven by photos"
+    CASE ||--o{ APPROVAL_REQUEST : "gated actions"
+    APPROVAL_REQUEST ||--o{ APPROVAL_OTP : "family's code"
+    APPROVAL_REQUEST ||--o{ OUTBOX_MESSAGE : "leaves the system"
+    CASE ||--o{ AGENT_RUN : "assistant runs"
+    AGENT_RUN ||--o{ AGENT_STEP : "sealed steps"
+    CASE ||--o{ PROGRESS_LINK : "family's page"
 ```
 
-The engine (`backend/app/engine`) is pure Python with no I/O. It reads dated rule packs at `rules_data/<STATE>/<scheme>/<year>.json`, so a change in scheme rules is a data change with a source citation, not a code change. The model never computes money or eligibility: it picks a tool, the server runs it, and the guard checks the answer. Details: [ARCHITECTURE.md](ARCHITECTURE.md) and the [ADRs](docs/adr/).
+Plus users, the audit log, intake sessions, budget plans, recovery tasks and evaluation runs: 19 tables across 8 Alembic migrations.
 
 ## 06 — Technology stack
 
-| Layer | Choices |
-|---|---|
-| Frontend | React 18, TypeScript 5.7 (strict), Vite 6, Leaflet; self-hosted Anek and Tiro Kannada fonts |
-| Backend | FastAPI, Pydantic 2, SQLAlchemy 2, Alembic; pure-Python rules engine with no I/O |
-| Data | PostgreSQL 16 (SQLite for tests and quick local runs); dated JSON rule packs per state, scheme and year |
-| Documents | pypdf, Tesseract (English and Kannada), Poppler |
-| Language and voice | Bhashini speech recognition and synthesis; intake prompts recorded with Indic Parler-TTS (AI4Bharat) |
-| Agents | A typed tool layer and PLAN → ACT → CHECK loop; Lyzr Agent Studio or a scripted mock with no key |
-| Infrastructure | Docker Compose (dev and prod), Vercel for the preview, GitHub Actions for CI, security scans and Dependabot |
-| Quality | pytest, ruff, mypy, ESLint, a style lint for Kannada coverage, CodeQL, pip-audit, npm audit |
+| Layer | Technology | Why this choice |
+|---|---|---|
+| **Interface** | <img alt="React 18" src="https://img.shields.io/badge/React_18-1F3D2F?style=for-the-badge&logo=react&logoColor=white" /> <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-1F3D2F?style=for-the-badge&logo=typescript&logoColor=white" /> <img alt="Vite 6" src="https://img.shields.io/badge/Vite_6-1F3D2F?style=for-the-badge&logo=vite&logoColor=white" /> | Strict TypeScript across the whole app; Vite builds it into a static site that can be hosted anywhere. |
+| **Maps and media** | <img alt="Leaflet" src="https://img.shields.io/badge/Leaflet-2E5641?style=for-the-badge&logo=leaflet&logoColor=white" /> <img alt="OpenStreetMap" src="https://img.shields.io/badge/OpenStreetMap-2E5641?style=for-the-badge&logo=openstreetmap&logoColor=white" /> <img alt="Lucide" src="https://img.shields.io/badge/Lucide-2E5641?style=for-the-badge&logo=lucide&logoColor=white" /> | Open map tiles and an open map library, with no per-view fees; DIGIPIN is computed in the browser. |
+| **API** | <img alt="Python 3.12" src="https://img.shields.io/badge/Python_3.12-B5573A?style=for-the-badge&logo=python&logoColor=white" /> <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-B5573A?style=for-the-badge&logo=fastapi&logoColor=white" /> <img alt="Pydantic 2" src="https://img.shields.io/badge/Pydantic_2-B5573A?style=for-the-badge&logo=pydantic&logoColor=white" /> | Typed request and response models generate the OpenAPI schema that the frontend and the agent tools both rely on. |
+| **Data** | <img alt="PostgreSQL 16" src="https://img.shields.io/badge/PostgreSQL_16-4A3426?style=for-the-badge&logo=postgresql&logoColor=white" /> <img alt="SQLAlchemy 2" src="https://img.shields.io/badge/SQLAlchemy_2-4A3426?style=for-the-badge&logo=sqlalchemy&logoColor=white" /> <img alt="SQLite" src="https://img.shields.io/badge/SQLite-4A3426?style=for-the-badge&logo=sqlite&logoColor=white" /> | PostgreSQL in production and SQLite for fast tests; schema changes go through Alembic migrations (8 so far). |
+| **Rules engine** | <img alt="Rules as code" src="https://img.shields.io/badge/Rules_as_code-8E3F27?style=for-the-badge&logo=json&logoColor=white" /> <img alt="JSON Schema" src="https://img.shields.io/badge/JSON_Schema-8E3F27?style=for-the-badge&logo=json&logoColor=white" /> | Dated, cited rule packs per state, scheme and year, validated against a schema in CI; evaluated by pure Python with no I/O. |
+| **Documents** | <img alt="Tesseract OCR" src="https://img.shields.io/badge/Tesseract_OCR-6B5D4F?style=for-the-badge" /> <img alt="pypdf" src="https://img.shields.io/badge/pypdf-6B5D4F?style=for-the-badge" /> | Runs on the server, so land records never go to a third party; reads English and Kannada. |
+| **Voice and AI** | <img alt="Bhashini" src="https://img.shields.io/badge/Bhashini-C9A03A?style=for-the-badge" /> <img alt="AI4Bharat Indic TTS" src="https://img.shields.io/badge/AI4Bharat_Indic_TTS-C9A03A?style=for-the-badge" /> <img alt="Lyzr Agent Studio" src="https://img.shields.io/badge/Lyzr_Agent_Studio-C9A03A?style=for-the-badge" /> | Government Indian-language speech for Kannada voice intake; the agent's model is swappable and optional. |
+| **Delivery** | <img alt="Docker" src="https://img.shields.io/badge/Docker-1F3D2F?style=for-the-badge&logo=docker&logoColor=white" /> <img alt="Vercel" src="https://img.shields.io/badge/Vercel-1F3D2F?style=for-the-badge&logo=vercel&logoColor=white" /> <img alt="GitHub Actions" src="https://img.shields.io/badge/GitHub_Actions-1F3D2F?style=for-the-badge&logo=githubactions&logoColor=white" /> | One Compose file for development and one for production; the preview is a static site with an in-browser demo. |
+| **Quality and security** | <img alt="pytest" src="https://img.shields.io/badge/pytest-2E5641?style=for-the-badge&logo=pytest&logoColor=white" /> <img alt="Ruff" src="https://img.shields.io/badge/Ruff-2E5641?style=for-the-badge&logo=ruff&logoColor=white" /> <img alt="mypy" src="https://img.shields.io/badge/mypy-2E5641?style=for-the-badge&logo=python&logoColor=white" /> <img alt="ESLint" src="https://img.shields.io/badge/ESLint-2E5641?style=for-the-badge&logo=eslint&logoColor=white" /> <img alt="CodeQL" src="https://img.shields.io/badge/CodeQL-2E5641?style=for-the-badge&logo=github&logoColor=white" /> <img alt="Dependabot" src="https://img.shields.io/badge/Dependabot-2E5641?style=for-the-badge&logo=dependabot&logoColor=white" /> | 139 tests, strict linting and typing, code scanning and dependency audits on every push. |
+
+Every dependency is pinned or ranged in `frontend/package.json` and `backend/requirements.txt`, audited on every push, and kept current by Dependabot with grouped minor and patch updates.
 
 ## 07 — Getting started
 
-**You'll need:** Docker with Compose, and Git. (Just want to look? `cd frontend && npm install && npm run dev` runs the in-browser demo with Node 20 alone.)
+### Prerequisites
+
+| To | You need |
+|---|---|
+| Try the in-browser demo locally | Node 20 |
+| Run the full stack | Docker with Compose, and Git |
+| Work on the backend without Docker | Python 3.12; Tesseract with Kannada data for scanned documents |
+
+### Option A — the demo, with nothing but Node
+
+```bash
+git clone https://github.com/SrijaMalhar/mane-maarga.git
+cd mane-maarga/frontend
+npm install && npm run dev        # http://localhost:5173 → Access the platform → step in
+```
+
+### Option B — the full stack
 
 ```bash
 git clone https://github.com/SrijaMalhar/mane-maarga.git
 cd mane-maarga
-cp .env.example .env        # optional for local development; edit values before any deployment
+cp .env.example .env              # optional for local development; edit values before any deployment
 docker compose up --build
 ```
 
@@ -160,12 +274,25 @@ docker compose up --build
 | Web app | http://localhost:5173 |
 | API | http://localhost:8000 |
 | API docs (Swagger) | http://localhost:8000/docs |
+| Health and readiness | http://localhost:8000/health · http://localhost:8000/ready |
 
 On first launch, the app asks you to create the administrator account. To fill an **empty** workspace with synthetic families:
 
 ```bash
 python3 scripts/seed_demo.py --username demo_admin --password 'choose-a-long-password'
 ```
+
+To stop: `docker compose down`. Data stays in Docker volumes; `docker compose down -v` **permanently deletes all records**.
+
+### Everyday commands
+
+| Command | What it does |
+|---|---|
+| `make test` | backend tests, then the frontend type check and build |
+| `make lint` | ruff, ruff format check and mypy; ESLint |
+| `make rules-lint` | validates every rule pack: schema, sources, dates, Kannada text |
+| `make eval` | runs MaargaDocBench |
+| `make demo` | prints agent traces (happy path, recovery, blocked) with no API key |
 
 <details>
 <summary><b>Environment variables</b></summary>
@@ -181,11 +308,8 @@ python3 scripts/seed_demo.py --username demo_admin --password 'choose-a-long-pas
 | `MANE_MAARGA_LYZR_API_KEY`, `MANE_MAARGA_LYZR_AGENT_ID` | Lyzr Agent Studio credentials, used only when the provider is `lyzr`. |
 | `MANE_MAARGA_SERVICE_TOKEN` | Opens `/api/tools/*` to machine callers; unset keeps them closed. |
 | `MANE_MAARGA_BHASHINI_USER_ID`, `MANE_MAARGA_BHASHINI_API_KEY` | Bhashini speech for Kannada voice intake. On Vercel, set `BHASHINI_USER_ID` and `BHASHINI_API_KEY` to turn it on in the live demo. See [docs/voice.md](docs/voice.md). |
+
 </details>
-
-To stop: `docker compose down`. Data stays in Docker volumes; `docker compose down -v` **permanently deletes all records**.
-
-More: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) (running without Docker, common changes), [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md), [docs/OPERATIONS.md](docs/OPERATIONS.md).
 
 <details>
 <summary><b>Project structure</b></summary>
@@ -218,51 +342,109 @@ mane-maarga/
 ├── docker-compose.yml
 └── docker-compose.prod.yml
 ```
+
 </details>
+
+Running without Docker, and how to make common changes safely: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md). Deploying: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) and [docs/OPERATIONS.md](docs/OPERATIONS.md).
 
 ## 08 — Engineering decisions
 
-Each decision is recorded with its context, the alternatives and the trade-offs in [`docs/adr/`](docs/adr/):
+Each decision is recorded with its context, the alternatives considered and the trade-offs, in [`docs/adr/`](docs/adr/).
 
-| | Decision | Why |
-|---|---|---|
-| [0001](docs/adr/0001-rules-as-code.md) | Rules as code, in dated and cited rule packs | Every rupee and verdict must trace to a government source; a rule change is a data change |
-| [0002](docs/adr/0002-agent-runtime.md) | The model picks tools; code does the arithmetic | A model cannot be trusted to compute money or eligibility |
-| [0003](docs/adr/0003-approval-gate.md) | A server-side approval gate with one executor | A prompt saying "ask first" can be bypassed; a gate in code cannot |
-| [0004](docs/adr/0004-site-photo-checks.md) | Site-photo checks warn, a person decides | Catch reused or distant photos without punishing a phone with location off |
-| [0005](docs/adr/0005-one-language-at-a-time.md) | One language at a time, Kannada all the way down | Families should be able to use the whole product in Kannada |
-| [0006](docs/adr/0006-in-browser-demo.md) | The hosted demo runs in the browser | One click to try, no running costs, and no real data on a server |
+| ADR | Decision | Why | Trade-off accepted |
+|---|---|---|---|
+| [0001](docs/adr/0001-rules-as-code.md) | Rules as code, in dated and cited packs | Every rupee and verdict must trace to a government source | Rules need a schema and a lint step, not just code |
+| [0002](docs/adr/0002-agent-runtime.md) | The model picks tools; code does the arithmetic | A model cannot be trusted with money or eligibility | More steps than a single prompt, and stricter answers |
+| [0003](docs/adr/0003-approval-gate.md) | A server-side approval gate with one executor | A prompt that says "ask first" can be bypassed; a gate in code cannot | Every gated action needs a policy entry and an executor path |
+| [0004](docs/adr/0004-site-photo-checks.md) | Photo checks warn; a person decides | Catch reused or distant photos without punishing a phone with location off | Reviewers still have to look, with the evidence in front of them |
+| [0005](docs/adr/0005-one-language-at-a-time.md) | One language at a time, Kannada all the way down | Families should be able to use the whole product in Kannada | Every new string needs a Kannada version before it can merge |
+| [0006](docs/adr/0006-in-browser-demo.md) | The hosted demo runs in the browser | One click to try, no running costs, no real data on a server | The mock must be kept in step with the API |
+
+### Implementation details worth knowing
+
+- **Money ladder.** For each stage, the cash a family must hold *before* its instalment lands is computed from the stage costs, the instalments and the family's own savings and loan, so the peak timing gap shows separately from the total gap.
+- **Photo fingerprint.** A 16 × 16 greyscale thumbnail, compared by normalised RMS distance, separates a re-sent photo (about 0.02) from the nearest different photo (about 0.13). A 64-bit perceptual hash was tried first and could not.
+- **Sealed runs.** Each agent step stores `sha256(previous seal + canonical step)` and the outcome is sealed last, so changing one stored figure breaks the chain at that exact step.
+- **Family links.** The link token is an HMAC of a stored nonce and is never stored itself; photos are re-encoded without GPS or camera data on the way out.
+- **Visit routing.** Held-Karp gives the exact shortest visit order for up to 12 plots, and 2-opt beyond that.
 
 ## 09 — Testing and benchmarks
 
-**139 backend tests** cover auth and roles, uploads and extraction, funding rules, the money ladder, affordability, every eligibility exclusion, every agent tool, the agent runtime, family links, photo checks, Bhashini speech and the approval gate (bypass, replay, tampering, expiry). Many of them deliberately try to break a safeguard. CI also runs ruff, mypy, the rule-pack lint, the benchmark, ESLint, a Kannada-coverage style lint and the frontend build on every push. Details: [docs/TESTING.md](docs/TESTING.md).
+### Tests
 
-**MaargaDocBench** is an open, synthetic benchmark for the document checks: Karnataka land records and sanction orders with planted OCR noise, missing fields, spelling variants and true mismatches, read by the real extractor.
+**139 backend tests** run on every push, alongside ruff, mypy, the rule-pack lint, the benchmark, ESLint, a style lint that fails on any user-facing text without Kannada, and the frontend build.
+
+| Area | What the tests try |
+|---|---|
+| **Approval gate** | an agent paying without approval, running an approved action twice, changing the payload after approval, expired codes, three wrong codes, self-approval |
+| **Citation guard and recorder** | an answer with an invented figure or clause; editing one stored step; changing the outcome; a replay that must never re-run a write |
+| **Money and rules** | the ladder, the 30% cap with existing loans, every eligibility rule and exclusion, no double-counting of sanctioned money |
+| **Family links** | no consent, revoked links, photos stripped of GPS, a token that is never stored, staff previews not counted as visits |
+| **API contract** | every route and method fixed in a fixture, so a route cannot appear or vanish unnoticed |
+
+Full strategy, counts by area and known gaps: [docs/TESTING.md](docs/TESTING.md).
+
+### MaargaDocBench
+
+An open, synthetic benchmark for the document checks: Karnataka land records and PMAY-G sanction orders with planted OCR noise, missing fields, spelling variants and true mismatches, read by the real extractor. The same seed always gives the same numbers.
 
 | Metric (500 documents, seed 7) | Result | Target |
-|---|---|---|
+|---|---:|---:|
 | Field F1 | **0.994** | ≥ 0.90 |
 | Mismatch recall | **1.000** | ≥ 0.90 |
 | Mismatch precision | 0.648 | — |
 | Spelling-variant false-alarm rate (lower is better) | 1.000 | — |
 
-On its first run it caught a real bug (the village on every sanction order was read as "IN"); spelling variants are the known weak spot. The rules engine answers in about 2–3 ms at p95 in-process. Hardware, method and how to reproduce: [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
+On its first run it caught a real bug: the village on every sanction order was read as "IN", because a pattern matched "GRAM" inside "GRAMIN". Fixing it took field F1 from 0.881 to 0.994. Spelling variants (*Kudur* and *Kuduru*) are the known weak spot, and the next component will be measured against them.
 
-```bash
-make test   # backend tests, then the frontend type check and build
-make eval   # MaargaDocBench
+### Performance
+
+| Endpoint (in-process, 500 calls) | p50 | p95 |
+|---|---:|---:|
+| `POST /api/engine/ladder` | 2.11 ms | 2.67 ms |
+| `POST /api/engine/affordability` | 2.29 ms | 3.31 ms |
+| `GET /api/public-data/pmayg/karnataka` | 1.38 ms | 2.12 ms |
+
+Hardware, method and how to reproduce every number: [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
+
+### Continuous integration
+
+```mermaid
+flowchart TB
+    P["push or pull request"] --> CIB & CIF & SEC
+    W["every Monday"] --> SEC
+    subgraph CIB["CI · backend"]
+        direction LR
+        B1["ruff · mypy"] --> B2["rule-pack lint"] --> B3["139 tests"] --> B4["MaargaDocBench"]
+    end
+    subgraph CIF["CI · frontend"]
+        direction LR
+        F1["ESLint · style lint"] --> F2["rule-pack sync"] --> F3["production build"]
+    end
+    subgraph SEC["Security"]
+        direction LR
+        S1["pip-audit"] --> S2["npm audit"] --> S3["CodeQL · Python and TypeScript"]
+    end
 ```
 
 ## 10 — Security and privacy
 
-Mane Maarga works with vulnerable families and public money, so the line between help and decision is part of the design:
+Mane Maarga works with vulnerable families and public money, so the line between help and decision is part of the design.
 
-- **People decide.** Agents can only create a pending approval request. Payments, loans, submissions and document sharing need the family's own one-time code, and status changes need an administrator. Tests prove that no tool changes status or money, that an agent trying to pay or submit is blocked and logged, and that an approved action runs exactly once.
-- **Extraction is unverified until a reviewer confirms it.** Extracted fields are labelled as such, mismatches are flagged, and only a person can mark a document verified.
-- **Money rules are transparent.** Proposed funding is never counted as confirmed. Existing loans are liabilities, not funding. The ladder's stage split is marked illustrative until it's checked against the PMAY-G guidelines.
-- **Suggestions carry their evidence.** Each recommended action names the documents or figures behind it and the check that produced it.
-- **The model explains; code decides.** With Lyzr connected, the model only chooses tools and writes the explanation. A citation guard withholds any answer with a figure not from a tool result or a clause that doesn't exist, and every run is stored step by step. Without keys, a labelled scripted mock runs instead.
-- **Sensitive actions are auditable,** and consent can be withdrawn at any time.
+### Threat model
+
+| Threat | Safeguard | Proven by |
+|---|---|---|
+| Money moves without the family | Gated actions can only be *requested*; one executor runs them after the family's code, once | `test_agent_cannot_pay_or_submit_without_approval` |
+| An approval is replayed or its payload changed | The payload hash is re-checked at execution, and an executed approval cannot run again | `test_tampered_payload_is_refused`, `test_happy_path_family_otp_runs_exactly_once` |
+| A model invents a figure or a rule | The citation guard withholds any answer whose numbers or clauses no tool returned | `test_invented_figure_and_clause_are_blocked` |
+| Someone quietly edits a record | Agent runs are sealed in a SHA-256 chain; the first changed step is named | `test_editing_a_stored_step_breaks_the_seal_at_that_step` |
+| Instructions hidden in an uploaded document | Document text reaches the model only as quoted, untrusted data, and is flagged | `test_injection_guard_wraps_document_text_and_flags_instructions` |
+| A reused or wrong-site photo releases money | Where, when and reuse checks; overruling needs a written reason | `test_photo_checks.py` |
+| A family's location or phone number leaks | Only the last four phone digits are stored; photos lose GPS on the family page; link tokens are never stored | `test_progress.py` |
+| The wrong person takes an action | JWT sessions; admin, operator and viewer roles checked on the server | `test_api.py` |
+
+### What is in place, and what is planned
 
 | Implemented | Planned |
 |---|---|
@@ -277,23 +459,64 @@ Mane Maarga works with vulnerable families and public money, so the line between
 
 > **Prototype status:** this has not had a production security review. Use synthetic records only.
 
-Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md). Every push runs CodeQL and dependency audits for Python and npm.
+### Responsible AI
+
+- **People decide.** Agents can only create a pending approval request; payments, loans, submissions and document sharing need the family's own code, and status changes need an administrator.
+- **Extraction is unverified until a reviewer confirms it.** Extracted fields are labelled as such, and only a person can mark a document verified.
+- **Money rules are transparent.** Proposed funding is never counted as confirmed; existing loans are liabilities, not funding; the stage split is marked illustrative until the official schedule is in the rule pack.
+- **Suggestions carry their evidence.** Each recommended action names the documents or figures behind it and the check that produced it.
+
+> **Prototype status:** no independent security review yet. Use synthetic records only. Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
 
 ## 11 — Limitations and roadmap
 
-This is a prototype. The instalment split is illustrative until Karnataka's official schedule is in the rule pack; extraction is tested on generated, typed documents rather than real Kannada scans; spelling variants are flagged every time; the live demo is a mock API in the browser; and the frontend has no automated tests yet.
+### Known limitations
 
-Next: the official instalment schedule, a Kannada-aware name matcher, Kannada OCR for real land records, frontend tests in CI, and a local voice for the intake questions. The full list, with what is done and what each step means for a family, is in [ROADMAP.md](ROADMAP.md). Changes are recorded in [CHANGELOG.md](CHANGELOG.md).
+| Limitation | Impact | Plan |
+|---|---|---|
+| The instalment split is illustrative | Per-stage ladder amounts are indicative | Cite Karnataka's official PMAY-G instalment order in the rule pack |
+| Spelling variants are always flagged | Reviewers see false alarms (precision 0.65) | A Kannada-aware name matcher, measured by MaargaDocBench |
+| Extraction is tested on generated, typed documents | Real Kannada scans will score lower | Kannada OCR, and scanned documents in MaargaDocBench v1 |
+| The live preview is a mock API in the browser | It can drift from the real API | A hosted API with invented families only |
+| No frontend unit or end-to-end tests | UI regressions are caught in review | Unit tests for the money and language layers; end-to-end runs of each role |
+| Sign-in throttling is per process | More than one API process needs shared state | Redis-backed throttling |
+
+### Roadmap
+
+| Done | Next | Later |
+|---|---|---|
+| Full Kannada and English modes, approval gate, flight recorder, photo checks, family page, security automation | Official instalment schedule, Kannada name matcher, Kannada OCR, frontend tests, a local voice for intake | District-level access, OTP sign-in for staff, encrypted storage, real SMS and payment channels, more states |
+
+The full list, with what each step means for a family: [ROADMAP.md](ROADMAP.md). Every change is recorded in [CHANGELOG.md](CHANGELOG.md).
 
 ## 12 — Contributing and license
 
-Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first: no real people's data, code decides and the model explains, every rule cited, every string in both languages. Please follow the [Code of Conduct](CODE_OF_CONDUCT.md). For help, see [SUPPORT.md](SUPPORT.md); to cite the project or the benchmark, use [CITATION.cff](CITATION.cff).
+Contributions are welcome. The short version of the rules in [CONTRIBUTING.md](CONTRIBUTING.md):
 
-Released under the [MIT License](LICENSE).
+1. **No real people's data,** ever: not in code, fixtures, issues or screenshots.
+2. **Code decides, the model explains.** Money, eligibility and approvals stay in cited rules and code.
+3. **Every rule has a source,** with a clause ID and a date; `make rules-lint` checks it.
+4. **Both languages, always.** Every string a person sees needs English and Kannada.
+
+Bugs and ideas: [open an issue](https://github.com/SrijaMalhar/mane-maarga/issues/new/choose). Security problems: [SECURITY.md](SECURITY.md). Help: [SUPPORT.md](SUPPORT.md). Please follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+### Acknowledgements
+
+- **Data:** Lok Sabha (Unstarred Question 3722, Aug 2025) and the Press Information Bureau, Ministry of Rural Development, for Karnataka's PMAY-G figures and scheme rules.
+- **Language:** [Bhashini](https://bhashini.gov.in) for Indian-language speech, and AI4Bharat's Indic Parler-TTS for the recorded Kannada prompts.
+- **Maps:** [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, Esri World Imagery, and India Post's [DIGIPIN](https://github.com/INDIAPOST-gov/digipin).
+- **Photos:** village houses in the Konkan by urbzoo, on Wikimedia Commons under [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/); they stand in for the invented families ([credits](frontend/public/demo/families/CREDITS.md)).
+- **Type and icons:** the Anek and Tiro Kannada typefaces, and Lucide icons.
+
+### Citation and license
+
+To cite Mane Maarga or MaargaDocBench, use [CITATION.cff](CITATION.cff) (GitHub's **Cite this repository** button). Released under the [MIT License](LICENSE).
 
 ---
 
 <div align="center">
+
+<img src="docs/assets/mascot.svg" width="48" alt="" />
 
 **Every family deserves a safe place to call home.**
 <br /><sub>ಪ್ರತಿಯೊಂದು ಕುಟುಂಬಕ್ಕೂ ಒಂದು ಸುರಕ್ಷಿತ ಮನೆ.</sub>

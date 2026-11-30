@@ -9,9 +9,7 @@ abstract: >-
   land and sanction documents against case files.
 type: software
 authors:
-  - given-names: Srija
-    family-names: Malhar
-    alias: SrijaMalhar
+  - alias: SrijaMalhar
 repository-code: "https://github.com/SrijaMalhar/mane-maarga"
 url: "https://mane-maarga.vercel.app"
 license: MIT

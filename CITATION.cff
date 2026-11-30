@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use Mane Maarga or MaargaDocBench in your work, please cite it as below."
+title: "Mane Maarga: a case file for rural housing assistance in Karnataka"
+abstract: >-
+  A bilingual (Kannada and English) case-management prototype for PMAY-G rural
+  housing, with cited rules-as-code, a stage-by-stage money ladder, document
+  checks, site-photo verification, a family approval gate and a sealed agent
+  flight recorder. Includes MaargaDocBench, a synthetic benchmark for checking
+  land and sanction documents against case files.
+type: software
+authors:
+  - given-names: Srija
+    family-names: Malhar
+    alias: SrijaMalhar
+repository-code: "https://github.com/SrijaMalhar/mane-maarga"
+url: "https://mane-maarga.vercel.app"
+license: MIT
+date-released: "2026-11-30"
+keywords:
+  - PMAY-G
+  - rural housing
+  - Karnataka
+  - Kannada
+  - rules as code
+  - civic technology

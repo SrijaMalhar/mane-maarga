@@ -1,0 +1,20 @@
+# Normalise line endings so diffs stay clean across Windows, macOS and Linux.
+* text=auto eol=lf
+
+# Shell scripts must stay LF even on Windows checkouts.
+*.sh text eol=lf
+
+# Binary assets: never diff or merge as text.
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.gif binary
+*.mp3 binary
+*.webm binary
+*.pdf binary
+*.woff2 binary
+
+# Generated files: collapse in GitHub diffs and leave them out of language stats.
+frontend/src/generated/** linguist-generated=true
+backend/tests/fixtures/routes_v1.txt linguist-generated=true
+notebooks/** linguist-documentation=true

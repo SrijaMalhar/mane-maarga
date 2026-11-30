@@ -1,0 +1,34 @@
+name: Feature request
+description: Suggest something that would help a family, an officer or a reviewer.
+labels: [enhancement]
+body:
+  - type: dropdown
+    id: who
+    attributes:
+      label: Who is this for?
+      multiple: true
+      options: [Family, Field officer, Reviewer, Administrator, Developer]
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does it solve?
+      description: Describe the situation, not the solution. Where does a house or a family get stuck today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Rule or source, if it involves money or eligibility
+      description: Rules in Mane Maarga must cite an official source. Link the guideline, circular or order.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered

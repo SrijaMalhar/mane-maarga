@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { Mic, Square, Send, Volume2, ClipboardCheck, ExternalLink, ShieldAlert } from 'lucide-react'
-import Mascot from '../components/Mascot'
 import AgentRunPanel from '../components/AgentRunPanel'
 import { CasePicker, Empty, Notice, PageHead, Skeleton, Tag } from '../components/ui'
 import { type AgentPlan, type RecoveryTask } from '../lib/api'
@@ -42,12 +41,14 @@ export default function Intelligence({ initialCase }: { initialCase?: number }) 
 }
 
 function CaseAnalysis({ caseId }: { caseId: number }) {
-  const { api, cases } = useApp()
+  const { api, cases, demo } = useApp()
   const c = cases.find(x => x.id === caseId)
   const [plan, setPlan] = useState<AgentPlan | null>(null)
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
   async function run() { setBusy(true); try { setPlan(await api.get<AgentPlan>(`/api/cases/${caseId}/agent-plan`)); setErr('') } catch (e) { setErr(e instanceof Error ? e.message : tr('Analysis failed', 'ವಿಶ್ಲೇಷಣೆ ವಿಫಲವಾಯಿತು')) } finally { setBusy(false) } }
+  // In the demo the review is a local rules run, so show its findings straight away instead of an empty panel.
+  useEffect(() => { if (demo) void run() }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <section className="analysis" aria-labelledby="an-h">
@@ -172,7 +173,6 @@ function Intake() {
   return (
     <div className="intake">
       <div className="intake-side">
-        <Mascot size={72} mood="guide" />
         <p>{tr("A guided conversation to collect household details in the family's language. An operator reviews the answers before any case is created.", 'ಕುಟುಂಬದ ಭಾಷೆಯಲ್ಲಿ ಮನೆಯ ವಿವರ ಸಂಗ್ರಹಿಸುವ ಮಾರ್ಗದರ್ಶಿತ ಮಾತುಕತೆ. ಕಡತ ರಚಿಸುವ ಮೊದಲು ಸಿಬ್ಬಂದಿ ಉತ್ತರಗಳನ್ನು ಪರಿಶೀಲಿಸುತ್ತಾರೆ.')}</p>
         <label className="field"><span>{tr('Language', 'ಭಾಷೆ')}</span><select value={language} onChange={e => setLanguage(e.target.value as 'kn')} disabled={!!session && !done}><option value="kn">{tr('Kannada', 'ಕನ್ನಡ')}</option><option value="en">{tr('English', 'ಇಂಗ್ಲಿಷ್')}</option><option value="te">{tr('Telugu', 'ತೆಲುಗು')}</option></select></label>
         <button className="btn primary" onClick={start}>{session ? tr('Start over', 'ಮತ್ತೆ ಆರಂಭಿಸಿ') : tr('Start conversation', 'ಮಾತುಕತೆ ಆರಂಭಿಸಿ')}</button>
@@ -181,7 +181,7 @@ function Intake() {
         <p className="fine">
           {bhashini
             ? <><Tag tone="confirmed">{tr('Bhashini connected', 'ಭಾಷಿಣಿ ಸಂಪರ್ಕದಲ್ಲಿದೆ')}</Tag> {tr("Speech is recognised and spoken by Bhashini, the Government of India's language platform. Audio is processed in memory and never stored.", 'ಭಾರತ ಸರ್ಕಾರದ ಭಾಷಾ ವೇದಿಕೆ ಭಾಷಿಣಿ ಮಾತನ್ನು ಗುರುತಿಸುತ್ತದೆ ಮತ್ತು ಮಾತನಾಡುತ್ತದೆ. ಧ್ವನಿಯನ್ನು ಮೆಮೊರಿಯಲ್ಲಿ ಮಾತ್ರ ಸಂಸ್ಕರಿಸಲಾಗುತ್ತದೆ, ಎಂದೂ ಉಳಿಸುವುದಿಲ್ಲ.')}</>
-            : <><Tag>{tr('Bhashini not connected', 'ಭಾಷಿಣಿ ಸಂಪರ್ಕದಲ್ಲಿಲ್ಲ')}</Tag> {demo ? tr("Add the Bhashini keys to this site's Vercel settings to enable it.", 'ಇದನ್ನು ಆರಂಭಿಸಲು ಈ ತಾಣದ Vercel ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಭಾಷಿಣಿ ಕೀಲಿಗಳನ್ನು ಸೇರಿಸಿ.') : tr('Set the Bhashini keys on the server to enable it.', 'ಇದನ್ನು ಆರಂಭಿಸಲು ಸರ್ವರ್‌ನಲ್ಲಿ ಭಾಷಿಣಿ ಕೀಲಿಗಳನ್ನು ಹೊಂದಿಸಿ.')} {tr("Until then: recorded prompts if present, otherwise this device's own voice.", 'ಅಲ್ಲಿಯವರೆಗೆ: ಧ್ವನಿಮುದ್ರಿತ ಪ್ರಶ್ನೆಗಳಿದ್ದರೆ ಅವು, ಇಲ್ಲದಿದ್ದರೆ ಈ ಸಾಧನದ ಸ್ವಂತ ಧ್ವನಿ.')}</>}
+            : tr("Speech recognition is off here. Questions are read from recorded Kannada prompts, or in this device's own voice.", 'ಇಲ್ಲಿ ಮಾತು ಗುರುತಿಸುವಿಕೆ ಆಫ್ ಆಗಿದೆ. ಪ್ರಶ್ನೆಗಳನ್ನು ಧ್ವನಿಮುದ್ರಿತ ಕನ್ನಡ ಪ್ರಶ್ನೆಗಳಿಂದ ಅಥವಾ ಈ ಸಾಧನದ ಸ್ವಂತ ಧ್ವನಿಯಲ್ಲಿ ಓದಲಾಗುತ್ತದೆ.')}
         </p>
         {voiceUsed && <p className="fine">{VOICE_NOTE(voiceUsed)}</p>}
         {note && <Notice tone="warn" onClose={() => setNote('')}>{note}</Notice>}

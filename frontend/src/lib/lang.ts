@@ -74,7 +74,7 @@ const NAME_KN: Record<string, string> = {
 const PHRASE_KN: Record<string, string> = {
   'Existing household loan is shown as a liability; do not treat it as construction funding unless its disbursement is explicitly verified.': 'ಈಗಿರುವ ಮನೆಯ ಸಾಲವನ್ನು ಹೊಣೆಗಾರಿಕೆಯಾಗಿ ತೋರಿಸಲಾಗಿದೆ; ಅದರ ಬಿಡುಗಡೆ ಸ್ಪಷ್ಟವಾಗಿ ಪರಿಶೀಲಿತವಾಗದ ಹೊರತು ನಿರ್ಮಾಣದ ಹಣವೆಂದು ಪರಿಗಣಿಸಬೇಡಿ.',
   'Proposed funding is not counted toward confirmed funds or affordability.': 'ಪ್ರಸ್ತಾಪಿತ ಹಣವನ್ನು ಖಚಿತ ಹಣ ಅಥವಾ ಮರುಪಾವತಿ ಸಾಮರ್ಥ್ಯದಲ್ಲಿ ಲೆಕ್ಕಿಸುವುದಿಲ್ಲ.',
-  'Legacy sanctioned_amount is counted as confirmed funding because no detailed confirmed/received source exists. Reconcile to documents to avoid double counting.': 'ವಿವರವಾದ ಖಚಿತ/ಬಂದ ಮೂಲ ಇಲ್ಲದ ಕಾರಣ ಹಳೆಯ ಮಂಜೂರಾದ ಮೊತ್ತವನ್ನು ಖಚಿತ ಹಣವೆಂದು ಲೆಕ್ಕಿಸಲಾಗಿದೆ. ಎರಡು ಬಾರಿ ಲೆಕ್ಕವಾಗದಂತೆ ದಾಖಲೆಗಳೊಂದಿಗೆ ಹೊಂದಿಸಿ.',
+  'The sanctioned amount on the case is counted as confirmed, because no payment has been recorded separately yet. Check it against the sanction order so it is not counted twice.': 'ಪಾವತಿಯನ್ನು ಇನ್ನೂ ಪ್ರತ್ಯೇಕವಾಗಿ ದಾಖಲಿಸದ ಕಾರಣ, ಕಡತದಲ್ಲಿನ ಮಂಜೂರಾದ ಮೊತ್ತವನ್ನು ಖಚಿತವೆಂದು ಲೆಕ್ಕಿಸಲಾಗಿದೆ. ಎರಡು ಬಾರಿ ಲೆಕ್ಕವಾಗದಂತೆ ಮಂಜೂರಾತಿ ಆದೇಶದೊಂದಿಗೆ ಹೋಲಿಸಿ.',
   'Recorded confirmed funding exceeds estimated cost; verify duplicate or restricted sources.': 'ದಾಖಲಾದ ಖಚಿತ ಹಣ ಅಂದಾಜು ಖರ್ಚನ್ನು ಮೀರಿದೆ; ನಕಲು ಅಥವಾ ನಿರ್ಬಂಧಿತ ಮೂಲಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.',
   'Requested loan exceeds the 30% cap; sized down. Offer the no-loan path (phase the build).': 'ಕೇಳಿದ ಸಾಲ ೩೦% ಮಿತಿಯನ್ನು ಮೀರುತ್ತದೆ; ಕಡಿಮೆ ಮಾಡಲಾಗಿದೆ. ಸಾಲವಿಲ್ಲದ ದಾರಿಯನ್ನು ಸೂಚಿಸಿ (ನಿರ್ಮಾಣವನ್ನು ಹಂತಗಳಲ್ಲಿ ಮಾಡಿ).',
   'Existing repayments already at or above the cap; no new loan.': 'ಈಗಿರುವ ಮರುಪಾವತಿಗಳು ಈಗಾಗಲೇ ಮಿತಿಯಲ್ಲಿ ಅಥವಾ ಅದರ ಮೇಲಿವೆ; ಹೊಸ ಸಾಲ ಇಲ್ಲ.',

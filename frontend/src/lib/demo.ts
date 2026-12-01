@@ -154,7 +154,7 @@ function financeSummary(s: Store, c: Row) {
   const warnings: string[] = []
   if (c.existing_loan) warnings.push('Existing household loan is shown as a liability; do not treat it as construction funding unless its disbursement is explicitly verified.')
   if (proposed) warnings.push('Proposed funding is not counted toward confirmed funds or affordability.')
-  if (legacy) warnings.push('Legacy sanctioned_amount is counted as confirmed funding because no detailed confirmed/received source exists. Reconcile to documents to avoid double counting.')
+  if (legacy) warnings.push('The sanctioned amount on the case is counted as confirmed, because no payment has been recorded separately yet. Check it against the sanction order so it is not counted twice.')
   if (committed > est) warnings.push('Recorded confirmed funding exceeds estimated cost; verify duplicate or restricted sources.')
   return { case_id: c.id, estimated_cost: est, funding_confirmed: committed, funding_received: received, funding_proposed: proposed, funding_gap: Math.max(0, est - committed), existing_loans: Number(c.existing_loan || 0), stages: rows, warnings, eligibility: 'NOT_ASSESSED', finance_recommendation: 'NOT_GENERATED' }
 }

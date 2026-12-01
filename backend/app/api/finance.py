@@ -168,7 +168,7 @@ def finance_summary(case_id: int, user: Authenticated, db: Session = Depends(get
         warnings.append("Proposed funding is not counted toward confirmed funds or affordability.")
     if legacy:
         warnings.append(
-            "Legacy sanctioned_amount is counted as confirmed funding because no detailed confirmed/received source exists. Reconcile to documents to avoid double counting."
+            "The sanctioned amount on the case is counted as confirmed, because no payment has been recorded separately yet. Check it against the sanction order so it is not counted twice."
         )
     if committed > float(case.estimated_cost or 0):
         warnings.append("Recorded confirmed funding exceeds estimated cost; verify duplicate or restricted sources.")

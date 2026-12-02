@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent as KeyEv, type ReactNode } from 'react'
 import { Check, Circle, CircleDashed, X, AlertTriangle, Clock3, CheckCircle2, XCircle, Info } from 'lucide-react'
 import Mascot from './Mascot'
 import { STATUSES, type Status } from '../lib/api'
@@ -129,4 +129,77 @@ export function CasePicker({ cases, value, onChange, label }: { cases: Array<{ i
       </select>
     </label>
   )
+}
+
+/* ----- Page tabs: one job per tab. The open tab lives in the address (?tab=…), so links and the tour can open it. ----- */
+function tabFromHash(): string | null {
+  const q = window.location.hash.split('?')[1] ?? ''
+  return new URLSearchParams(q).get('tab')
+}
+
+export function useTab<T extends string>(keys: readonly T[], fallback: T): [T, (k: T) => void] {
+  const pick = () => { const v = tabFromHash(); return (keys as readonly string[]).includes(v ?? '') ? (v as T) : fallback }
+  const [tab, setTab] = useState<T>(pick)
+  // Registered once: re-adding it on every render would drop it mid-event when the app re-renders on the same hashchange.
+  const pickRef = useRef(pick)
+  pickRef.current = pick
+  useEffect(() => {
+    const on = () => setTab(pickRef.current())
+    window.addEventListener('hashchange', on)
+    return () => window.removeEventListener('hashchange', on)
+  }, [])
+  function choose(k: T) {
+    const [path, q = ''] = window.location.hash.split('?')
+    const params = new URLSearchParams(q)
+    if (k === fallback) params.delete('tab'); else params.set('tab', k)
+    const qs = params.toString()
+    window.history.replaceState(null, '', `${path || '#/'}${qs ? `?${qs}` : ''}`)
+    setTab(k)
+  }
+  return [tab, choose]
+}
+
+export type TabItem<T extends string> = { key: T; label: ReactNode; count?: ReactNode; alert?: boolean }
+
+export function Tabs<T extends string>({ items, value, onChange, label }: { items: TabItem<T>[]; value: T; onChange: (k: T) => void; label: string }) {
+  const refs = useRef<(HTMLButtonElement | null)[]>([])
+  function onKey(e: KeyEv, i: number) {
+    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
+    if (!d) return
+    e.preventDefault()
+    const j = (i + d + items.length) % items.length
+    onChange(items[j].key); refs.current[j]?.focus()
+  }
+  return (
+    <div className="tabs" role="tablist" aria-label={label}>
+      {items.map((it, i) => (
+        <button key={it.key} ref={el => { refs.current[i] = el }} role="tab" id={`tab-${it.key}`} aria-controls={`panel-${it.key}`}
+          aria-selected={value === it.key} tabIndex={value === it.key ? 0 : -1} onClick={() => onChange(it.key)} onKeyDown={e => onKey(e, i)}>
+          {it.label}{it.count !== undefined && <span className={`tab-count${it.alert ? ' alert' : ''}`}>{it.count}</span>}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+export function TabPanel({ id, children }: { id: string; children: ReactNode }) {
+  return <div className="tab-panel" role="tabpanel" id={`panel-${id}`} aria-labelledby={`tab-${id}`}>{children}</div>
+}
+
+/* ----- A titled block on a page: heading, one line of context, actions on the right. ----- */
+export function Block({ title, sub, actions, children, className = '', id }: { title: ReactNode; sub?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string; id?: string }) {
+  return (
+    <section className={`block ${className}`} aria-labelledby={id}>
+      <header className="block-head">
+        <div><h2 id={id}>{title}</h2>{sub && <p>{sub}</p>}</div>
+        {actions && <div className="block-actions">{actions}</div>}
+      </header>
+      {children}
+    </section>
+  )
+}
+
+/* ----- Longer explanations stay one click away instead of crowding the page. ----- */
+export function HowItWorks({ children }: { children: ReactNode }) {
+  return <details className="how"><summary>{tr('How this works', 'ಇದು ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ')}</summary><div className="how-body">{children}</div></details>
 }

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Plus } from 'lucide-react'
-import { CasePicker, Empty, Notice, PageHead, Skeleton, Tag } from '../components/ui'
+import { CasePicker, Empty, HowItWorks, Notice, PageHead, Skeleton, TabPanel, Tabs, Tag, useTab } from '../components/ui'
 import { Footnote, Stamp } from '../components/ledger'
 import Answer from '../components/Answer'
 import { type CaseItem, type FinanceSummary, type Funding, type FundingStatus, type FundingType, type Ladder } from '../lib/api'
@@ -11,22 +11,32 @@ import { stage as stg, tr } from '../lib/lang'
 
 const statusTone: Record<FundingStatus, 'confirmed' | 'estimate' | 'warn' | 'neutral'> = { confirmed: 'confirmed', received: 'confirmed', proposed: 'estimate', rejected: 'warn' }
 
+const TABS = ['ladder', 'sources', 'loan'] as const
+
 export default function Finance({ initialCase }: { initialCase?: number }) {
   const { cases } = useApp()
   const { t } = useI18n()
   const [caseId, setCaseId] = useState<number | null>(initialCase ?? null)
   useEffect(() => { if (!caseId && cases[0]) setCaseId(initialCase ?? (cases.find(x => Number(x.estimated_cost) > 0 && x.status !== 'completed') ?? cases[0]).id) }, [cases, caseId, initialCase])
   const c = cases.find(x => x.id === caseId) ?? null
+  const [tab, setTab] = useTab(TABS, 'ladder')
   return (
     <div className="finance">
       <PageHead eyebrow={c ? `${c.beneficiary_name}, ${c.village}` : undefined} title={t('finance.title')}
-        actions={<CasePicker cases={cases} value={caseId} onChange={id => { setCaseId(id); if (id) history.replaceState(null, '', href({ name: 'finance', caseId: id })) }} />} />
-      {!c ? <div className="panel"><Empty title={cases.length ? t('common.selectCase') : t('list.empty')} /></div> : <CaseFinance key={c.id} c={c} />}
+        actions={<CasePicker cases={cases} value={caseId} onChange={id => { setCaseId(id); if (id) history.replaceState(null, '', `${href({ name: 'finance', caseId: id })}${tab !== 'ladder' ? `&tab=${tab}` : ''}`) }} />} />
+      <Tabs label={tr('Financial planning sections', 'ಹಣಕಾಸು ಯೋಜನೆಯ ವಿಭಾಗಗಳು')} value={tab} onChange={setTab} items={[
+        { key: 'ladder', label: tr('Money ladder', 'ಹಣದ ಏಣಿ') },
+        { key: 'sources', label: tr('Where the money comes from', 'ಹಣ ಎಲ್ಲಿಂದ ಬರುತ್ತದೆ') },
+        { key: 'loan', label: tr('Loan check', 'ಸಾಲ ಪರಿಶೀಲನೆ') },
+      ]} />
+      <TabPanel id={tab}>
+        {!c ? <div className="panel"><Empty title={cases.length ? t('common.selectCase') : t('list.empty')} /></div> : <CaseFinance key={c.id} c={c} tab={tab} />}
+      </TabPanel>
     </div>
   )
 }
 
-function CaseFinance({ c }: { c: CaseItem }) {
+function CaseFinance({ c, tab }: { c: CaseItem; tab: typeof TABS[number] }) {
   const { api, canEdit, toast, reloadCases } = useApp()
   const { lang, t } = useI18n()
   const [sum, setSum] = useState<FinanceSummary | null>(null)
@@ -56,10 +66,9 @@ function CaseFinance({ c }: { c: CaseItem }) {
 
   return (
     <>
-      <LadderAnswer c={c} estimate={est} savings={counted(['savings', 'wages'])} loan={counted(['loan'])} confirmed={sum.funding_confirmed} />
+      {tab === 'ladder' && <LadderAnswer c={c} estimate={est} savings={counted(['savings', 'wages'])} loan={counted(['loan'])} confirmed={sum.funding_confirmed} />}
 
-
-      <section className="fin-sources-wide" aria-labelledby="src-h">
+      {tab === 'sources' && <section className="fin-sources-wide" aria-labelledby="src-h">
         <div className="fin-src-head">
           <h2 id="src-h" className="ov-h">{tr('Where the money comes from', 'ಹಣ ಎಲ್ಲಿಂದ ಬರುತ್ತದೆ')}</h2>
           {canEdit && <button className="btn ghost small" onClick={() => setAdding(a => !a)}><Plus size={15} />{tr('Add source', 'ಮೂಲ ಸೇರಿಸಿ')}</button>}
@@ -108,13 +117,13 @@ function CaseFinance({ c }: { c: CaseItem }) {
             </tbody>
           </table>
         )}
-        {sum.warnings.map(w => <p key={w} className="fine warn-line">{w}</p>)}
-      </section>
+        {sum.warnings.length > 0 && <HowItWorks>{sum.warnings.map(w => <p key={w}>{w}</p>)}</HowItWorks>}
+      </section>}
 
-      <details className="fin-more">
-        <summary>{tr('Can the family repay a loan for the gap?', 'ಕೊರತೆಗೆ ಸಾಲವನ್ನು ಕುಟುಂಬ ತೀರಿಸಬಲ್ಲದೇ?')} <span className="muted">{tr('Check against the 30% repayment cap', '೩೦% ಮರುಪಾವತಿ ಮಿತಿಯೊಂದಿಗೆ ಪರಿಶೀಲಿಸಿ')}</span></summary>
+      {tab === 'loan' && <section className="fin-loan">
+        <header className="block-head"><div><h2>{tr('Can the family repay a loan for the gap?', 'ಕೊರತೆಗೆ ಸಾಲವನ್ನು ಕುಟುಂಬ ತೀರಿಸಬಲ್ಲದೇ?')}</h2><p>{tr('Check against the 30% repayment cap', '೩೦% ಮರುಪಾವತಿ ಮಿತಿಯೊಂದಿಗೆ ಪರಿಶೀಲಿಸಿ')}</p></div></header>
         <Affordability />
-      </details>
+      </section>}
     </>
   )
 }

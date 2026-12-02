@@ -4,7 +4,7 @@ import House from '../components/House'
 import PlotPanel from '../components/PlotPanel'
 import ProgressShare from '../components/ProgressShare'
 import SiteVisits from '../components/SiteVisits'
-import { CasePicker, Dialog, Empty, Notice, PageHead, Skeleton, Tag } from '../components/ui'
+import { CasePicker, Dialog, Empty, HowItWorks, Notice, PageHead, Skeleton, Tag, TabPanel, Tabs, useTab } from '../components/ui'
 import { type CaseItem, type Evidence, type Stage, type StageStatus } from '../lib/api'
 import { href, useApp } from '../lib/app-context'
 import { useI18n } from '../lib/i18n'
@@ -21,6 +21,7 @@ const PLAN = [
   { stage_code: 'roof', stage_name: 'Roof', share: 0.3 },
   { stage_code: 'finish', stage_name: 'Finishing and keys', share: 0.15 },
 ]
+const TABS = ['progress', 'plot', 'family', 'visits'] as const
 const STAGE_STATUSES: StageStatus[] = ['planned', 'in_progress', 'blocked', 'verified', 'completed']
 
 export default function Construction({ initialCase }: { initialCase?: number }) {
@@ -30,26 +31,24 @@ export default function Construction({ initialCase }: { initialCase?: number }) 
   useEffect(() => { if (initialCase) setCaseId(initialCase) }, [initialCase])
   useEffect(() => { if (!caseId && cases.length) setCaseId((cases.find(c => c.status === 'construction') ?? cases[0]).id) }, [cases, caseId])
   const c = cases.find(x => x.id === caseId) ?? null
-  const [view, setView] = useState<'family' | 'visits'>('family')
-  const views = (
-    <div className="seg" role="group" aria-label={tr('View', 'ನೋಟ')}>
-      <button type="button" aria-pressed={view === 'family'} onClick={() => setView('family')}><Hammer size={14} aria-hidden />{tr('One family', 'ಒಂದು ಕುಟುಂಬ')}</button>
-      <button type="button" aria-pressed={view === 'visits'} onClick={() => setView('visits')}><MapPin size={14} aria-hidden />{tr('Site visits', 'ಸ್ಥಳ ಭೇಟಿಗಳು')}</button>
-    </div>
-  )
-  if (view === 'visits') {
-    return (
-      <div>
-        <PageHead eyebrow={tr('Every pinned plot', 'ಗುರುತಿಸಿದ ಎಲ್ಲಾ ನಿವೇಶನಗಳು')} title={tr('Site visits', 'ಸ್ಥಳ ಭೇಟಿಗಳು')} lead={tr("Where each family's house is, what it needs from you today, and the shortest way round.", 'ಪ್ರತಿ ಕುಟುಂಬದ ಮನೆ ಎಲ್ಲಿದೆ, ಇಂದು ಅದಕ್ಕೆ ನಿಮ್ಮಿಂದ ಏನು ಬೇಕು, ಮತ್ತು ಎಲ್ಲವನ್ನೂ ನೋಡುವ ಕಡಿಮೆ ದಾರಿ.')} actions={views} />
-        <SiteVisits onOpen={id => { setCaseId(id); setView('family'); history.replaceState(null, '', href({ name: 'construction', caseId: id })); window.scrollTo({ top: 0 }) }} />
-      </div>
-    )
-  }
+  const [tab, setTab] = useTab(TABS, 'progress')
+  const keepTab = (id: number) => `${href({ name: 'construction', caseId: id })}${tab !== 'progress' ? `&tab=${tab}` : ''}`
+  const visits = tab === 'visits'
   return (
     <div>
-      <PageHead eyebrow={c ? `${c.beneficiary_name} · ${c.village}` : undefined} title={t('construction.title')} lead={t('construction.lead')}
-        actions={<>{views}<CasePicker cases={cases} value={caseId} onChange={id => { setCaseId(id); if (id) history.replaceState(null, '', href({ name: 'construction', caseId: id })) }} /></>} />
-      {!c ? <div className="panel"><Empty title={cases.length ? t('common.selectCase') : t('list.empty')} /></div> : <CaseBuild key={c.id} c={c} />}
+      <PageHead eyebrow={visits ? tr('Every pinned plot', 'ಗುರುತಿಸಿದ ಎಲ್ಲಾ ನಿವೇಶನಗಳು') : c ? `${c.beneficiary_name} · ${c.village}` : undefined}
+        title={visits ? tr('Site visits', 'ಸ್ಥಳ ಭೇಟಿಗಳು') : t('construction.title')} lead={visits ? tr('Where each plot is, what it needs, and the shortest order to visit them.', 'ಪ್ರತಿ ನಿವೇಶನ ಎಲ್ಲಿದೆ, ಏನು ಬೇಕು, ಮತ್ತು ಭೇಟಿಯ ಅತಿ ಚಿಕ್ಕ ಕ್ರಮ.') : t('construction.lead')}
+        actions={visits ? undefined : <CasePicker cases={cases} value={caseId} onChange={id => { setCaseId(id); if (id) history.replaceState(null, '', keepTab(id)) }} />} />
+      <Tabs label={tr('Construction views', 'ನಿರ್ಮಾಣದ ನೋಟಗಳು')} value={tab} onChange={setTab} items={[
+        { key: 'progress', label: tr('Stages and photos', 'ಹಂತಗಳು ಮತ್ತು ಫೋಟೋಗಳು') },
+        { key: 'plot', label: tr('Plot and map', 'ನಿವೇಶನ ಮತ್ತು ನಕ್ಷೆ') },
+        { key: 'family', label: tr('Family page', 'ಕುಟುಂಬದ ಪುಟ') },
+        { key: 'visits', label: <><MapPin size={14} aria-hidden />{tr('Site visits, all plots', 'ಸ್ಥಳ ಭೇಟಿ, ಎಲ್ಲ ನಿವೇಶನಗಳು')}</> },
+      ]} />
+      <TabPanel id={tab}>
+        {visits ? <SiteVisits onOpen={id => { setCaseId(id); history.replaceState(null, '', href({ name: 'construction', caseId: id })); setTab('progress'); window.scrollTo({ top: 0 }) }} />
+          : !c ? <div className="panel"><Empty title={cases.length ? t('common.selectCase') : t('list.empty')} /></div> : <CaseBuild key={c.id} c={c} tab={tab} />}
+      </TabPanel>
     </div>
   )
 }
@@ -188,7 +187,7 @@ function SitePhoto({ e, url, stage, onOpen }: { e?: Evidence; url?: string | nul
   )
 }
 
-function CaseBuild({ c }: { c: CaseItem }) {
+function CaseBuild({ c, tab }: { c: CaseItem; tab: typeof TABS[number] }) {
   const { api, canEdit, toast, demo } = useApp()
   const [open, setOpen] = useState<number | null>(null)
   const { t } = useI18n()
@@ -223,6 +222,8 @@ function CaseBuild({ c }: { c: CaseItem }) {
   if (!stages) return <div className="panel"><Skeleton lines={5} /></div>
 
   if (stages.length === 0) {
+    if (tab === 'plot') return <PlotPanel c={c} stages={stages} evidence={evidence} onPinSaved={() => void load()} />
+    if (tab === 'family') return <ProgressShare c={c} />
     return (
       <>
         <div className={c.site_photo_url ? 'build-pre' : 'panel'}>
@@ -238,7 +239,6 @@ function CaseBuild({ c }: { c: CaseItem }) {
           <Empty title={t('case.noStages')} sub={Number(c.estimated_cost) > 0 ? tr(`Create the four standard stages, costed from the ${inr(c.estimated_cost)} estimate. The split is illustrative — adjust to the sanction order.`, `${inr(c.estimated_cost)} ಅಂದಾಜಿನಿಂದ ಖರ್ಚು ಲೆಕ್ಕ ಹಾಕಿ ನಾಲ್ಕು ಸಾಮಾನ್ಯ ಹಂತಗಳನ್ನು ರಚಿಸಿ. ಈ ಹಂಚಿಕೆ ಉದಾಹರಣೆ ಮಾತ್ರ — ಮಂಜೂರಾತಿ ಆದೇಶಕ್ಕೆ ತಕ್ಕಂತೆ ಬದಲಿಸಿ.`) : tr('Add a construction cost estimate to the case first, so each stage can be costed.', 'ಮೊದಲು ಕಡತಕ್ಕೆ ನಿರ್ಮಾಣ ಖರ್ಚಿನ ಅಂದಾಜು ಸೇರಿಸಿ, ಆಗ ಪ್ರತಿ ಹಂತದ ಖರ್ಚು ಲೆಕ್ಕ ಹಾಕಬಹುದು.')}
             action={canEdit && Number(c.estimated_cost) > 0 ? <button className="btn primary" onClick={createPlan} disabled={busy}><Hammer size={16} />{busy ? 'Creating…' : tr('Create stage plan', 'ಹಂತಗಳ ಯೋಜನೆ ರಚಿಸಿ')}</button> : undefined} />
         </div>
-        <PlotPanel c={c} stages={stages} evidence={evidence} onPinSaved={() => void load()} />
       </>
     )
   }
@@ -256,14 +256,15 @@ function CaseBuild({ c }: { c: CaseItem }) {
 
   return (
     <div className="build">
+      {tab === 'progress' && <>
       <section className={`build-hero panel${current ? ' photo' : ''}`}>
         {current ? <SitePhoto e={current.e} stage={current.st} onOpen={() => setOpen(current.e.id)} /> : <House level={level} size={300} label={tr(`House drawing at ${pct}% complete`, `ಮನೆ ${num(pct)}% ಪೂರ್ಣ`)} />}
         <div>
           <p className="build-pct">{pct}<span>%</span></p>
           <p className="muted">{tr(`${doneCount} of ${stages.length} stages verified or complete`, digits(`${stages.length} ರಲ್ಲಿ ${doneCount} ಹಂತಗಳು ಪರಿಶೀಲಿತ ಅಥವಾ ಪೂರ್ಣ`))}</p>
           {current && <p className="build-stage">{active ? tr(`Now: ${current.st.stage_name.toLowerCase()}`, `ಈಗ: ${stg(current.st.stage_name)}`) : tr('Finished', 'ಮುಗಿದಿದೆ')}</p>}
-          <p className="fine">{tr('A stage counts once a reviewer has accepted a site photo and marked it verified. The software never judges a photo; a person does.', 'ಪರಿಶೀಲಕರು ಸ್ಥಳದ ಫೋಟೋ ಒಪ್ಪಿ ಪರಿಶೀಲಿತ ಎಂದು ಗುರುತಿಸಿದ ಮೇಲೆ ಮಾತ್ರ ಹಂತ ಲೆಕ್ಕಕ್ಕೆ ಬರುತ್ತದೆ. ತಂತ್ರಾಂಶ ಫೋಟೋವನ್ನು ತೀರ್ಮಾನಿಸುವುದಿಲ್ಲ; ವ್ಯಕ್ತಿ ತೀರ್ಮಾನಿಸುತ್ತಾರೆ.')}</p>
-          <ol className="ev-flow" aria-label={tr('How a stage is verified', 'ಹಂತವನ್ನು ಹೇಗೆ ಪರಿಶೀಲಿಸಲಾಗುತ್ತದೆ')}><li><Camera size={15} aria-hidden />{tr('Field officer adds a site photo', 'ಕ್ಷೇತ್ರ ಅಧಿಕಾರಿ ಸ್ಥಳದ ಫೋಟೋ ಸೇರಿಸುತ್ತಾರೆ')}</li><li><ShieldCheck size={15} aria-hidden />{tr('Reviewer accepts it or asks for a retake', 'ಪರಿಶೀಲಕರು ಒಪ್ಪುತ್ತಾರೆ ಅಥವಾ ಮತ್ತೆ ತೆಗೆಯಲು ಕೇಳುತ್ತಾರೆ')}</li><li><CheckCircle2 size={15} aria-hidden />{tr('Stage marked verified; the photo moves to the next stage', 'ಹಂತ ಪರಿಶೀಲಿತ; ಫೋಟೋ ಮುಂದಿನ ಹಂತಕ್ಕೆ ಸಾಗುತ್ತದೆ')}</li></ol>
+          <HowItWorks><p className="fine">{tr('A stage counts once a reviewer has accepted a site photo and marked it verified. The software never judges a photo; a person does.', 'ಪರಿಶೀಲಕರು ಸ್ಥಳದ ಫೋಟೋ ಒಪ್ಪಿ ಪರಿಶೀಲಿತ ಎಂದು ಗುರುತಿಸಿದ ಮೇಲೆ ಮಾತ್ರ ಹಂತ ಲೆಕ್ಕಕ್ಕೆ ಬರುತ್ತದೆ. ತಂತ್ರಾಂಶ ಫೋಟೋವನ್ನು ತೀರ್ಮಾನಿಸುವುದಿಲ್ಲ; ವ್ಯಕ್ತಿ ತೀರ್ಮಾನಿಸುತ್ತಾರೆ.')}</p>
+          <ol className="ev-flow" aria-label={tr('How a stage is verified', 'ಹಂತವನ್ನು ಹೇಗೆ ಪರಿಶೀಲಿಸಲಾಗುತ್ತದೆ')}><li><Camera size={15} aria-hidden />{tr('Field officer adds a site photo', 'ಕ್ಷೇತ್ರ ಅಧಿಕಾರಿ ಸ್ಥಳದ ಫೋಟೋ ಸೇರಿಸುತ್ತಾರೆ')}</li><li><ShieldCheck size={15} aria-hidden />{tr('Reviewer accepts it or asks for a retake', 'ಪರಿಶೀಲಕರು ಒಪ್ಪುತ್ತಾರೆ ಅಥವಾ ಮತ್ತೆ ತೆಗೆಯಲು ಕೇಳುತ್ತಾರೆ')}</li><li><CheckCircle2 size={15} aria-hidden />{tr('Stage marked verified; the photo moves to the next stage', 'ಹಂತ ಪರಿಶೀಲಿತ; ಫೋಟೋ ಮುಂದಿನ ಹಂತಕ್ಕೆ ಸಾಗುತ್ತದೆ')}</li></ol></HowItWorks>
         </div>
       </section>
       <ol className="stage-track">
@@ -301,8 +302,9 @@ function CaseBuild({ c }: { c: CaseItem }) {
           )
         })}
       </ol>
-      <PlotPanel c={c} stages={stages} evidence={evidence} onOpenPhoto={setOpen} onPinSaved={() => void load()} />
-      <ProgressShare c={c} />
+      </>}
+      {tab === 'plot' && <PlotPanel c={c} stages={stages} evidence={evidence} onOpenPhoto={setOpen} onPinSaved={() => void load()} />}
+      {tab === 'family' && <ProgressShare c={c} />}
       {open !== null && (() => { const e = evidence.find(x => x.id === open); const st = e && stages.find(x => x.id === e.stage_id); return e && st ? <ReviewPhoto e={e} stage={st} onClose={() => setOpen(null)} onDone={msg => { setOpen(null); toast(msg); void load() }} /> : null })()}
     </div>
   )

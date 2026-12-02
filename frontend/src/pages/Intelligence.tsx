@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { Mic, Square, Send, Volume2, ClipboardCheck, ExternalLink, ShieldAlert } from 'lucide-react'
+import { Mic, Square, Send, Volume2, ClipboardCheck, ExternalLink } from 'lucide-react'
 import AgentRunPanel from '../components/AgentRunPanel'
-import { CasePicker, Empty, Notice, PageHead, Skeleton, Tag } from '../components/ui'
+import { CasePicker, Empty, HowItWorks, Notice, PageHead, Skeleton, Tag, TabPanel, Tabs, useTab, type TabItem } from '../components/ui'
 import { type AgentPlan, type RecoveryTask } from '../lib/api'
 import { href, useApp } from '../lib/app-context'
 import { useI18n } from '../lib/i18n'
@@ -9,33 +9,39 @@ import { inr, human } from '../lib/format'
 import { digits, tr } from '../lib/lang'
 import { sameOrigin, speak as speakVoice, startRecording, stopSpeaking, viaApi, type Gender, type Recording, type VoiceSource } from '../lib/voice'
 
-type Tool = 'intake' | 'schemes' | 'budget' | 'tasks' | 'lab'
+const TABS = ['review', 'agent', 'intake', 'schemes', 'budget', 'tasks', 'lab'] as const
+type Tab = typeof TABS[number]
 
 export default function Intelligence({ initialCase }: { initialCase?: number }) {
   const { cases, isAdmin } = useApp()
   const { t } = useI18n()
   const [caseId, setCaseId] = useState<number | null>(initialCase ?? null)
-  const [tool, setTool] = useState<Tool>('intake')
+  const [tab, setTab] = useTab(TABS, 'review')
   useEffect(() => { if (!caseId && cases[0]) setCaseId(cases[0].id) }, [cases, caseId])
-  const tools: Array<[Tool, string]> = [['intake', tr('Conversational intake', 'ಮಾತುಕತೆಯ ನೋಂದಣಿ')], ['schemes', tr('Scheme reference', 'ಯೋಜನೆಗಳ ಮಾಹಿತಿ')], ['budget', tr('Budget estimate', 'ಬಜೆಟ್ ಅಂದಾಜು')], ['tasks', tr('Follow-up tasks', 'ಮುಂದಿನ ಕೆಲಸಗಳು')], ...(isAdmin ? [['lab', tr('Safety checks', 'ಸುರಕ್ಷತಾ ಪರಿಶೀಲನೆ')] as [Tool, string]] : [])]
+  const items: TabItem<Tab>[] = [
+    { key: 'review', label: tr('Case review', 'ಕಡತ ಪರಿಶೀಲನೆ') },
+    { key: 'agent', label: tr('Agent run', 'ಸಹಾಯಕನ ಓಟ') },
+    { key: 'intake', label: tr('Voice intake', 'ಧ್ವನಿ ನೋಂದಣಿ') },
+    { key: 'schemes', label: tr('Schemes', 'ಯೋಜನೆಗಳು') },
+    { key: 'budget', label: tr('Budget estimate', 'ಬಜೆಟ್ ಅಂದಾಜು') },
+    { key: 'tasks', label: tr('Follow-up tasks', 'ಮುಂದಿನ ಕೆಲಸಗಳು') },
+    ...(isAdmin ? [{ key: 'lab' as const, label: tr('Safety checks', 'ಸುರಕ್ಷತಾ ಪರಿಶೀಲನೆ') }] : []),
+  ]
+  const needCase = <div className="panel"><Empty title={t('common.selectCase')} /></div>
 
   return (
     <div className="intel">
       <PageHead eyebrow={tr('Decision support', 'ನಿರ್ಧಾರ ನೆರವು')} title={t('intel.title')} lead={t('intel.lead')} actions={<CasePicker cases={cases} value={caseId} onChange={setCaseId} />} />
-      <div className="intel-banner"><ShieldAlert size={18} aria-hidden /><p>{t('banner.intel')}</p></div>
-      {caseId ? <><CaseAnalysis key={caseId} caseId={caseId} /><AgentRunPanel key={`run-${caseId}`} caseId={caseId} /></> : <div className="panel"><Empty title={t('list.empty')} /></div>}
-      <section className="intel-tools">
-        <div className="seg" role="tablist" aria-label={tr('Tools', 'ಸಾಧನಗಳು')}>
-          {tools.map(([k, label]) => <button key={k} role="tab" aria-selected={tool === k} aria-pressed={tool === k} onClick={() => setTool(k)}>{label}</button>)}
-        </div>
-        <div className="panel" role="tabpanel">
-          {tool === 'intake' && <Intake />}
-          {tool === 'schemes' && <Schemes />}
-          {tool === 'budget' && (caseId ? <Budget caseId={caseId} /> : <p className="muted">{t('common.selectCase')}</p>)}
-          {tool === 'tasks' && (caseId ? <Tasks caseId={caseId} /> : <p className="muted">{t('common.selectCase')}</p>)}
-          {tool === 'lab' && <Lab />}
-        </div>
-      </section>
+      <Tabs label={tr('Decision support tools', 'ನಿರ್ಧಾರ ನೆರವಿನ ಸಾಧನಗಳು')} items={items} value={tab} onChange={setTab} />
+      <TabPanel id={tab}>
+        {tab === 'review' && (caseId ? <><CaseAnalysis key={caseId} caseId={caseId} /><HowItWorks><p>{t('banner.intel')}</p></HowItWorks></> : needCase)}
+        {tab === 'agent' && (caseId ? <AgentRunPanel key={`run-${caseId}`} caseId={caseId} /> : needCase)}
+        {tab === 'intake' && <section className="intel-tools panel"><Intake /></section>}
+        {tab === 'schemes' && <section className="panel"><Schemes /></section>}
+        {tab === 'budget' && (caseId ? <section className="panel"><Budget caseId={caseId} /></section> : needCase)}
+        {tab === 'tasks' && (caseId ? <section className="panel"><Tasks caseId={caseId} /></section> : needCase)}
+        {tab === 'lab' && isAdmin && <section className="panel"><Lab /></section>}
+      </TabPanel>
     </div>
   )
 }

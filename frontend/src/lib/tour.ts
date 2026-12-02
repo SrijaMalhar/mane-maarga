@@ -45,13 +45,13 @@ export const tour = (): TourStep[] => [
     id: 'voice', art: 'voice', kn: 'ಕೇಳು', title: tr('A first visit, in Kannada', 'ಮೊದಲ ಭೇಟಿ, ಕನ್ನಡದಲ್ಲಿ'), who: tr('Field officer, at the family’s home', 'ಕ್ಷೇತ್ರ ಅಧಿಕಾರಿ, ಕುಟುಂಬದ ಮನೆಯಲ್ಲಿ'),
     body: tr('The officer asks eight intake questions aloud in Kannada, in a recorded human voice, and types the answers. Eligibility is checked against the scheme’s own rules, not guessed.', 'ಅಧಿಕಾರಿ ಎಂಟು ನೋಂದಣಿ ಪ್ರಶ್ನೆಗಳನ್ನು ಕನ್ನಡದಲ್ಲಿ, ಧ್ವನಿಮುದ್ರಿತ ಮಾನವ ಧ್ವನಿಯಲ್ಲಿ ಕೇಳಿ, ಉತ್ತರಗಳನ್ನು ಬರೆಯುತ್ತಾರೆ. ಅರ್ಹತೆಯನ್ನು ಊಹಿಸದೆ ಯೋಜನೆಯ ನಿಯಮಗಳೊಂದಿಗೆ ಪರಿಶೀಲಿಸಲಾಗುತ್ತದೆ.'),
     facts: [clause('KA-PMAYG-2024-25:EL-01', () => tr('Eligible', 'ಅರ್ಹ'), undefined), clause('KA-PMAYG-2024-25:EX-01', () => tr('Excluded', 'ಹೊರಗಿಡಲಾಗಿದೆ'), undefined)],
-    show: { hash: '#/intelligence?case=7', selector: '.intel-tools', hint: tr('Open the Kannada intake here and press play: each question is spoken, then answered by voice or by typing.', 'ಇಲ್ಲಿ ಕನ್ನಡ ನೋಂದಣಿ ತೆರೆದು ಆರಂಭಿಸಿ: ಪ್ರತಿ ಪ್ರಶ್ನೆ ಕೇಳಿಸುತ್ತದೆ, ನಂತರ ಧ್ವನಿಯಲ್ಲಿ ಅಥವಾ ಟೈಪ್ ಮಾಡಿ ಉತ್ತರಿಸಬಹುದು.') },
+    show: { hash: '#/intelligence?case=7&tab=intake', selector: '.intel-tools', hint: tr('Open the Kannada intake here and press play: each question is spoken, then answered by voice or by typing.', 'ಇಲ್ಲಿ ಕನ್ನಡ ನೋಂದಣಿ ತೆರೆದು ಆರಂಭಿಸಿ: ಪ್ರತಿ ಪ್ರಶ್ನೆ ಕೇಳಿಸುತ್ತದೆ, ನಂತರ ಧ್ವನಿಯಲ್ಲಿ ಅಥವಾ ಟೈಪ್ ಮಾಡಿ ಉತ್ತರಿಸಬಹುದು.') },
   },
   {
     id: 'consent', art: 'consent', kn: 'ಒಪ್ಪಿಗೆ', title: tr('Consent before anything else', 'ಎಲ್ಲಕ್ಕಿಂತ ಮೊದಲು ಒಪ್ಪಿಗೆ'), who: tr('Family and officer', 'ಕುಟುಂಬ ಮತ್ತು ಅಧಿಕಾರಿ'),
     body: tr('The consent text is read out and recorded with its scope and version. Until it is given, the case cannot move to the next stage, and a withdrawal stops processing.', 'ಒಪ್ಪಿಗೆಯ ಪಠ್ಯವನ್ನು ಓದಿ ಹೇಳಿ, ಅದರ ವ್ಯಾಪ್ತಿ ಮತ್ತು ಆವೃತ್ತಿಯೊಂದಿಗೆ ದಾಖಲಿಸಲಾಗುತ್ತದೆ. ಒಪ್ಪಿಗೆ ನೀಡುವವರೆಗೆ ಕಡತ ಮುಂದಿನ ಹಂತಕ್ಕೆ ಸಾಗದು; ಹಿಂಪಡೆದರೆ ಕೆಲಸ ನಿಲ್ಲುತ್ತದೆ.'),
     facts: [],
-    show: { hash: '#/case/7', selector: '.cf-consent', hint: tr('Saroja’s consent record: who recorded it, for what, and which version of the text.', 'ಸರೋಜಾ ಅವರ ಒಪ್ಪಿಗೆ ದಾಖಲೆ: ಯಾರು ದಾಖಲಿಸಿದರು, ಯಾವುದಕ್ಕೆ, ಮತ್ತು ಪಠ್ಯದ ಯಾವ ಆವೃತ್ತಿ.') },
+    show: { hash: '#/case/7?tab=consent', selector: '.cf-consent', hint: tr('Saroja’s consent record: who recorded it, for what, and which version of the text.', 'ಸರೋಜಾ ಅವರ ಒಪ್ಪಿಗೆ ದಾಖಲೆ: ಯಾರು ದಾಖಲಿಸಿದರು, ಯಾವುದಕ್ಕೆ, ಮತ್ತು ಪಠ್ಯದ ಯಾವ ಆವೃತ್ತಿ.') },
   },
   {
     id: 'papers', art: 'papers', kn: 'ಪರಿಶೀಲನೆ', title: tr('Papers checked against the case', 'ದಾಖಲೆಗಳನ್ನು ಕಡತದೊಂದಿಗೆ ಹೋಲಿಕೆ'), who: tr('Reviewer at the taluk office', 'ತಾಲೂಕು ಕಚೇರಿಯ ಪರಿಶೀಲಕರು'),
@@ -74,7 +74,7 @@ export const tour = (): TourStep[] => [
     id: 'approve', art: 'approve', kn: 'ಒಪ್ಪಿಗೆ ಕೋಡ್', title: tr('The family says yes, on their own phone', 'ಕುಟುಂಬ ತಮ್ಮದೇ ಫೋನ್\u200cನಲ್ಲಿ ಒಪ್ಪುತ್ತದೆ'), who: tr('Family, by one-time code', 'ಕುಟುಂಬ, ಒಂದು ಬಾರಿಯ ಸಂಕೇತದಿಂದ'),
     body: tr('A loan request or an instalment claim is only drafted. It goes out after the family reads it in Kannada and confirms with a one-time code: valid five minutes, three tries, used once.', 'ಸಾಲದ ಕೋರಿಕೆ ಅಥವಾ ಕಂತಿನ ಬೇಡಿಕೆಯನ್ನು ಕರಡು ಮಾತ್ರ ಮಾಡಲಾಗುತ್ತದೆ. ಕುಟುಂಬ ಅದನ್ನು ಕನ್ನಡದಲ್ಲಿ ಓದಿ ಒಂದು ಬಾರಿಯ ಸಂಕೇತದಿಂದ ಖಚಿತಪಡಿಸಿದ ಮೇಲೆ ಮಾತ್ರ ಹೋಗುತ್ತದೆ: ಐದು ನಿಮಿಷ ಮಾನ್ಯ, ಮೂರು ಪ್ರಯತ್ನ, ಒಮ್ಮೆ ಮಾತ್ರ ಬಳಕೆ.'),
     facts: [clause('KA-PMAYG-2024-25:AM-02', c => inr(c.value!), tr('the loan a family can be asked to approve', 'ಕುಟುಂಬದಿಂದ ಅನುಮೋದನೆ ಕೇಳಬಹುದಾದ ಸಾಲ'))],
-    show: { hash: '#/case/1', selector: '.cf-approvals', hint: tr('Press Open the family’s phone, then I agree, and type the code the SMS shows.', 'ಕುಟುಂಬದ ಫೋನ್ ನೋಟ ತೆರೆಯಿರಿ, ನಂತರ ಒಪ್ಪುತ್ತೇನೆ ಒತ್ತಿ, SMS ತೋರಿಸುವ ಸಂಕೇತ ಬರೆಯಿರಿ.') },
+    show: { hash: '#/case/1?tab=consent', selector: '.cf-approvals', hint: tr('Press Open the family’s phone, then I agree, and type the code the SMS shows.', 'ಕುಟುಂಬದ ಫೋನ್ ನೋಟ ತೆರೆಯಿರಿ, ನಂತರ ಒಪ್ಪುತ್ತೇನೆ ಒತ್ತಿ, SMS ತೋರಿಸುವ ಸಂಕೇತ ಬರೆಯಿರಿ.') },
   },
   {
     id: 'photo', art: 'photo', kn: 'ಫೋಟೋ', title: tr('Each stage proven by a site photo', 'ಪ್ರತಿ ಹಂತಕ್ಕೆ ಸ್ಥಳದ ಫೋಟೋ ಆಧಾರ'), who: tr('Field officer, then reviewer', 'ಕ್ಷೇತ್ರ ಅಧಿಕಾರಿ, ನಂತರ ಪರಿಶೀಲಕರು'),
@@ -86,7 +86,7 @@ export const tour = (): TourStep[] => [
     id: 'recorder', art: 'recorder', kn: 'ದಾಖಲೆ', title: tr('The assistant is recorded, step by step', 'ಸಹಾಯಕನ ಪ್ರತಿ ಹೆಜ್ಜೆ ದಾಖಲು'), who: tr('Agent, citation guard, flight recorder', 'ಸಹಾಯಕ, ಆಧಾರ ಕಾವಲು, ಕಾರ್ಯ ದಾಖಲೆಗಾರ'),
     body: tr('An agent drafts the next steps for a case. Every rupee in its answer must trace to a tool result or a rule clause, and every step is sealed in a hash chain, so an edited record is caught at the exact step.', 'ಸಹಾಯಕ ಕಡತದ ಮುಂದಿನ ಹೆಜ್ಜೆಗಳನ್ನು ಕರಡು ಮಾಡುತ್ತಾನೆ. ಅದರ ಉತ್ತರದ ಪ್ರತಿ ರೂಪಾಯಿಗೆ ಸಾಧನದ ಫಲಿತಾಂಶ ಅಥವಾ ನಿಯಮದ ಆಧಾರ ಇರಬೇಕು, ಮತ್ತು ಪ್ರತಿ ಹೆಜ್ಜೆ ಹ್ಯಾಶ್ ಸರಪಳಿಯಲ್ಲಿ ಮುದ್ರೆಯಾಗುತ್ತದೆ; ಬದಲಿಸಿದ ದಾಖಲೆ ಅದೇ ಹೆಜ್ಜೆಯಲ್ಲಿ ಸಿಕ್ಕಿಬೀಳುತ್ತದೆ.'),
     facts: [],
-    show: { hash: '#/intelligence?case=7', selector: 'section[aria-labelledby="ar-h"]', hint: tr('Press Run the agent, then open the run in the flight recorder and play it back.', 'ಸಹಾಯಕನನ್ನು ಓಡಿಸಿ, ನಂತರ ಆ ಓಟವನ್ನು ಕಾರ್ಯ ದಾಖಲೆಗಾರದಲ್ಲಿ ತೆರೆದು ಮತ್ತೆ ಚಲಾಯಿಸಿ.') },
+    show: { hash: '#/intelligence?case=7&tab=agent', selector: 'section[aria-labelledby="ar-h"]', hint: tr('Press Run the agent, then open the run in the flight recorder and play it back.', 'ಸಹಾಯಕನನ್ನು ಓಡಿಸಿ, ನಂತರ ಆ ಓಟವನ್ನು ಕಾರ್ಯ ದಾಖಲೆಗಾರದಲ್ಲಿ ತೆರೆದು ಮತ್ತೆ ಚಲಾಯಿಸಿ.') },
   },
   {
     id: 'keys', art: 'keys', kn: 'ಕೀಲಿ', title: tr('Keys handed over', 'ಕೀಲಿ ಹಸ್ತಾಂತರ'), who: tr('Gowramma, Kudur (sample family)', 'ಗೌರಮ್ಮ, ಕುಡೂರು (ಮಾದರಿ ಕುಟುಂಬ)'),

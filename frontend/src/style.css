@@ -1474,3 +1474,69 @@ label.check { display: flex; gap: 8px; align-items: center; font-size: var(--t1)
 .fp-house figcaption span { opacity: .8; font-size: 13px; margin-left: 6px; }
 .fp-view { margin-top: 6px; font: inherit; font-weight: 650; font-size: 15px; background: none; border: 1px solid currentColor; border-radius: 8px; padding: 6px 12px; color: var(--neem); cursor: pointer; }
 .fp-view span { font-weight: 450; font-size: 13px; margin-left: 4px; }
+
+/* ---------- Page structure: tabs, blocks, "how this works" ---------- */
+.tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--rule-strong); margin: var(--s6) 0 var(--s6); overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs button { position: relative; display: inline-flex; align-items: center; gap: 8px; padding: 12px 18px 13px; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 600; color: var(--ink-3); cursor: pointer; white-space: nowrap; }
+.tabs button::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: -1px; height: 3px; background: transparent; }
+.tabs button:hover { color: var(--ink); }
+.tabs button[aria-selected='true'] { color: var(--neem); }
+.tabs button[aria-selected='true']::after { background: var(--laterite); }
+.tabs button:focus-visible { outline: 2px solid var(--turmeric); outline-offset: -4px; }
+.tab-count { font: 600 12px/1 var(--font-mono); padding: 3px 7px; border-radius: var(--r-pill); background: var(--well); color: var(--ink-2); }
+.tab-count.alert { background: var(--laterite); color: #fff; }
+.tab-panel { animation: fadeUp .25s var(--ease); }
+.tab-panel > * + * { margin-top: var(--s7); }
+.block-head { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--s4); flex-wrap: wrap; padding-bottom: var(--s3); margin-bottom: var(--s5); border-bottom: 1px solid var(--rule); }
+.block-head h2 { font-size: var(--t4); font-weight: 600; color: var(--ink); letter-spacing: -.01em; }
+.block-head p { color: var(--ink-3); font-size: var(--t2); margin-top: 4px; max-width: 70ch; }
+.block-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.how { margin-top: var(--s5); border-top: 1px dashed var(--rule-strong); padding-top: var(--s3); }
+.how summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--ink-2); list-style: none; display: inline-flex; gap: 6px; align-items: center; }
+.how summary::before { content: '+'; font-family: var(--font-mono); color: var(--laterite); }
+.how[open] summary::before { content: '−'; }
+.how-body { margin-top: var(--s3); color: var(--ink-2); font-size: 14.5px; line-height: 1.6; max-width: 72ch; display: grid; gap: 8px; }
+
+/* ---------- Case file ---------- */
+.casefile .cf-identity { grid-template-columns: minmax(0, 1fr) auto; align-items: end; border-bottom: 0; padding-bottom: var(--s5); }
+.casefile .cf-actions { margin-top: 0; justify-content: flex-end; }
+.casefile .cf-journey { margin-bottom: 0; padding: var(--s5) var(--s5) var(--s4); background: var(--paper); border: 1px solid var(--rule); border-radius: var(--r-data); }
+.cf-summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s6); align-items: stretch; }
+.cf-next { background: var(--neem); color: var(--surface); padding: clamp(24px, 3vw, 40px); border-radius: var(--r-data); display: flex; flex-direction: column; gap: var(--s3); align-items: flex-start; justify-content: center; }
+.cf-next .eyebrow { color: var(--turmeric); }
+.cf-next h2 { font-family: var(--font-display); font-weight: 450; font-size: clamp(26px, 2.6vw, 36px); letter-spacing: -.015em; line-height: 1.15; color: #fff; }
+.cf-next p { color: rgba(243, 246, 246, .78); font-size: var(--t3); max-width: 52ch; }
+.cf-next .btn.primary { margin-top: var(--s3); background: var(--turmeric); color: var(--charcoal); border-color: var(--turmeric); }
+.cf-summary .cf-house { align-self: stretch; display: grid; place-items: end center; }
+.cf-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--rule); border-radius: var(--r-data); background: var(--paper); }
+.cf-facts button { text-align: left; font: inherit; border: 0; background: none; padding: var(--s5); cursor: pointer; display: grid; gap: 4px; color: inherit; }
+.cf-facts button + button { border-left: 1px solid var(--rule); }
+.cf-facts button:hover { background: var(--surface); }
+.cf-facts button:focus-visible { outline: 2px solid var(--turmeric); outline-offset: -2px; }
+.cf-facts dt { font-size: 13px; color: var(--ink-3); font-weight: 600; }
+.cf-facts dd { margin: 0; font-family: var(--font-mono); font-size: 24px; color: var(--ink); }
+.cf-facts dd.bad { color: var(--laterite); }
+.cf-facts small { font-size: 13px; color: var(--ink-3); }
+.cf-money { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s7); align-items: center; }
+.cf-two { display: grid; grid-template-columns: 1fr; gap: var(--s7); }
+.cf-two .cf-approvals { margin: 0; background: none; border: 0; box-shadow: none; padding: 0; }
+.cf-two .cf-approvals > .panel-head { padding-bottom: var(--s3); margin-bottom: var(--s4); border-bottom: 1px solid var(--rule); }
+.cf-two .cf-approvals > .panel-head h2 { font-size: var(--t4); font-weight: 600; }
+.casefile .doc-list.panel, .casefile .milestones.panel { padding: var(--s3) var(--s5); }
+@media (max-width: 960px) {
+  .cf-summary, .cf-money, .cf-two { grid-template-columns: 1fr; }
+  .cf-summary .cf-house { display: none; }
+  .cf-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cf-facts button:nth-child(3) { border-left: 0; }
+  .cf-facts button:nth-child(n+3) { border-top: 1px solid var(--rule); }
+  .casefile .cf-identity { grid-template-columns: 1fr; }
+  .casefile .cf-actions { justify-content: flex-start; }
+}
+.fin-loan .fin-afford { max-width: 760px; }
+@media (max-width: 640px) {
+  .casefile .cf-journey { display: none; }
+  .casefile .cf-actions { flex-wrap: nowrap; }
+  .casefile .cf-actions .btn.primary { flex: 1; justify-content: center; min-width: 0; }
+  .tabs button { padding: 10px 12px 11px; font-size: 14px; }
+}

@@ -35,12 +35,18 @@
 
 ## Contents
 
-| | | |
-|---|---|---|
-| 01 [What is this?](#01--what-is-this) | 05 [How it works](#05--how-it-works) | 09 [Testing and benchmarks](#09--testing-and-benchmarks) |
-| 02 [Why we built it](#02--why-we-built-it) | 06 [Technology stack](#06--technology-stack) | 10 [Security and privacy](#10--security-and-privacy) |
-| 03 [See it in action](#03--see-it-in-action) | 07 [Getting started](#07--getting-started) | 11 [Limitations and roadmap](#11--limitations-and-roadmap) |
-| 04 [Key capabilities](#04--key-capabilities) | 08 [Engineering decisions](#08--engineering-decisions) | 12 [Contributing and license](#12--contributing-and-license) |
+1. [What is this?](#01--what-is-this)
+2. [Why we built it](#02--why-we-built-it)
+3. [See it in action](#03--see-it-in-action)
+4. [Key capabilities](#04--key-capabilities)
+5. [How it works](#05--how-it-works)
+6. [Technology stack](#06--technology-stack)
+7. [Getting started](#07--getting-started)
+8. [Engineering decisions](#08--engineering-decisions)
+9. [Testing and benchmarks](#09--testing-and-benchmarks)
+10. [Security and privacy](#10--security-and-privacy)
+11. [Limitations and roadmap](#11--limitations-and-roadmap)
+12. [Contributing and license](#12--contributing-and-license)
 
 ## 01 — What is this?
 

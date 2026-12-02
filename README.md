@@ -27,7 +27,7 @@
 <br />
 
 <a href="docs/assets/film.mp4"><img src="docs/assets/film.gif" width="860" alt="Two screens, one decision: a short film. A house draws itself, plinth, walls, roof: a sanction is not a home. A ₹70,000 loan is requested on the officer's desk and waits as Pending. A thread carries the code to Lakshmamma's phone, where she reads the loan in Kannada, types her own one-time code and agrees. The thread returns; the desk shows Executed, ran once. Four sealed steps line up below; one figure is changed to ₹7,00,000 and every seal from step one turns red. The family's Kannada page shows their house at 25%." /></a>
-<br /><sub><b>Two screens, one decision.</b> One ₹70,000 loan, from the officer's desk to the family's phone and back, sealed at every step. Real screens from the app. <a href="docs/assets/film.mp4">Watch in full quality (MP4, 39 s)</a></sub>
+<br /><sub><b>Two screens, one decision.</b> One ₹70,000 loan, from the officer's desk to the family's phone and back, sealed at every step. Real screens from the app. <a href="docs/assets/film.mp4">Watch in full quality (MP4, 35 s)</a></sub>
 
 </div>
 

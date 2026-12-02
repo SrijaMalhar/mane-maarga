@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, Numeric, String, Text
+from sqlalchemy import JSON, Boolean, DateTime, ForeignKey, Integer, Numeric, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.sql import func
 
@@ -160,6 +160,8 @@ class ConstructionEvidence(Base):
     gps_lat: Mapped[float | None] = mapped_column(Numeric(9, 6), nullable=True)
     gps_lon: Mapped[float | None] = mapped_column(Numeric(9, 6), nullable=True)
     fingerprint: Mapped[str | None] = mapped_column(String(512), nullable=True)
+    # A reviewer's shadow measurement and its result (photo_checks.shadow_check), kept so it shows on review.
+    shadow_check: Mapped[dict | None] = mapped_column(JSON, nullable=True)
 
 
 class RecoveryTask(Base):

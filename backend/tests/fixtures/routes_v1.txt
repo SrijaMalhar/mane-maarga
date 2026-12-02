@@ -64,6 +64,7 @@ POST /api/cases/{case_id}/progress-link/sms
 POST /api/cases/{case_id}/recovery-tasks
 POST /api/cases/{case_id}/stages
 POST /api/cases/{case_id}/stages/{stage_id}/evidence
+POST /api/construction-evidence/{evidence_id}/shadow
 POST /api/documents/{document_id}/extract
 POST /api/engine/affordability
 POST /api/engine/eligibility

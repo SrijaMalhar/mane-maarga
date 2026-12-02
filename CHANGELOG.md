@@ -2,6 +2,13 @@
 
 Dates are build days of the Mane Maarga Master Plan v2. Each line names what changed and how it was checked.
 
+## Sun and shadow · 2 Dec 2026 · A photo's date can be edited; its shadows cannot
+- **Light check on every site photo.** The reviewer sees where the sun stood at the photo's claimed time and place ("At 8:12 am the sun was 22° up, in the south-east"). A bright daylight photo that claims a time after dark is flagged, like the other checks.
+- **Shadow check.** In the photo review, *Measure a shadow* turns the photo into a canvas: tap the top of something upright, its base and the tip of its shadow. The shadow's length gives the sun's real height, compared with its height at the claimed time (±10°), with the times that day it does fit, drawn on the day's sun path. A shadow that does not fit is a warning that needs a written reason to accept. New route `POST /api/construction-evidence/{id}/shadow` (operator or admin), audited; the result is kept on the photo (migration 0009). [ADR 0007](docs/adr/0007-shadow-check.md).
+- **Fixed: capture times.** EXIF capture times are the phone's own clock. They were read as UTC; they are now read with the photo's own offset, or as India time. The where and when checks barely move; the sun checks depend on it.
+- **Demo.** Sample photos claim the early-morning time their long shadows show; the problem photo claims 8:40 pm and is flagged. The demo runs the same sun maths in the browser.
+- Checked by: 148 backend tests (9 new: the sun against reference values, two daily crossings, time zones, light flags, shadows that fit and do not, too-small marks, roles), the TypeScript sun matching the Python one at the same points, ruff, ESLint, tsc and the build, and the feature driven end to end in English and Kannada with Playwright.
+
 ## v0.1.0 · 30 Nov 2026 · First tagged release
 Everything below this line, plus the groundwork that makes the repository easy to trust and contribute to. Versions follow [semantic versioning](https://semver.org/): until 1.0, a minor version may change behaviour.
 - **Landing and explore pages.** The landing page leads from the hero into a house that builds itself as you scroll, with the money that matters at each stage. The explore page asks who you want to be (field officer, reviewer or family) and opens the demo on that person's screen.

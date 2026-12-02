@@ -1,13 +1,18 @@
 /**
  * Site photo checks for the in-browser demo, mirroring backend/app/photo_checks.py:
  * where (photo GPS vs plot pin), when (capture time vs upload) and reused (a 16x16 grey thumbnail
- * compared with every other site photo). Flags for a reviewer, never a verdict.
+ * compared with every other site photo), light (where the sun was at the claimed time) and, on request,
+ * shadow (a traced shadow's sun height against the claimed time). Flags for a reviewer, never a verdict.
  */
+import { istParts, solarPosition, timesAtElevation } from './sun'
 
 export const NEAR_M = 150
 export const FAR_M = 1000
 export const STALE_DAYS = 30
 export const SAME_PICTURE = 0.06
+export const DARK_SUN = -6
+export const BRIGHT = 100
+export const SHADOW_TOLERANCE = 10
 
 export type PhotoMeta = { taken_at: string | null; gps: [number, number] | null; fingerprint: string | null }
 export type Other = { evidence_id: number; case_id: number; who: string; village: string; stage_name: string; same_case: boolean; fingerprint: string | null }
@@ -15,7 +20,54 @@ export type Checks = {
   where: { state: 'no_plot' | 'no_gps' | 'at_plot' | 'near' | 'far'; flag: boolean; distance_m?: number; bearing_deg?: number }
   when: { state: 'no_time' | 'fresh' | 'stale' | 'future'; flag: boolean; taken_at?: string; days_before_upload?: number }
   reused: { state: 'unique' | 'reused' | 'unknown'; flag: boolean; matches: Array<Omit<Other, 'fingerprint'> & { distance: number }> }
-  flags: Array<'where' | 'when' | 'reused'>
+  light: Light
+  shadow?: Shadow | null
+  flags: Array<'where' | 'when' | 'reused' | 'light' | 'shadow'>
+}
+export type Light = { state: 'unknown' | 'day' | 'twilight' | 'night' | 'dark_but_bright'; flag: boolean; sun_elevation?: number; sun_azimuth?: number; local_time?: string; date?: string; brightness?: number }
+export type Pt = [number, number]
+export type Shadow = {
+  state: 'fits' | 'does_not_fit' | 'cannot_check'; reason?: 'too_small' | 'no_time' | 'no_place' | 'sun_down' | 'wrong_height' | null
+  measured_elevation: number | null; tolerance: number; expected_elevation?: number; sun_azimuth?: number; local_time?: string; date?: string
+  difference?: number; fits_at?: string[]; lat?: number; lon?: number; marks?: { top: Pt; base: Pt; tip: Pt }; measured_by?: string; measured_at?: string
+}
+
+export function brightness(fp: string | null) {
+  if (!fp) return null
+  const px = fp.match(/../g)!.map(h => parseInt(h, 16))
+  return px.reduce((a, b) => a + b, 0) / px.length
+}
+
+/** Where the sun was when the photo says it was taken. A bright daylight photo claimed after dark is flagged. */
+export function lightCheck(takenAt: string | null, at: [number, number] | null, bright: number | null): Light {
+  if (!takenAt || !at) return { state: 'unknown', flag: false }
+  const when = new Date(takenAt)
+  const { elevation, azimuth } = solarPosition(at[0], at[1], when)
+  const { date, time } = istParts(when)
+  const state = elevation > 0 ? 'day' : elevation > DARK_SUN ? 'twilight' : 'night'
+  const out: Light = { state, flag: false, sun_elevation: Math.round(elevation * 10) / 10, sun_azimuth: Math.round(azimuth), local_time: time, date }
+  if (bright != null) {
+    out.brightness = Math.round(bright)
+    if (state === 'night' && bright >= BRIGHT) Object.assign(out, { state: 'dark_but_bright', flag: true })
+  }
+  return out
+}
+
+/** Three marks in image pixels: the top of something upright, its base, and the tip of its shadow. */
+export function shadowCheck(takenAt: string | null, at: [number, number] | null, top: Pt, base: Pt, tip: Pt): Shadow {
+  const h = Math.hypot(top[0] - base[0], top[1] - base[1]); const len = Math.hypot(tip[0] - base[0], tip[1] - base[1])
+  const measured = h > 0 && len > 0 ? Math.round((Math.atan2(h, len) * 180 / Math.PI) * 10) / 10 : null
+  const out: Shadow = { measured_elevation: measured, tolerance: SHADOW_TOLERANCE, state: 'cannot_check' }
+  if (measured == null || h < 8 || len < 8) return { ...out, reason: 'too_small' }
+  if (!takenAt || !at) return { ...out, reason: !takenAt ? 'no_time' : 'no_place' }
+  const when = new Date(takenAt)
+  const { elevation, azimuth } = solarPosition(at[0], at[1], when)
+  const { date, time } = istParts(when)
+  const el = Math.round(elevation * 10) / 10
+  Object.assign(out, { expected_elevation: el, sun_azimuth: Math.round(azimuth), local_time: time, date, difference: Math.round((measured - elevation) * 10) / 10, fits_at: timesAtElevation(at[0], at[1], date, measured), lat: at[0], lon: at[1] })
+  if (elevation <= 0) return { ...out, state: 'does_not_fit', reason: 'sun_down' }
+  const fits = Math.abs(measured - elevation) <= SHADOW_TOLERANCE
+  return { ...out, state: fits ? 'fits' : 'does_not_fit', reason: fits ? null : 'wrong_height' }
 }
 
 /** GPS and DateTimeOriginal from a JPEG's EXIF block. Anything unreadable comes back as null. */
@@ -58,7 +110,9 @@ function parseTiff(v: DataView, t: number) {
   const exif = exifPtr ? ifd(t + u32(exifPtr.at)) : new Map()
   const raw = ascii(exif.get(0x9003)) || ascii(root.get(0x0132))
   const m = raw.match(/^(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2}):(\d{2})/)
-  const taken_at = m ? `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}+00:00` : null
+  // A phone writes its own clock: use OffsetTimeOriginal when present, otherwise India time (every plot is in Karnataka).
+  const off = ascii(exif.get(0x9011)).match(/^[+-]\d{2}:\d{2}/)?.[0] ?? '+05:30'
+  const taken_at = m ? new Date(`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}${off}`).toISOString() : null
   let gps: [number, number] | null = null
   if (gpsPtr) {
     const g = ifd(t + u32(gpsPtr.at))
@@ -130,6 +184,7 @@ export function evaluate(photo: PhotoMeta & { uploaded_at: string | null }, plot
   }
   const matches = photo.fingerprint ? others.filter(o => o.fingerprint && o.fingerprint.length === photo.fingerprint!.length).map(o => ({ o, d: pictureDistance(photo.fingerprint!, o.fingerprint!) })).filter(x => x.d < SAME_PICTURE).map(({ o, d }) => ({ evidence_id: o.evidence_id, case_id: o.case_id, who: o.who, village: o.village, stage_name: o.stage_name, same_case: o.same_case, distance: Math.round(d * 1000) / 1000 })) : []
   const reused: Checks['reused'] = { state: matches.length ? 'reused' : photo.fingerprint ? 'unique' : 'unknown', flag: matches.length > 0, matches: matches.slice(0, 5) }
-  const flags = ([['where', where], ['when', when], ['reused', reused]] as const).filter(([, c]) => c.flag).map(([k]) => k)
-  return { where, when, reused, flags }
+  const light = lightCheck(photo.taken_at, plot ?? photo.gps, brightness(photo.fingerprint))
+  const flags = ([['where', where], ['when', when], ['reused', reused], ['light', light]] as const).filter(([, c]) => c.flag).map(([k]) => k) as Checks['flags']
+  return { where, when, reused, light, flags }
 }

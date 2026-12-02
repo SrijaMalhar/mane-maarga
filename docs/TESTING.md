@@ -6,7 +6,7 @@ What is tested, how, and what is not. Everything here runs in CI on every push a
 
 ```bash
 make test                                   # backend tests, then frontend type check and build
-cd backend && python -m pytest -q           # backend only: 139 tests, about 15 seconds
+cd backend && python -m pytest -q           # backend only: 148 tests, about 15 seconds
 cd backend && python -m pytest -q tests/test_approvals.py -k replay   # one area
 make lint && make rules-lint && make eval   # the rest of CI's backend job
 ```
@@ -45,10 +45,10 @@ Tests use a throwaway SQLite database and a temporary upload folder created per 
 | `test_approvals.py` | 11 | the approval gate: bypass, replay, tampering, expiry, wrong approver |
 | `test_engine.py`, `test_rules.py` | 20 | money ladder, affordability, eligibility, rule packs |
 | `test_recorder.py`, `test_runtime.py`, `test_agents.py` | 16 | agent runtime, citation guard, sealing, tamper detection, replay |
-| `test_photo_checks.py` | 6 | where, when, reused-picture checks |
+| `test_photo_checks.py` | 15 | where, when, reused-picture, light and shadow checks; the sun's position against reference values |
 | `test_engine_api.py`, `test_speech.py`, `test_benchmark.py`, `test_routes.py` | 13 | engine endpoints, speech, benchmark regression, route contract |
 
-Counts are test functions; pytest reports 139 because some are parametrised.
+Counts are test functions; pytest reports 148 because some are parametrised.
 
 ## Frontend checks
 

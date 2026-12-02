@@ -16,7 +16,7 @@ const now = () => new Date().toISOString()
 /* The same PMAY-G Karnataka rule pack the API reads, synced from backend/app/engine/rules_data (see scripts/sync-rules.mjs). */
 import { formatINR } from './money'
 import KA_PMAYG from '../generated/rules/KA__pmayg__2024-25.json'
-import { evaluate, fingerprint, readExif } from './photo-check'
+import { evaluate, fingerprint, readExif, shadowCheck, type Pt, type Shadow } from './photo-check'
 import CREDITS from './photo-credits.json'
 const amount = (key: string) => KA_PMAYG.amounts.find(a => a.key === key)!
 const PACK = {
@@ -79,7 +79,7 @@ function seed(): Store {
         s.evidence.push({ id: s.seq++, case_id: cid, stage_id: st.id, original_name: `${code}-site.jpg`, caption: '', sample_url: familyPhoto(cid, code as string), verification_status: 'accepted', uploaded_by: 'field_officer_magadi', uploaded_at: day, reviewed_by: 'field_supervisor', review_note: '', reviewed_at: day })
       } else if (i === done) {
         // The stage being built now: the field officer's latest photo, waiting for a reviewer.
-        s.evidence.push({ id: s.seq++, case_id: cid, stage_id: st.id, original_name: `${code}-site.jpg`, caption: '', sample_url: familyPhoto(cid, code as string), taken_override: new Date(Date.now() - 3 * 3600e3).toISOString(), verification_status: 'pending_review', uploaded_by: 'field_officer_magadi', uploaded_at: now(), reviewed_by: null, review_note: '', reviewed_at: null })
+        s.evidence.push({ id: s.seq++, case_id: cid, stage_id: st.id, original_name: `${code}-site.jpg`, caption: '', sample_url: familyPhoto(cid, code as string), taken_override: istAt(1, 8, 12), verification_status: 'pending_review', uploaded_by: 'field_officer_magadi', uploaded_at: now(), reviewed_by: null, review_note: '', reviewed_at: null })
       }
     })
   })
@@ -117,6 +117,13 @@ export function photoCredit(url: string | null | undefined) {
   return key ? (CREDITS as Record<string, string>)[key] ?? null : null
 }
 
+/** The sample photos were taken in low morning sun (long shadows), so their claimed time is a recent morning, India time. */
+function istAt(daysAgo: number, hh: number, mm: number) {
+  const nowIst = new Date(Date.now() + 330 * 60000)
+  const day = new Date(Date.UTC(nowIst.getUTCFullYear(), nowIst.getUTCMonth(), nowIst.getUTCDate() - daysAgo, hh, mm) - 330 * 60000)
+  return (day.getTime() > Date.now() ? new Date(day.getTime() - 86400000) : day).toISOString()
+}
+
 /** Reads GPS, time and the fingerprint once per photo, from the file itself. */
 async function ensureMeta(e: Row) {
   if (e.meta) return
@@ -130,9 +137,12 @@ async function photoChecks(s: Store, e: Row) {
   const c = s.cases.find(x => x.id === e.case_id)
   const stageName = (id: number) => s.stages.find(x => x.id === id)?.stage_name ?? 'a stage'
   const others = s.evidence.filter(o => o.id !== e.id).map(o => { const oc = s.cases.find(x => x.id === o.case_id); return { evidence_id: o.id, case_id: o.case_id, who: String(oc?.beneficiary_name ?? '').split(' (')[0], village: oc?.village ?? '', stage_name: stageName(o.stage_id), same_case: o.case_id === e.case_id, fingerprint: o.fingerprint } })
-  return evaluate({ taken_at: e.taken_at, gps: e.gps, fingerprint: e.fingerprint, uploaded_at: e.uploaded_at }, c?.plot_lat != null ? [Number(c.plot_lat), Number(c.plot_lon)] : null, others)
+  const out = evaluate({ taken_at: e.taken_at, gps: e.gps, fingerprint: e.fingerprint, uploaded_at: e.uploaded_at }, c?.plot_lat != null ? [Number(c.plot_lat), Number(c.plot_lon)] : null, others)
+  out.shadow = (e.shadow_check as Shadow | undefined) ?? null
+  if (out.shadow?.state === 'does_not_fit') out.flags.push('shadow')
+  return out
 }
-const evidenceOut = async (s: Store, e: Row) => { const checks = await photoChecks(s, e); const { meta: _m, fingerprint: _f, taken_override: _t, ...rest } = e; void _m; void _f; void _t; return { ...rest, checks } }
+const evidenceOut = async (s: Store, e: Row) => { const checks = await photoChecks(s, e); const { meta: _m, fingerprint: _f, taken_override: _t, shadow_check: _s, ...rest } = e; void _m; void _f; void _t; void _s; return { ...rest, checks } }
 const blobs = new Map<number, Blob>()
 
 function audit(s: Store, action: string, case_id: number | null, detail = '', actor = 'demo_visitor') { s.audit.unshift({ id: s.seq++, case_id, actor, action, detail, created_at: now() }) }
@@ -417,12 +427,25 @@ function routes(s: Store): Array<[string, RegExp, Handler]> {
       const c = caseOr404(m[1]); const st = s.stages.find(x => x.id === Number(m[2]) && x.case_id === c.id); if (!st) throw new ApiError('Case or stage not found', 404)
       const f = b.__file as File | undefined
       if (f && !['image/jpeg', 'image/png', 'image/webp'].includes(f.type)) throw new ApiError('Evidence must be JPEG, PNG or WebP', 415)
-      // Demo samples: 'good' is this family's own photo, taken just now; 'problem' is Gowramma's old photo of the same stage, re-sent.
+      // Demo samples: 'good' is this family's own photo from this morning; 'problem' is Gowramma's old photo of the same stage, re-sent and claimed at 8:40 pm.
       const sample_url = f ? undefined : b.sample === 'problem' ? familyPhoto(c.id === 5 ? 1 : 5, st.stage_code) : familyPhoto(c.id, st.stage_code)
       if (!f && !sample_url) throw new ApiError('No sample photo for this stage', 404)
-      const e: Row = { id: s.seq++, case_id: c.id, stage_id: st.id, original_name: f ? f.name : b.sample === 'problem' ? `IMG_${4000 + s.seq}.jpg` : `${st.stage_code}-site.jpg`, caption: '', sample_url, taken_override: !f && b.sample !== 'problem' ? new Date(Date.now() - 2 * 3600e3).toISOString() : undefined, verification_status: 'pending_review', uploaded_by: f ? 'demo_visitor' : 'field_officer_magadi', uploaded_at: now(), reviewed_by: null, review_note: '', reviewed_at: null }
+      const e: Row = { id: s.seq++, case_id: c.id, stage_id: st.id, original_name: f ? f.name : b.sample === 'problem' ? `IMG_${4000 + s.seq}.jpg` : `${st.stage_code}-site.jpg`, caption: '', sample_url, taken_override: f ? undefined : b.sample === 'problem' ? istAt(2, 20, 40) : istAt(0, 8, 20), verification_status: 'pending_review', uploaded_by: f ? 'demo_visitor' : 'field_officer_magadi', uploaded_at: now(), reviewed_by: null, review_note: '', reviewed_at: null }
       if (f) blobs.set(e.id, f)
       s.evidence.unshift(e); audit(s, 'construction_evidence_uploaded', c.id, `stage_id=${st.id}; review_required`); return evidenceOut(s, e)
+    }],
+    ['POST', /^\/api\/construction-evidence\/(\d+)\/shadow$/, async (m, b) => {
+      const e = s.evidence.find(x => x.id === Number(m[1])); if (!e) throw new ApiError('Photo not found', 404)
+      const pt = (v: unknown) => Array.isArray(v) && v.length === 2 && v.every(n => Number.isFinite(Number(n))) ? [Number(v[0]), Number(v[1])] as Pt : null
+      const top = pt(b.top), base = pt(b.base), tip = pt(b.tip)
+      if (!top || !base || !tip) throw new ApiError('top, base and tip: two numbers each', 422)
+      await ensureMeta(e)
+      const c = s.cases.find(x => x.id === e.case_id)
+      const at: [number, number] | null = c?.plot_lat != null ? [Number(c.plot_lat), Number(c.plot_lon)] : (e.gps as [number, number] | null)
+      const result: Shadow = { ...shadowCheck(e.taken_at as string | null, at, top, base, tip), marks: { top, base, tip }, measured_by: DEMO_USER.username, measured_at: now() }
+      e.shadow_check = result
+      audit(s, 'construction_evidence_shadow_measured', e.case_id as number, `evidence_id=${e.id}; state=${result.state}; measured=${result.measured_elevation}; expected=${result.expected_elevation ?? 'None'}`)
+      return result
     }],
     ['PATCH', /^\/api\/construction-evidence\/(\d+)\/review$/, async (m, b) => {
       const e = s.evidence.find(x => x.id === Number(m[1])); if (!e) throw new ApiError('Photo not found', 404)

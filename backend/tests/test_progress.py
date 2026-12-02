@@ -11,7 +11,7 @@ from app.api import progress
 from app.core import config
 from app.database import SessionLocal
 from app.models import ProgressLink
-from tests.test_photo_checks import BIDADI, jpeg, upload
+from tests.test_photo_checks import BIDADI, daylight, jpeg, upload
 
 STAGES = [("plinth", "Plinth", 85000), ("lintel", "Walls to lintel", 102000), ("roof", "Roof", 102000)]
 
@@ -39,7 +39,7 @@ def make_case(client, consent=True, plot=BIDADI):
 
 
 def fresh_photo(seed: int) -> bytes:
-    return jpeg(seed, BIDADI[0] + 0.0002, BIDADI[1] + 0.0002, datetime.now(UTC) - timedelta(hours=2))
+    return jpeg(seed, BIDADI[0] + 0.0002, BIDADI[1] + 0.0002, daylight())
 
 
 def public(client, token, path=""):

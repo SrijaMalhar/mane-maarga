@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState, type ChangeEvent } from 'react'
-import { AlertTriangle, Camera, CheckCircle2, Clock3, Copy, Hammer, MapPin, RotateCcw, ShieldCheck } from 'lucide-react'
+import { AlertTriangle, Camera, CheckCircle2, Clock3, Copy, Hammer, MapPin, RotateCcw, ShieldCheck, Sun } from 'lucide-react'
 import House from '../components/House'
 import PlotPanel from '../components/PlotPanel'
 import ProgressShare from '../components/ProgressShare'
 import SiteVisits from '../components/SiteVisits'
+import { ShadowCanvas, ShadowPanel, lightText } from '../components/ShadowCheck'
+import type { Pt, Shadow } from '../lib/photo-check'
 import { CasePicker, Dialog, Empty, HowItWorks, Notice, PageHead, Skeleton, Tag, TabPanel, Tabs, useTab } from '../components/ui'
 import { type CaseItem, type Evidence, type Stage, type StageStatus } from '../lib/api'
 import { href, useApp } from '../lib/app-context'
@@ -98,6 +100,7 @@ function CheckRows({ c }: { c: Checks }) {
       {row(c.where.flag, MapPin, tr('Where', 'ಎಲ್ಲಿ'), where)}
       {row(c.when.flag, Clock3, tr('When', 'ಯಾವಾಗ'), when)}
       {row(c.reused.flag, Copy, tr('Used before?', 'ಹಿಂದೆ ಬಳಸಲಾಗಿದೆಯೇ?'), reused)}
+      {c.light && row(c.light.flag, Sun, tr('Light', 'ಬೆಳಕು'), lightText(c.light))}
     </ul>
   )
 }
@@ -111,28 +114,42 @@ function ReviewPhoto({ e, stage, onClose, onDone }: { e: Evidence; stage: Stage;
   const [note, setNote] = useState('')
   const [asking, setAsking] = useState(false)
   const [reason, setReason] = useState('')
-  const flags = e.checks?.flags ?? []
-  const match = e.checks?.reused.matches[0]
+  const [checks, setChecks] = useState(e.checks)
+  const [measuring, setMeasuring] = useState(false)
+  const [measuringBusy, setMeasuringBusy] = useState(false)
+  const flags = checks?.flags ?? []
+  const match = checks?.reused.matches[0]
   const matchUrl = usePhoto(api, match?.evidence_id ?? -1)
   const [err, setErr] = useState('')
   async function decide(status: 'accepted' | 'retake') {
     try { await api.patch(`/api/construction-evidence/${e.id}/review`, { status, note: status === 'accepted' ? reason : note }); onDone(status === 'accepted' ? tr(`Photo accepted. ${stage.stage_name} can now be marked verified.`, `ಫೋಟೋ ಒಪ್ಪಲಾಗಿದೆ. ಈಗ ${stg(stage.stage_name)} ಹಂತವನ್ನು ಪರಿಶೀಲಿತ ಎಂದು ಗುರುತಿಸಬಹುದು.`) : tr('Retake asked', 'ಮತ್ತೆ ತೆಗೆಯಲು ಕೇಳಲಾಗಿದೆ')) } catch (er) { setErr(er instanceof Error ? er.message : tr('Could not save the review', 'ಪರಿಶೀಲನೆಯನ್ನು ಉಳಿಸಲು ಆಗಲಿಲ್ಲ')) }
   }
+  async function measure(marks: { top: Pt; base: Pt; tip: Pt }) {
+    setMeasuringBusy(true); setErr('')
+    try {
+      const res = await api.post<Shadow>(`/api/construction-evidence/${e.id}/shadow`, marks)
+      setChecks(c => c && { ...c, shadow: res, flags: [...c.flags.filter(f => f !== 'shadow'), ...(res.state === 'does_not_fit' ? ['shadow' as const] : [])] })
+      setMeasuring(false)
+    } catch (er) { setErr(er instanceof Error ? er.message : tr('Could not compare the shadow', 'ನೆರಳನ್ನು ಹೋಲಿಸಲು ಆಗಲಿಲ್ಲ')) } finally { setMeasuringBusy(false) }
+  }
   return (
     <Dialog title={stg(stage.stage_name)} eyebrow={tr('Site photo', 'ಸ್ಥಳದ ಫೋಟೋ')} onClose={onClose} wide>
       <div className="ev-review">
         <div className="ev-left">
+          {measuring && url ? <ShadowCanvas src={url} alt={tr(`Site photo for ${stage.stage_name}, to mark a shadow on`, `ನೆರಳು ಗುರುತಿಸಲು ${stg(stage.stage_name)} ಹಂತದ ಸ್ಥಳದ ಫೋಟೋ`)} busy={measuringBusy} onCancel={() => setMeasuring(false)} onDone={m => void measure(m)} /> : <>
           <div className={`ev-pair${match && matchUrl ? ' two' : ''}`}>
             <figure className="ev-big">{url ? <img src={url} alt={tr(`Site photo for ${stage.stage_name}: ${e.original_name}`, `${stg(stage.stage_name)} ಹಂತದ ಸ್ಥಳದ ಫೋಟೋ: ${e.original_name}`)} /> : <Skeleton lines={8} />}{match && <figcaption>{tr('This photo', 'ಈ ಫೋಟೋ')}</figcaption>}</figure>
             {photoCredit(e.sample_url) && !match && <p className="ev-credit"><a href={photoCredit(e.sample_url)!} target="_blank" rel="noreferrer">{tr('Photo: urbzoo, CC BY 2.0 (Wikimedia Commons)', 'ಫೋಟೋ: urbzoo, CC BY 2.0 (ವಿಕಿಮೀಡಿಯಾ ಕಾಮನ್ಸ್)')}</a></p>}
             {match && matchUrl && <figure className="ev-big match"><img src={matchUrl} alt={tr(`The same picture already filed for ${match.who}`, `${match.who} ಅವರ ಕಡತದಲ್ಲಿ ಈಗಾಗಲೇ ಇರುವ ಇದೇ ಚಿತ್ರ`)} /><figcaption>{tr('Already on file', 'ಈಗಾಗಲೇ ಕಡತದಲ್ಲಿದೆ')}: {match.who}, {tr(match.stage_name.toLowerCase(), stg(match.stage_name))} ({match.village})</figcaption></figure>}
           </div>
-          {e.checks && (
+          </>}
+          {checks && (
             <div className="ev-checkbox">
-              <CheckRows c={e.checks} />
-              {e.checks.where.distance_m != null && <DistanceRing w={e.checks.where} />}
+              <CheckRows c={checks} />
+              {checks.where.distance_m != null && <DistanceRing w={checks.where} />}
             </div>
           )}
+          {checks && !measuring && <ShadowPanel s={checks.shadow} canMeasure={canEdit && !!url} onMeasure={() => setMeasuring(true)} />}
         </div>
         <div className="ev-side">
           <dl className="ev-meta">

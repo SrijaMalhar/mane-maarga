@@ -20,7 +20,7 @@
 
 <br />
 
-| 17 | 6 | 11 | 78 | 139 | 0 |
+| 17 | 6 | 11 | 79 | 148 | 0 |
 |:---:|:---:|:---:|:---:|:---:|:---:|
 | **cited rule clauses**<br /><sub>every rupee has a source</sub> | **gated actions**<br /><sub>wait for the family's yes</sub> | **typed agent tools**<br /><sub>the model picks, code runs</sub> | **API routes**<br /><sub>each with who may call it</sub> | **backend tests**<br /><sub>many try to break a safeguard</sub> | **known vulnerabilities**<br /><sub>audited on every push</sub> |
 
@@ -123,6 +123,7 @@ The rest of the product, from the officer's desk to the flight recorder, is one 
 
 - **Red-pen document checks.** Land records and sanction orders are read (pypdf and Tesseract, English and Kannada) and compared with the case field by field. A person verifies, rejects or asks for a correction.
 - **Site photos that prove the stage.** Each photo is checked for **where** (GPS against the plot pin), **when** (capture time against upload) and **whether it was used before** (a fingerprint compared with every photo on file). The checks warn; accepting a flagged photo needs a written reason.
+- **Shadows that tell the time.** A photo's date can be edited; its shadows cannot. Every photo shows where the sun stood at its claimed time and place, and a daylight photo "taken" after dark is flagged. A reviewer can trace one shadow: its length gives the sun's real height, drawn on the day's sun path with the times the photo actually fits.
 
 ### For administrators and auditors
 
@@ -164,12 +165,12 @@ flowchart LR
         DEMO["In-browser demo API<br/>(hosted preview)"]
     end
     subgraph Server["FastAPI"]
-        API["REST API<br/>78 routes · JWT · roles"]
+        API["REST API<br/>79 routes · JWT · roles"]
         ENG["Rules engine<br/>rule packs · ladder · 30% cap"]
         RT["Agent runtime<br/>11 tools · citation guard"]
         GATE["Approval gate<br/>one executor"]
         DOC["Document AI<br/>pypdf · Tesseract"]
-        PH["Photo checks<br/>where · when · reused"]
+        PH["Photo checks<br/>where · when · reused · sun"]
     end
     UI -- "REST" --> API
     UI -. "no API found" .-> DEMO
@@ -292,7 +293,7 @@ erDiagram
     CASE ||--o{ PROGRESS_LINK : "family's page"
 ```
 
-Plus users, the audit log, intake sessions, budget plans, recovery tasks and evaluation runs: 19 tables across 8 Alembic migrations.
+Plus users, the audit log, intake sessions, budget plans, recovery tasks and evaluation runs: 19 tables across 9 Alembic migrations.
 
 ## 06 — Technology stack
 
@@ -364,7 +365,7 @@ To stop: `docker compose down`. Data stays in Docker volumes; `docker compose do
 
 ### API at a glance
 
-78 routes, each with the roles allowed to call it; the full list is generated from the code into [docs/API.md](docs/API.md) and pinned by a contract test. The ones that carry the design:
+79 routes, each with the roles allowed to call it; the full list is generated from the code into [docs/API.md](docs/API.md) and pinned by a contract test. The ones that carry the design:
 
 | Route | Who may call it | What it does |
 |---|---|---|
@@ -372,6 +373,7 @@ To stop: `docker compose down`. Data stays in Docker volumes; `docker compose do
 | `POST /api/engine/affordability` | any signed-in role | Checks a gap loan against the 30% repayment cap on averaged income |
 | `POST /api/documents/{id}/extract` | operator or admin | Reads a land record or sanction order and compares it with the case |
 | `PATCH /api/construction-evidence/{id}/review` | operator or admin | Accepts or rejects a site photo; overruling a warning needs a reason |
+| `POST /api/construction-evidence/{id}/shadow` | operator or admin | Compares a shadow traced on the photo with the sun at the claimed time and place |
 | `POST /api/cases/{id}/agent/run` | operator or admin | Runs the agent on a case; every step is sealed |
 | `POST /api/agent/runs/{id}/replay` | any signed-in role | Re-runs the reads to show whether the advice still holds |
 | `POST /api/public/approvals/{token}/otp` | anyone with the link | Sends the family their one-time code |
@@ -412,7 +414,7 @@ mane-maarga/
 │   ├── alembic/                 # migrations
 │   ├── benchmarks/              # MaargaDocBench (synthetic document benchmark)
 │   ├── scripts/                 # rules_lint.py, agent_demo.py
-│   └── tests/                   # 139 tests
+│   └── tests/                   # 148 tests
 ├── frontend/
 │   ├── src/
 │   │   ├── pages/               # Overview, Beneficiaries, CaseFile, Verification, Finance, …
@@ -444,6 +446,7 @@ Each decision is recorded with its context, the alternatives considered and the 
 | [0004](docs/adr/0004-site-photo-checks.md) | Photo checks warn; a person decides | Catch reused or distant photos without punishing a phone with location off | Reviewers still have to look, with the evidence in front of them |
 | [0005](docs/adr/0005-one-language-at-a-time.md) | One language at a time, Kannada all the way down | Families should be able to use the whole product in Kannada | Every new string needs a Kannada version before it can merge |
 | [0006](docs/adr/0006-in-browser-demo.md) | The hosted demo runs in the browser | One click to try, no running costs, no real data on a server | The mock must be kept in step with the API |
+| [0007](docs/adr/0007-shadow-check.md) | Read the sun from the photo's shadows | A date in a file can be edited; the light in the picture cannot | A person must trace the shadow; overcast photos cannot be checked |
 
 ### Kannada all the way down
 
@@ -471,6 +474,7 @@ The colours come from the material of the houses themselves: the lime wash with 
 
 - **Money ladder.** For each stage, the cash a family must hold *before* its instalment lands is computed from the stage costs, the instalments and the family's own savings and loan, so the peak timing gap shows separately from the total gap.
 - **Photo fingerprint.** A 16 × 16 greyscale thumbnail, compared by normalised RMS distance, separates a re-sent photo (about 0.02) from the nearest different photo (about 0.13). A 64-bit perceptual hash was tried first and could not.
+- **Sun and shadow.** NOAA's solar position equations, in Python and identically in TypeScript, agree with an independent library to 0.001°. Height over shadow length gives the sun's elevation; it counts as fitting within ±10°, because a shadow seen at an angle measures roughly. Capture times are read as the phone's local clock (its EXIF offset, or India time), since a 5½-hour error would move the sun by 80°.
 - **Sealed runs.** Each agent step stores `sha256(previous seal + canonical step)` and the outcome is sealed last, so changing one stored figure breaks the chain at that exact step.
 - **Family links.** The link token is an HMAC of a stored nonce and is never stored itself; photos are re-encoded without GPS or camera data on the way out.
 - **Visit routing.** Held-Karp gives the exact shortest visit order for up to 12 plots, and 2-opt beyond that.
@@ -479,7 +483,7 @@ The colours come from the material of the houses themselves: the lime wash with 
 
 ### Tests
 
-**139 backend tests** run on every push, alongside ruff, mypy, the rule-pack lint, the benchmark, ESLint, a style lint that fails on any user-facing text without Kannada, and the frontend build.
+**148 backend tests** run on every push, alongside ruff, mypy, the rule-pack lint, the benchmark, ESLint, a style lint that fails on any user-facing text without Kannada, and the frontend build.
 
 | Area | What the tests try |
 |---|---|
@@ -522,7 +526,7 @@ flowchart TB
     W["every Monday"] --> SEC
     subgraph CIB["CI · backend"]
         direction LR
-        B1["ruff · mypy"] --> B2["rule-pack lint"] --> B3["139 tests"] --> B4["MaargaDocBench"]
+        B1["ruff · mypy"] --> B2["rule-pack lint"] --> B3["148 tests"] --> B4["MaargaDocBench"]
     end
     subgraph CIF["CI · frontend"]
         direction LR
@@ -547,7 +551,7 @@ Mane Maarga works with vulnerable families and public money, so the line between
 | A model invents a figure or a rule | The citation guard withholds any answer whose numbers or clauses no tool returned | `test_invented_figure_and_clause_are_blocked` |
 | Someone quietly edits a record | Agent runs are sealed in a SHA-256 chain; the first changed step is named | `test_editing_a_stored_step_breaks_the_seal_at_that_step` |
 | Instructions hidden in an uploaded document | Document text reaches the model only as quoted, untrusted data, and is flagged | `test_injection_guard_wraps_document_text_and_flags_instructions` |
-| A reused or wrong-site photo releases money | Where, when and reuse checks; overruling needs a written reason | `test_photo_checks.py` |
+| A reused, back-dated or wrong-site photo releases money | Where, when, reuse and sun checks; a shadow traced on the photo against the sun at the claimed time; overruling needs a written reason | `test_photo_checks.py` |
 | A family's location or phone number leaks | Only the last four phone digits are stored; photos lose GPS on the family page; link tokens are never stored | `test_progress.py` |
 | The wrong person takes an action | JWT sessions; admin, operator and viewer roles checked on the server | `test_api.py` |
 
@@ -592,7 +596,7 @@ Mane Maarga works with vulnerable families and public money, so the line between
 
 | Done | Next | Later |
 |---|---|---|
-| Full Kannada and English modes, approval gate, flight recorder, photo checks, family page, security automation | Official instalment schedule, Kannada name matcher, Kannada OCR, frontend tests, a local voice for intake | District-level access, OTP sign-in for staff, encrypted storage, real SMS and payment channels, more states |
+| Full Kannada and English modes, approval gate, flight recorder, photo checks with sun and shadow, family page, security automation | Official instalment schedule, Kannada name matcher, Kannada OCR, frontend tests, a local voice for intake | District-level access, OTP sign-in for staff, encrypted storage, real SMS and payment channels, more states |
 
 The full list, with what each step means for a family: [ROADMAP.md](ROADMAP.md). Every change is recorded in [CHANGELOG.md](CHANGELOG.md).
 

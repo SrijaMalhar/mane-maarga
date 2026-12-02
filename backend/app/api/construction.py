@@ -15,7 +15,7 @@ from ..core.audit import write_audit
 from ..core.security import Authenticated, Operator
 from ..database import get_db
 from ..models import Case, ConstructionEvidence, ConstructionStage
-from ..photo_checks import evaluate, read_photo
+from ..photo_checks import _aware, evaluate, read_photo, shadow_check
 from ..schemas import StageCreate, StageOut, StageStatusUpdate
 
 router = APIRouter()
@@ -216,7 +216,12 @@ def checks_for(db: Session, ev: ConstructionEvidence) -> dict:
         "fingerprint": ev.fingerprint,
         "uploaded_at": ev.uploaded_at,
     }
-    return evaluate(photo, plot, others)
+    out = evaluate(photo, plot, others)
+    shadow = ev.shadow_check
+    out["shadow"] = shadow
+    if shadow and shadow.get("state") == "does_not_fit":
+        out["flags"].append("shadow")
+    return out
 
 
 def _evidence_or_404(db: Session, evidence_id: int) -> ConstructionEvidence:
@@ -233,6 +238,49 @@ def evidence_file(evidence_id: int, user: Authenticated, db: Session = Depends(g
     if not path.is_relative_to(config.UPLOAD_DIR.resolve()) or not path.exists():
         raise HTTPException(status_code=404, detail="Photo file is missing")
     return FileResponse(path, media_type=ev.content_type, filename=ev.original_name)
+
+
+Point = list[float]
+
+
+class ShadowMarks(BaseModel):
+    """Three points on the photo, in its own pixels: the top of something upright, its base, its shadow's tip."""
+
+    top: Point = Field(min_length=2, max_length=2)
+    base: Point = Field(min_length=2, max_length=2)
+    tip: Point = Field(min_length=2, max_length=2)
+
+
+@router.post("/api/construction-evidence/{evidence_id}/shadow")
+def measure_shadow(evidence_id: int, body: ShadowMarks, user: Operator, db: Session = Depends(get_db)):
+    """Compares the sun's height from a traced shadow with its height at the photo's claimed time and place.
+
+    A warning for the reviewer, like the other checks; the result is kept on the photo and in the audit trail."""
+    ev = _evidence_or_404(db, evidence_id)
+    case = db.get(Case, ev.case_id)
+    at = (
+        float(case.plot_lat)
+        if case and case.plot_lat is not None
+        else (float(ev.gps_lat) if ev.gps_lat is not None else None),
+        float(case.plot_lon)
+        if case and case.plot_lon is not None
+        else (float(ev.gps_lon) if ev.gps_lon is not None else None),
+    )
+    result = shadow_check(_aware(ev.taken_at), at, body.top, body.base, body.tip)
+    result["marks"] = {"top": body.top, "base": body.base, "tip": body.tip}
+    result["measured_by"] = user.username
+    result["measured_at"] = datetime.now(UTC).isoformat()
+    ev.shadow_check = result
+    write_audit(
+        db,
+        "construction_evidence_shadow_measured",
+        ev.case_id,
+        f"evidence_id={ev.id}; state={result['state']}; measured={result.get('measured_elevation')}; "
+        f"expected={result.get('expected_elevation')}",
+        user.username,
+    )
+    db.commit()
+    return result
 
 
 class EvidenceReview(BaseModel):

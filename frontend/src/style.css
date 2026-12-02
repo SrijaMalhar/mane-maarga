@@ -7,7 +7,7 @@
 
 :root {
   /* Ink, Lime and Laterite. Semantic tokens first; components use these. */
-  --lime: #F4EFE4;         /* canvas: lime-washed wall */
+  --lime: #E5EBEC;         /* canvas: lime wash with neeli (indigo), as on village walls */
   --charcoal: #22211E;     /* ink */
   --laterite: #A5442B;     /* earth, construction, the brand accent */
   --neem: #1F3D2F;         /* trust, progress, money that is confirmed */
@@ -15,10 +15,10 @@
   --redpen: #C23A2B;       /* corrections and errors only */
   --turmeric: #C98F1A;     /* milestones, focus */
 
-  --surface: #FAF7F0;      /* raised paper */
-  --well: #ECE5D6;         /* inputs, wells */
-  --rule: #D9CFBD;         /* ledger lines */
-  --rule-strong: #C2B59C;
+  --surface: #F3F6F6;      /* raised paper */
+  --well: #D8E0E1;         /* inputs, wells */
+  --rule: #C3CDCE;         /* ledger lines */
+  --rule-strong: #9FAEB0;
   --ink-2: #55504A;
   --ink-3: #7F776B;
   --neem-tint: #E2EADF;
@@ -31,8 +31,8 @@
   --ivory: var(--lime);
   --paper: var(--surface);
   --sunken: var(--well);
-  --sand: #D6C7A6;
-  --sand-2: #E6DAC2;
+  --sand: #BCCACC;
+  --sand-2: #D3DDDE;
   --line: var(--rule);
   --line-strong: var(--rule-strong);
   --forest: var(--neem);

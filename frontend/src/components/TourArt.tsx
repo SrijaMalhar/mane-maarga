@@ -7,7 +7,7 @@ import type { ReactNode } from 'react'
 import { tr } from '../lib/lang'
 
 const C = {
-  sky: '#E9E2D2', paper: '#F4EFE4', ink: '#22211E', ink2: '#5B574F', laterite: '#A5442B', brick: '#B65C3E',
+  sky: '#DCE4E6', paper: '#E5EBEC', ink: '#22211E', ink2: '#5B574F', laterite: '#A5442B', brick: '#B65C3E',
   neem: '#1F3D2F', leaf: '#4E7A4A', stamp: '#3A3F8C', red: '#C23A2B', gold: '#C98F1A', soil: '#B7774F',
   wall: '#E8D7B4', skin: '#8A5A3C', skin2: '#6E4630', sari: '#B0433A', sari2: '#2F6B5A', shirt: '#EDE6D6', grey: '#9C978C',
 }

@@ -24,6 +24,11 @@
 |:---:|:---:|:---:|:---:|:---:|:---:|
 | **cited rule clauses**<br /><sub>every rupee has a source</sub> | **gated actions**<br /><sub>wait for the family's yes</sub> | **typed agent tools**<br /><sub>the model picks, code runs</sub> | **API routes**<br /><sub>each with who may call it</sub> | **backend tests**<br /><sub>many try to break a safeguard</sub> | **known vulnerabilities**<br /><sub>audited on every push</sub> |
 
+<br />
+
+<a href="docs/assets/film.mp4"><img src="docs/assets/film.gif" width="860" alt="Two screens, one decision: a short film. A house draws itself, plinth, walls, roof: a sanction is not a home. A ₹70,000 loan is requested on the officer's desk and waits as Pending. A thread carries the code to Lakshmamma's phone, where she reads the loan in Kannada, types her own one-time code and agrees. The thread returns; the desk shows Executed, ran once. Four sealed steps line up below; one figure is changed to ₹7,00,000 and every seal from step one turns red. The family's Kannada page shows their house at 25%." /></a>
+<br /><sub><b>Two screens, one decision.</b> One ₹70,000 loan, from the officer's desk to the family's phone and back, sealed at every step. Real screens from the app. <a href="docs/assets/film.mp4">Watch in full quality (MP4, 39 s)</a></sub>
+
 </div>
 
 ---
@@ -72,21 +77,27 @@ Every figure and rule above comes from a dated, cited source. [PROBLEM.md](PROBL
 
 ## 03 — See it in action
 
-<div align="center">
-<img src="docs/assets/tour.gif" width="760" alt="The guided tour: nine illustrated steps from Karnataka's 3,62,342 unfinished houses, through a Kannada home visit, consent, papers checked in red pen, the money ladder with cited amounts, the family's one-time code, site photo checks, the flight recorder, to keys handed over; three steps jump into the live app with the relevant part ringed" />
-<br /><sub>The guided tour: one family, nine steps, each with the real rule or figure behind it. <b>Show me in the app</b> opens the real page with that part ringed.</sub>
-</div>
+The film at the top tells the product's central idea in four beats. Each beat is a real screen, and each safeguard it shows is enforced in code and covered by a test.
+
+| Beat | What you see | What makes it true |
+|---|---|---|
+| **1 · The officer can ask** | A ₹70,000 loan is requested and waits as *Pending*. | An agent or officer can only *create* a pending approval; it has no route to execute it ([ADR 0003](docs/adr/0003-approval-gate.md)). |
+| **2 · Only the family can say yes** | The request reaches Lakshmamma's phone, in Kannada, with a *Listen* button. | Family actions are approved with a one-time code sent to the family's phone: stored as an HMAC, valid 5 minutes, 3 tries. |
+| **3 · It runs once** | The desk shows *Executed · ran once*, and the simulated SMS sits in the outbox. | One executor re-hashes the payload, checks expiry and refuses a second run. |
+| **4 · An edit shows** | One figure is changed to ₹7,00,000 and every seal from that step turns red. | Each step stores `sha256(previous seal + step)`; the seals in the film are real hashes of the steps shown. |
+
+### On the family's phone
+
+The family never signs in. Everything they see is in Kannada first, readable outdoors, and limited to what is theirs to know.
 
 <table>
 <tr>
-<td width="50%" valign="top"><img src="docs/assets/screenshots/photo-checks.png" alt="Site photo review: a new walls photo beside the identical photo already filed for another family; three warnings: 39 km from the plot pin, taken 79 days before upload, the same picture; a reason is required to accept anyway" /><br /><sub><b>A photo sent twice.</b> Another family's old photo, caught by distance, date and fingerprint. A person decides.</sub></td>
-<td width="50%" valign="top"><img src="docs/assets/screenshots/family-progress.png" alt="Two family progress pages on phones, in Kannada: Saroja's verified plinth at 25%, and Gowramma's finished house at 100%" /><br /><sub><b>The family watches it go up.</b> A no-login Kannada page with their own house as it stands today.</sub></td>
-</tr>
-<tr>
-<td valign="top"><img src="docs/assets/screenshots/family-approval.png" alt="Three phone screens in Kannada: the loan the family is asked to accept, the one-time code entry, and the confirmation" /><br /><sub><b>The family says yes.</b> In Kannada, on their own phone, with a one-time code.</sub></td>
-<td valign="top"><img src="docs/assets/screenshots/flight-recorder.png" alt="Flight recorder after a stored figure was edited: the record changed at step 4; the chain link before that step is broken" /><br /><sub><b>The flight recorder.</b> One edited number breaks the seal at that exact step.</sub></td>
+<td width="62%" valign="top"><img src="docs/assets/screenshots/family-approval.png" alt="Three phone screens in Kannada: the loan the family is asked to accept, the one-time code entry, and the confirmation" /><br /><sub><b>Saying yes.</b> What, how much and to whom, read aloud on request; then the family's own code. No money, loan or application moves without it.</sub></td>
+<td width="38%" valign="top"><img src="docs/assets/screenshots/family-progress.png" alt="Two family progress pages on phones, in Kannada: Saroja's verified plinth at 25%, and Gowramma's finished house at 100%" /><br /><sub><b>Watching it go up.</b> Opened from a QR code or SMS: their own house as it stands today, what is new since the last visit, a <i>Sunlight</i> mode for outdoors. No money, documents or phone numbers.</sub></td>
 </tr>
 </table>
+
+The rest of the product, from the officer's desk to the flight recorder, is one click away in the **[live preview](https://mane-maarga.vercel.app)**; the nine-step guided tour walks through it with the rule or figure behind each step.
 
 ## 04 — Key capabilities
 
@@ -191,6 +202,57 @@ sequenceDiagram
     X-->>API: executed and written to the audit trail
 ```
 
+### The money ladder, worked through
+
+A family in the plains building a ₹3,00,000 house, with ₹30,000 of their own savings and the ₹70,000 scheme loan. This is the engine's real output (`POST /api/engine/ladder`):
+
+| Stage | Stage cost | Cost so far | Instalment after it | Instalments so far | Cash in hand before the instalment |
+|---|---:|---:|---:|---:|---:|
+| Plinth | ₹75,000 | ₹75,000 | ₹30,000 | ₹30,000 | ₹0 |
+| Lintel | ₹90,000 | ₹1,65,000 | ₹42,000 | ₹72,000 | ₹35,000 |
+| Roof | ₹90,000 | ₹2,55,000 | ₹30,000 | ₹1,02,000 | ₹83,000 |
+| Finishing and keys | ₹45,000 | ₹3,00,000 | ₹18,000 | ₹1,20,000 | **₹98,000** |
+
+The last column is what a single total hides. Of the ₹98,000 the family needs before the final instalment, **₹80,000 is a true gap** that no scheme money will ever cover, and **₹18,000 is only early**: it comes back as the last instalment. The two need different answers (a gap loan, against bridging the wait), so the product never adds them together. The stage split is marked illustrative until Karnataka's official instalment order is in the rule pack.
+
+### Inside a rule pack
+
+Every amount the engine uses is a clause like this one, with an ID, both languages and the exact place in the official source. `make rules-lint` fails the build if any clause lacks a source, a date or its Kannada text.
+
+```json
+{
+  "id": "KA-PMAYG-2024-25:AM-02",
+  "key": "scheme_loan_max",
+  "value": 70000,
+  "verified": true,
+  "text_en": "Eligible beneficiaries can take an institutional loan of up to Rs 70,000.",
+  "text_kn": "ಅರ್ಹ ಫಲಾನುಭವಿಗಳು ಬ್ಯಾಂಕಿನಿಂದ ₹70,000 ವರೆಗೆ ಸಾಲ ಪಡೆಯಬಹುದು.",
+  "source": {
+    "title": "PIB, Ministry of Rural Development: PMAY-G backgrounder (19 Nov 2024, PRID 2074713)",
+    "official": true,
+    "locator": "Section: Institutional Loan for Construction",
+    "quote": "Loan up to ₹70,000 is available to eligible beneficiaries"
+  }
+}
+```
+
+This is the clause behind the ₹70,000 in the film, and the reference `KA-PMAYG-2024-25:AM-02` that appears on the approval card.
+
+### Inside an agent run
+
+The agent answers in English and Kannada, cites the clauses it used, and is checked before anything reaches a person. Here a model invents a grant (`make demo`, third run, using the scripted provider):
+
+```text
+=== Blocked: invented grant · run 3 · BLOCKED ===
+ 1 ACT     get_case({"case_id": 1}) -> {"case_id": 1, "beneficiary_name": "Lakshmamma K (sample)", ...}
+ 2 CHECK   citation guard: cites clauses that do not exist: KA-PMAYG-2024-25:AM-77; ₹200000 does not
+           come from a tool result or a cited clause
+EN: Withheld: the answer stated figures or rules that could not be traced to a tool result or a cited clause.
+KN: ತಡೆಹಿಡಿಯಲಾಗಿದೆ: ಉತ್ತರದ ಅಂಕಿ ಅಥವಾ ನಿಯಮಗಳಿಗೆ ಆಧಾರ ಸಿಗಲಿಲ್ಲ.
+```
+
+The other two runs show the happy path (four tool calls, a cited answer, a Kannada message drafted but not sent) and a recovery (no cost estimate, so the agent opens a task and asks instead of guessing). Every run is sealed and can be replayed from the flight recorder.
+
 ### How a family moves through it
 
 ```mermaid
@@ -294,6 +356,23 @@ To stop: `docker compose down`. Data stays in Docker volumes; `docker compose do
 | `make eval` | runs MaargaDocBench |
 | `make demo` | prints agent traces (happy path, recovery, blocked) with no API key |
 
+### API at a glance
+
+78 routes, each with the roles allowed to call it; the full list is generated from the code into [docs/API.md](docs/API.md) and pinned by a contract test. The ones that carry the design:
+
+| Route | Who may call it | What it does |
+|---|---|---|
+| `POST /api/engine/ladder` | any signed-in role | Cash needed before each instalment, timing gap and true gap, with clause IDs |
+| `POST /api/engine/affordability` | any signed-in role | Checks a gap loan against the 30% repayment cap on averaged income |
+| `POST /api/documents/{id}/extract` | operator or admin | Reads a land record or sanction order and compares it with the case |
+| `PATCH /api/construction-evidence/{id}/review` | operator or admin | Accepts or rejects a site photo; overruling a warning needs a reason |
+| `POST /api/cases/{id}/agent/run` | operator or admin | Runs the agent on a case; every step is sealed |
+| `POST /api/agent/runs/{id}/replay` | any signed-in role | Re-runs the reads to show whether the advice still holds |
+| `POST /api/public/approvals/{token}/otp` | anyone with the link | Sends the family their one-time code |
+| `POST /api/public/approvals/{token}/decision` | anyone with the link and the code | The family's yes or no |
+| `POST /api/approvals/{id}/execute` | operator or admin | Runs an approved action exactly once, after re-checking its payload |
+| `GET /api/public/progress/{token}` | anyone with the link | The family's page: stages and photos, never money or documents |
+
 <details>
 <summary><b>Environment variables</b></summary>
 
@@ -359,6 +438,28 @@ Each decision is recorded with its context, the alternatives considered and the 
 | [0004](docs/adr/0004-site-photo-checks.md) | Photo checks warn; a person decides | Catch reused or distant photos without punishing a phone with location off | Reviewers still have to look, with the evidence in front of them |
 | [0005](docs/adr/0005-one-language-at-a-time.md) | One language at a time, Kannada all the way down | Families should be able to use the whole product in Kannada | Every new string needs a Kannada version before it can merge |
 | [0006](docs/adr/0006-in-browser-demo.md) | The hosted demo runs in the browser | One click to try, no running costs, no real data on a server | The mock must be kept in step with the API |
+
+### Kannada all the way down
+
+Most bilingual apps translate labels and stop. Mane Maarga treats Kannada as a full interface:
+
+- **One language at a time.** Every string is written as `tr('English', 'ಕನ್ನಡ')` at the point of use, so a screen is never half translated. Stage names, statuses, roles and people's names have their own Kannada forms.
+- **Server text too.** Messages built on the server (warnings, audit lines, agent reasons) are matched by pattern and rendered in Kannada with their figures intact.
+- **Numerals.** In Kannada mode, ₹1,20,000 becomes ₹೧,೨೦,೦೦೦, including inside screen-reader labels, tooltips and image descriptions.
+- **Enforced.** A style lint (`npm run lint:style`) fails the build on user-facing text without Kannada, and the rule-pack lint does the same for clauses.
+
+### Design language
+
+<img src="docs/assets/palette.svg" width="760" alt="The palette: neeli lime #E5EBEC canvas, neem #1F3D2F for confirmed money and progress, laterite #A5442B as the accent, turmeric #C98F1A for milestones, stamp indigo #3A3F8C for official figures and clause IDs, red pen #C23A2B for corrections only" />
+
+The colours come from the material of the houses themselves: the lime wash with *neeli* (indigo) on village walls, neem green, laterite brick and turmeric. Colour carries meaning, never decoration: indigo is reserved for official figures and clause IDs, red pen for corrections, and confirmed money is always neem. The type is Anek, designed for both Latin and Kannada, with Tiro Kannada for formal Kannada headings and IBM Plex Mono for every figure and ID.
+
+### Built for the field
+
+- **Phones first for families.** The family pages are designed for a small screen, work from the last saved copy when the signal drops, and have a *Sunlight* mode with higher contrast for reading outdoors.
+- **Listen, not just read.** Loan and payment pages can be read aloud in Kannada.
+- **Accessible by default.** Keyboard-operable tabs and dialogs, visible focus, Kannada screen-reader labels, and reduced motion respected throughout.
+- **Nothing to install.** The full demo runs in the browser from one link, with no server and no account.
 
 ### Implementation details worth knowing
 
@@ -488,6 +589,38 @@ Mane Maarga works with vulnerable families and public money, so the line between
 | Full Kannada and English modes, approval gate, flight recorder, photo checks, family page, security automation | Official instalment schedule, Kannada name matcher, Kannada OCR, frontend tests, a local voice for intake | District-level access, OTP sign-in for staff, encrypted storage, real SMS and payment channels, more states |
 
 The full list, with what each step means for a family: [ROADMAP.md](ROADMAP.md). Every change is recorded in [CHANGELOG.md](CHANGELOG.md).
+
+### Questions people ask
+
+<details>
+<summary><b>Is this an official government system?</b></summary>
+
+No. It is an independent prototype built on public PMAY-G rules and figures. It does not connect to AwaasSoft, PFMS or any bank, and it sends no real SMS or payments; outbound messages go to a simulated outbox.
+</details>
+
+<details>
+<summary><b>What does the AI actually decide?</b></summary>
+
+Nothing. The model chooses which of 11 typed tools to call and writes the explanation. Code computes every amount and eligibility result from the cited rule pack, the citation guard withholds any answer it cannot trace, and money, loans and submissions need the family's own code.
+</details>
+
+<details>
+<summary><b>Does it work without an AI provider?</b></summary>
+
+Yes. Without a Lyzr key the agent runs on a scripted provider, and every safeguard, test and benchmark works the same. The hosted demo needs no key at all.
+</details>
+
+<details>
+<summary><b>Can it be used for another state or scheme?</b></summary>
+
+The engine reads rule packs by state, scheme and year (`rules_data/<STATE>/<scheme>/<year>.json`), so a new state is a new cited pack plus its language strings, not a code change. Only Karnataka's PMAY-G pack exists today.
+</details>
+
+<details>
+<summary><b>Where does the families' data live?</b></summary>
+
+In the demo, only in the browser tab. In a deployment, in your own PostgreSQL. Family pages never show money, documents or phone numbers, photos lose their location data before a family sees them, and only the last four digits of a phone number are stored.
+</details>
 
 ## 12 — Contributing and license
 

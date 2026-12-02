@@ -167,12 +167,15 @@ export function I18nProvider({ children, fallback }: { children: ReactNode; fall
   // Inputs, code and anything marked data-latin keep their characters.
   useEffect(() => {
     if (lang !== 'kn') return
+    // What was changed, so switching back to English can put it back: React does not re-render text it thinks is unchanged.
+    const changed: Array<[Text, string, string]> = []
+    const changedAttrs: Array<[Element, string, string, string]> = []
     const skip = (n: Node) => !!n.parentElement?.closest('input, textarea, code, script, style, [data-latin], .lang-switch')
     const conv = (n: Node) => {
       const v = n.nodeValue ?? ''
       if (!/[0-9A-Za-z]/.test(v) || skip(n)) return
       const out = digits(name(v))
-      if (out !== v) n.nodeValue = out
+      if (out !== v) { n.nodeValue = out; changed.push([n as Text, v, out]) }
     }
     // Labels a screen reader speaks get the same treatment as visible text.
     const ATTRS = ['aria-label', 'title', 'alt']
@@ -180,7 +183,7 @@ export function I18nProvider({ children, fallback }: { children: ReactNode; fall
       const v = el.getAttribute(a)
       if (!v || !/[0-9A-Za-z]/.test(v) || el.closest('code, [data-latin], .lang-switch')) return
       const out = digits(name(v))
-      if (out !== v) el.setAttribute(a, out)
+      if (out !== v) { el.setAttribute(a, out); changedAttrs.push([el, a, v, out]) }
     }
     const fix = (root: Node) => {
       const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
@@ -198,7 +201,11 @@ export function I18nProvider({ children, fallback }: { children: ReactNode; fall
       }
     })
     mo.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS })
-    return () => mo.disconnect()
+    return () => {
+      mo.disconnect()
+      for (const [n, orig, out] of changed) if (n.isConnected && n.nodeValue === out) n.nodeValue = orig
+      for (const [el, a, orig, out] of changedAttrs) if (el.isConnected && el.getAttribute(a) === out) el.setAttribute(a, orig)
+    }
   }, [lang])
   return <I18n.Provider value={{ lang, setLang, t, tr: trFn }}>{children}</I18n.Provider>
 }

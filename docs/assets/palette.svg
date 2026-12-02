@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="150" viewBox="0 0 880 150" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+  <g font-size="12" fill="#22211E">
+    <rect x="0" y="0" width="140" height="96" fill="#E5EBEC" stroke="#9FAEB0"/>
+    <text x="0" y="118" font-weight="700">Neeli lime</text><text x="0" y="136" fill="#5E6B6C">#E5EBEC · canvas</text>
+    <rect x="148" y="0" width="140" height="96" fill="#1F3D2F"/>
+    <text x="148" y="118" font-weight="700">Neem</text><text x="148" y="136" fill="#5E6B6C">#1F3D2F · confirmed</text>
+    <rect x="296" y="0" width="140" height="96" fill="#A5442B"/>
+    <text x="296" y="118" font-weight="700">Laterite</text><text x="296" y="136" fill="#5E6B6C">#A5442B · accent</text>
+    <rect x="444" y="0" width="140" height="96" fill="#C98F1A"/>
+    <text x="444" y="118" font-weight="700">Turmeric</text><text x="444" y="136" fill="#5E6B6C">#C98F1A · milestones</text>
+    <rect x="592" y="0" width="140" height="96" fill="#3A3F8C"/>
+    <text x="592" y="118" font-weight="700">Stamp</text><text x="592" y="136" fill="#5E6B6C">#3A3F8C · official</text>
+    <rect x="740" y="0" width="140" height="96" fill="#C23A2B"/>
+    <text x="740" y="118" font-weight="700">Red pen</text><text x="740" y="136" fill="#5E6B6C">#C23A2B · corrections</text>
+  </g>
+</svg>

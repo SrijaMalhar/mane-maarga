@@ -156,7 +156,7 @@ def execute(db: Session, approval_id: int, actor: str) -> dict:
         db.get(Case, req.case_id),
         {
             "action": req.action,
-            "amount": int(amount) if isinstance(amount, (int, float)) else None,
+            "amount": int(amount) if isinstance(amount, int | float) else None,
             "clause": payload.get("clause_id") or payload.get("clause"),
             "approved_by": "family" if (req.approver_ref or "").startswith("family") else "administrator",
         },

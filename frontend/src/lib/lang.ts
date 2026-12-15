@@ -72,6 +72,7 @@ const NAME_KN: Record<string, string> = {
 /** Sentences that arrive as data (engine warnings and notes, the demo's funding sources and
  *  audit lines), so they have no tr() pair in the code. Matched whole, longest first. */
 const PHRASE_KN: Record<string, string> = {
+  'Confirm roof material quote with mason': 'ಛಾವಣಿ ಸಾಮಗ್ರಿಯ ದರವನ್ನು ಮೇಸ್ತ್ರಿಯೊಂದಿಗೆ ಖಚಿತಪಡಿಸಿ',
   'Existing household loan is shown as a liability; do not treat it as construction funding unless its disbursement is explicitly verified.': 'ಈಗಿರುವ ಮನೆಯ ಸಾಲವನ್ನು ಹೊಣೆಗಾರಿಕೆಯಾಗಿ ತೋರಿಸಲಾಗಿದೆ; ಅದರ ಬಿಡುಗಡೆ ಸ್ಪಷ್ಟವಾಗಿ ಪರಿಶೀಲಿತವಾಗದ ಹೊರತು ನಿರ್ಮಾಣದ ಹಣವೆಂದು ಪರಿಗಣಿಸಬೇಡಿ.',
   'Proposed funding is not counted toward confirmed funds or affordability.': 'ಪ್ರಸ್ತಾಪಿತ ಹಣವನ್ನು ಖಚಿತ ಹಣ ಅಥವಾ ಮರುಪಾವತಿ ಸಾಮರ್ಥ್ಯದಲ್ಲಿ ಲೆಕ್ಕಿಸುವುದಿಲ್ಲ.',
   'The sanctioned amount on the case is counted as confirmed, because no payment has been recorded separately yet. Check it against the sanction order so it is not counted twice.': 'ಪಾವತಿಯನ್ನು ಇನ್ನೂ ಪ್ರತ್ಯೇಕವಾಗಿ ದಾಖಲಿಸದ ಕಾರಣ, ಕಡತದಲ್ಲಿನ ಮಂಜೂರಾದ ಮೊತ್ತವನ್ನು ಖಚಿತವೆಂದು ಲೆಕ್ಕಿಸಲಾಗಿದೆ. ಎರಡು ಬಾರಿ ಲೆಕ್ಕವಾಗದಂತೆ ಮಂಜೂರಾತಿ ಆದೇಶದೊಂದಿಗೆ ಹೋಲಿಸಿ.',

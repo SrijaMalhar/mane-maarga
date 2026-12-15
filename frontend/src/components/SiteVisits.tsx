@@ -150,7 +150,7 @@ export default function SiteVisits({ onOpen }: { onOpen: (caseId: number) => voi
                   <label className="visit-pick"><input type="checkbox" checked={chosen?.has(c.id) ?? false} onChange={() => toggle(c.id)} aria-label={tr(`Visit ${c.beneficiary_name} today`, `ಇಂದು ${c.beneficiary_name} ಅವರನ್ನು ಭೇಟಿ ಮಾಡಿ`)} /><span className="visit-n" aria-hidden>{stop.n ?? ''}</span></label>
                   <div className="visit-who"><b>{c.beneficiary_name}</b><span>{c.village}, {c.taluk}</span></div>
                   <div className="visit-need"><Icon size={15} aria-hidden /><span><small>{TONE_LABEL(need.tone)}</small>{need.text}</span></div>
-                  <div className="visit-leg">{leg != null ? fmtDistance(leg) : ''}{leg != null && <small>{i === 0 && me ? 'from you' : 'from the last plot'}</small>}</div>
+                  <div className="visit-leg">{leg != null ? fmtDistance(leg) : ''}{leg != null && <small>{i === 0 && me ? tr('from you', 'ನಿಮ್ಮಿಂದ') : tr('from the last plot', 'ಹಿಂದಿನ ನಿವೇಶನದಿಂದ')}</small>}</div>
                   <button type="button" className="link-btn" onClick={() => onOpen(c.id)}>{tr('Open', 'ತೆರೆಯಿರಿ')}</button>
                 </li>
               )

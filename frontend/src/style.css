@@ -1703,3 +1703,38 @@ label.check { display: flex; gap: 8px; align-items: center; font-size: var(--t1)
 .landing .l-actions .btn { white-space: normal; text-align: left; }
 html[lang='kn'] .live-sun { font-family: var(--font-ui); font-size: 14.5px; }
 html[lang='kn'] .dd-seal code, html[lang='kn'] .sg-read dd { font-family: var(--font-ui); }
+
+/* ---------- Public record (#/log) ---------- */
+.plog { min-height: 100vh; background: var(--lime); }
+.plog-bar { display: flex; justify-content: space-between; align-items: center; padding: 14px clamp(20px, 5vw, 72px); border-bottom: 1px solid var(--rule); background: var(--surface); }
+.plog-main { max-width: 960px; margin: 0 auto; padding: clamp(24px, 4vw, 48px) clamp(20px, 5vw, 40px) 80px; }
+.plog-main h1 { color: var(--neem); margin-top: var(--s4); }
+.plog-lead { margin-top: var(--s3); color: var(--ink-2); font-size: 17px; max-width: 64ch; }
+.plog-err { color: var(--redpen); margin-top: var(--s4); }
+.plog-main h2 { font-size: var(--t4); font-weight: 600; color: var(--ink); margin-bottom: var(--s4); }
+.plog-cp { margin-top: var(--s7); padding: var(--s5) var(--s6); background: var(--surface); border: 1px solid var(--rule); border-left: 4px solid var(--stamp); border-radius: var(--r-data); }
+.plog-cp dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s4); }
+.plog-cp dt { font-size: 12.5px; color: var(--ink-3); }
+.plog-cp dd { margin: 2px 0 0; font-size: 17px; color: var(--ink); }
+.plog-cp dd.mono, .plog code { font-family: var(--font-mono); font-size: 13.5px; background: none; padding: 0; }
+.plog-chip { margin-top: var(--s4); display: inline-flex; gap: 8px; align-items: center; padding: 6px 12px; border-radius: 999px; background: var(--well); font-size: 14px; font-weight: 560; }
+.plog-chip.ok { background: var(--neem); color: #fff; }
+.plog-chip.bad { background: var(--redpen); color: #fff; }
+.plog-since { margin-top: var(--s3); font-size: 14.5px; color: var(--ink-2); max-width: 70ch; }
+.plog-list { margin-top: var(--s7); }
+.plog-list > ol { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--rule); }
+.plog-list > ol > li { border-bottom: 1px solid var(--rule); }
+.plog-row { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: var(--s4); align-items: center; padding: 14px 4px; }
+.plog-n { font: 500 13px var(--font-mono); color: var(--stamp); }
+.plog-what b { display: block; font-weight: 560; color: var(--ink); }
+.plog-what small { color: var(--ink-3); font-size: 13px; }
+.plog-climb { padding: 4px 4px 18px 52px; }
+.plog-verdict { display: flex; gap: 8px; align-items: center; font-weight: 560; }
+.plog-verdict.ok { color: var(--neem); }
+.plog-verdict.bad { color: var(--redpen); }
+.plog-path { list-style: none; margin: var(--s3) 0; padding: 0 0 0 14px; border-left: 2px dashed var(--rule-strong); display: grid; gap: 6px; }
+.plog-path li { display: flex; justify-content: space-between; gap: var(--s4); font-size: 13.5px; color: var(--ink-2); }
+.plog-path li.ok code { color: var(--neem); font-weight: 600; }
+.plog-path li.bad code { color: var(--redpen); font-weight: 600; text-decoration: line-through; }
+.plog-how { margin-top: var(--s8, 64px); max-width: 70ch; color: var(--ink-2); display: grid; gap: var(--s3); font-size: 15px; }
+@media (max-width: 700px) { .plog-cp dl { grid-template-columns: repeat(2, minmax(0, 1fr)); } .plog-climb { padding-left: 4px; } .plog-path li { flex-direction: column; gap: 2px; } }

@@ -31,6 +31,10 @@ GET /api/intelligence/state-packs
 GET /api/outbox
 GET /api/public-data/pmayg/karnataka
 GET /api/public/approvals/{token}
+GET /api/public/log/checkpoint
+GET /api/public/log/consistency
+GET /api/public/log/entries
+GET /api/public/log/proof/{index}
 GET /api/public/progress/{token}
 GET /api/public/progress/{token}/photos/{evidence_id}
 GET /api/schemes

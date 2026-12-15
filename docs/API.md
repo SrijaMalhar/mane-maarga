@@ -16,11 +16,12 @@ The API is FastAPI. When it runs, the full schema with request and response mode
 
 - **Gated actions never run from a normal route.** Payments, loans, instalment requests, portal submissions, sharing documents and case-status changes can only be *requested* (`POST /api/cases/{case_id}/approvals`). One executor runs them, once, after the family's one-time code or an administrator's decision, and only if the payload hash still matches. See [ADR 0003](adr/0003-approval-gate.md).
 - **Rules engine answers carry their clauses.** `/api/engine/*` responses include the clause IDs and the rule pack they came from; `GET /api/engine/clauses/{clause_id}` returns the cited source.
+- **The public log needs no link at all.** `/api/public/log/*` serves a signed, append-only Merkle log of executed approvals and verified stages, with no names or phone numbers; see [ADR 0008](adr/0008-transparency-log.md).
 - **Public routes are token links for families.** They show only what the family needs, never money, documents or phone numbers, and stop working when the link is switched off.
 
 ## Routes
 
-79 routes, generated from the code. `backend/tests/fixtures/routes_v1.txt` holds the same list, and a test fails if a route is added or removed without updating it.
+83 routes, generated from the code. `backend/tests/fixtures/routes_v1.txt` holds the same list, and a test fails if a route is added or removed without updating it.
 
 ### Sign-in and people
 
@@ -113,6 +114,10 @@ The API is FastAPI. When it runs, the full schema with request and response mode
 | `POST` | `/api/public/approvals/{token}/otp` | anyone |
 | `GET` | `/api/public/progress/{token}` | anyone |
 | `GET` | `/api/public/progress/{token}/photos/{evidence_id}` | anyone |
+| `GET` | `/api/public/log/checkpoint` | anyone |
+| `GET` | `/api/public/log/entries` | anyone |
+| `GET` | `/api/public/log/proof/{index}` | anyone |
+| `GET` | `/api/public/log/consistency` | anyone |
 
 ### Agent runs and the flight recorder
 

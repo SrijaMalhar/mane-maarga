@@ -14,6 +14,7 @@ from collections.abc import Callable
 from sqlalchemy import update
 from sqlalchemy.orm import Session
 
+from .. import translog
 from ..channels import outbox
 from ..channels.otp import now
 from ..core.audit import write_audit
@@ -148,6 +149,19 @@ def execute(db: Session, approval_id: int, actor: str) -> dict:
     req.status = "executed"
     req.executed_at = now()
     req.result_json = json.dumps(result)
+    amount = payload.get("amount_inr", payload.get("amount"))
+    translog.append(
+        db,
+        "approval_executed",
+        db.get(Case, req.case_id),
+        {
+            "action": req.action,
+            "amount": int(amount) if isinstance(amount, (int, float)) else None,
+            "clause": payload.get("clause_id") or payload.get("clause"),
+            "approved_by": "family" if (req.approver_ref or "").startswith("family") else "administrator",
+        },
+        {"approval_id": req.id, "payload_hash": req.payload_hash, "approver": req.approver_ref, "result": result},
+    )
     write_audit(
         db, "gated_action_executed", req.case_id, f"approval {req.id}: {req.action} -> {json.dumps(result)}", actor
     )

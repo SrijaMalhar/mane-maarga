@@ -59,6 +59,18 @@ class AuditLog(Base):
     created_at: Mapped[str] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
+class TransparencyEntry(Base):
+    """One leaf of the public log (app/translog.py). Append-only: rows are never updated or deleted."""
+
+    __tablename__ = "transparency_log"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    index: Mapped[int] = mapped_column(Integer, unique=True, nullable=False)
+    kind: Mapped[str] = mapped_column(String(40), nullable=False)
+    body_json: Mapped[str] = mapped_column(Text, nullable=False)
+    leaf_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    created_at: Mapped[str] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 class CaseDocument(Base):
     __tablename__ = "case_documents"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)

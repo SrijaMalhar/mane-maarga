@@ -10,6 +10,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from .. import translog
 from ..core import config
 from ..core.audit import write_audit
 from ..core.security import Authenticated, Operator
@@ -65,9 +66,29 @@ def update_stage_status(stage_id: int, payload: StageStatusUpdate, user: Operato
             raise HTTPException(
                 status_code=409, detail="Accept a site photo for this stage before marking it verified."
             )
+    newly_verified = payload.status == "verified" and stage.status != "verified"
     stage.status = payload.status
     if payload.notes:
         stage.notes = payload.notes
+    if newly_verified:
+        photo = (
+            db.query(ConstructionEvidence)
+            .filter(ConstructionEvidence.stage_id == stage_id, ConstructionEvidence.verification_status == "accepted")
+            .order_by(ConstructionEvidence.id.desc())
+            .first()
+        )
+        translog.append(
+            db,
+            "stage_verified",
+            db.get(Case, stage.case_id),
+            {"stage": stage.stage_name, "amount": int(stage.planned_cost or 0) or None},
+            {
+                "stage_id": stage.id,
+                "evidence_id": photo.id if photo else None,
+                "fingerprint": photo.fingerprint if photo else None,
+                "by": user.username,
+            },
+        )
     write_audit(
         db,
         "construction_stage_status_updated",

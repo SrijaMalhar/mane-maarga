@@ -19,7 +19,7 @@ export default function Landing({ onEnter, onTour }: { onEnter: () => void; onTo
           <span><b>{tr('Mane Maarga', 'ಮನೆ ಮಾರ್ಗ')}</b></span>
         </a>
         <nav className="l-links" aria-label={tr('Page sections', 'ಪುಟದ ಭಾಗಗಳು')}>
-          <a href="#journey">{tr('The house', 'ಮನೆ')}</a><a href="#trust">{tr('The decision', 'ತೀರ್ಮಾನ')}</a><a href="#voice">{tr('Voice', 'ಧ್ವನಿ')}</a>
+          <a href="#journey">{tr('The house', 'ಮನೆ')}</a><a href="#trust">{tr('The decision', 'ತೀರ್ಮಾನ')}</a><a href="#voice">{tr('Voice', 'ಧ್ವನಿ')}</a><a href="#/log">{tr('Public record', 'ಸಾರ್ವಜನಿಕ ದಾಖಲೆ')}</a>
         </nav>
         <div className="l-nav-right"><LanguageSwitch /><button className="btn primary small" onClick={onEnter}>{t('landing.cta.access')}</button></div>
       </header>
@@ -59,7 +59,7 @@ export default function Landing({ onEnter, onTour }: { onEnter: () => void; onTo
             <button className="l-close-tour" onClick={onTour}>{t('landing.cta.tour')} <ArrowRight size={15} /></button>
           </div>
         </div>
-        <small>{tr('Mane Maarga · prototype for rural housing assistance in Karnataka · families in the demo are invented', 'ಮನೆ ಮಾರ್ಗ · ಕರ್ನಾಟಕದ ಗ್ರಾಮೀಣ ವಸತಿ ನೆರವಿಗಾಗಿ ಮಾದರಿ · ಡೆಮೊದ ಕುಟುಂಬಗಳು ಕಲ್ಪಿತ')} · <a href="https://github.com/SrijaMalhar/mane-maarga">{tr('Source on GitHub', 'GitHub ನಲ್ಲಿ ಮೂಲ ಕೋಡ್')}</a></small>
+        <small>{tr('Mane Maarga · prototype for rural housing assistance in Karnataka · families in the demo are invented', 'ಮನೆ ಮಾರ್ಗ · ಕರ್ನಾಟಕದ ಗ್ರಾಮೀಣ ವಸತಿ ನೆರವಿಗಾಗಿ ಮಾದರಿ · ಡೆಮೊದ ಕುಟುಂಬಗಳು ಕಲ್ಪಿತ')} · <a href="#/log">{tr('Public record', 'ಸಾರ್ವಜನಿಕ ದಾಖಲೆ')}</a> · <a href="https://github.com/SrijaMalhar/mane-maarga">{tr('Source on GitHub', 'GitHub ನಲ್ಲಿ ಮೂಲ ಕೋಡ್')}</a></small>
       </footer>
     </div>
   )

@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { LogOut, MoreHorizontal, RotateCcw, X } from 'lucide-react'
+import { BookOpenCheck, LogOut, MoreHorizontal, RotateCcw, X } from 'lucide-react'
 import Mascot from './Mascot'
 import { IconBuild, IconFinance, IconInsight, IconLedger, IconOverview, IconPeople, IconRecorder, IconTour, IconTeam, IconVerify } from './NavIcons'
 import { href, useApp, type Route } from '../lib/app-context'
@@ -7,7 +7,9 @@ import { LanguageSwitch, useI18n } from '../lib/i18n'
 import { tr } from '../lib/lang'
 import { human } from '../lib/format'
 
-type Item = { key: Route['name']; label: string; Icon: (p: { size?: number }) => JSX.Element; adminOnly?: boolean }
+type Item = { key: Route['name'] | 'log'; label: string; Icon: (p: { size?: number }) => JSX.Element; adminOnly?: boolean; to?: string }
+
+const PublicRecordIcon = () => <BookOpenCheck size={20} aria-hidden />
 
 export default function Shell({ route, onSignOut, children, demo = false, onResetDemo }: { route: Route; onSignOut: () => void; children: ReactNode; demo?: boolean; onResetDemo?: () => void }) {
   const { t, lang } = useI18n()
@@ -22,6 +24,7 @@ export default function Shell({ route, onSignOut, children, demo = false, onRese
     { key: 'construction', label: t('nav.construction'), Icon: IconBuild },
     { key: 'intelligence', label: t('nav.intelligence'), Icon: IconInsight },
     { key: 'recorder', label: t('nav.recorder'), Icon: IconRecorder },
+    { key: 'log', label: tr('Public record', 'ಸಾರ್ವಜನಿಕ ದಾಖಲೆ'), Icon: PublicRecordIcon, to: '#/log' },
     { key: 'audit', label: t('nav.audit'), Icon: IconLedger, adminOnly: true },
     { key: 'team', label: t('nav.team'), Icon: IconTeam, adminOnly: true },
   ].filter(i => !i.adminOnly || isAdmin) as Item[]
@@ -30,7 +33,7 @@ export default function Shell({ route, onSignOut, children, demo = false, onRese
   const mobileMore = items.slice(4)
 
   const link = (i: Item, cls: string) => (
-    <a key={i.key} href={href({ name: i.key } as Route)} className={`${cls} ${active === i.key ? 'active' : ''}`} aria-current={active === i.key ? 'page' : undefined} onClick={() => setMoreOpen(false)}>
+    <a key={i.key} href={i.to ?? href({ name: i.key } as Route)} className={`${cls} ${active === i.key ? 'active' : ''}`} aria-current={active === i.key ? 'page' : undefined} onClick={() => setMoreOpen(false)}>
       <i.Icon /><span>{i.label}</span>
     </a>
   )

@@ -18,6 +18,7 @@ import { formatINR } from './money'
 import KA_PMAYG from '../generated/rules/KA__pmayg__2024-25.json'
 import { evaluate, fingerprint, readExif, shadowCheck, type Pt, type Shadow } from './photo-check'
 import CREDITS from './photo-credits.json'
+import { canonical, consistencyProof, hex, inclusionPath, leafHash, root } from './merkle'
 const amount = (key: string) => KA_PMAYG.amounts.find(a => a.key === key)!
 const PACK = {
   pack_id: KA_PMAYG.pack_id,
@@ -31,9 +32,59 @@ const PACK = {
 const DISCLAIMER = 'Indicative calculation from illustrative assumptions. Not an eligibility, credit or payment decision; verify current scheme rules and lender terms before relying on it.'
 
 type Row = Record<string, any>  
-type Store = { seq: number; runs?: Row[]; approvals?: Row[]; outbox?: Row[]; links?: Row[]; cases: Row[]; consent: Row[]; docs: Row[]; docText: Record<number, string[]>; extractions: Row[]; funding: Row[]; stages: Row[]; evidence: Row[]; tasks: Row[]; audit: Row[]; users: Row[]; intake: Record<string, Row> }
+type Store = { seq: number; log?: string[]; logQueue?: Row[]; logSeeded?: boolean; logKey?: { priv: JsonWebKey; spki: string }; runs?: Row[]; approvals?: Row[]; outbox?: Row[]; links?: Row[]; cases: Row[]; consent: Row[]; docs: Row[]; docText: Record<number, string[]>; extractions: Row[]; funding: Row[]; stages: Row[]; evidence: Row[]; tasks: Row[]; audit: Row[]; users: Row[]; intake: Record<string, Row> }
 
 export const DEMO_USER: AuthUser = { id: 1, username: 'demo_visitor', email: 'demo@example.test', role: 'admin', is_active: true }
+
+/* ---------------- the public transparency log (mirrors backend/app/translog.py) ---------------- */
+// Entries are queued as events happen and sealed, in order, when the log is read: hashing in the browser is async.
+function logQueue(s: Store, kind: string, c: Row | undefined, fields: Row, record: Row) {
+  (s.logQueue ??= []).push({ kind, case_id: c?.id ?? null, taluk: c?.taluk ?? null, fields, record, at: new Date().toISOString().replace(/\.\d+Z$/, '+00:00') })
+}
+const sha256hex = async (t: string) => hex(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t))))
+async function logSeal(s: Store) {
+  s.log ??= []
+  if (!s.logSeeded) { // the demo's history: stages verified before the visitor arrived
+    s.logSeeded = true
+    for (const st of s.stages.filter(x => x.status === 'verified')) logQueue(s, 'stage_verified', s.cases.find(c => c.id === st.case_id), { stage: st.stage_name, amount: st.planned_cost || null }, { stage_id: st.id })
+  }
+  for (const q of (s.logQueue ?? []).splice(0)) {
+    const body = { index: s.log.length, kind: q.kind, case: q.case_id ? `case-${(await sha256hex(`demo-case:${q.case_id}`)).slice(0, 10)}` : null, taluk: q.taluk, at: q.at, record: await sha256hex(canonical(q.record)), ...q.fields }
+    s.log.push(canonical(body))
+  }
+  if (!s.logKey) {
+    const k = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify'])
+    const spki = new Uint8Array(await crypto.subtle.exportKey('spki', k.publicKey))
+    s.logKey = { priv: await crypto.subtle.exportKey('jwk', k.privateKey), spki: btoa(String.fromCharCode(...spki)) }
+  }
+  return Promise.all(s.log.map(b => leafHash(b)))
+}
+function logRoutes(s: Store): Array<[string, RegExp, (m: RegExpMatchArray, b: Row, q: URLSearchParams) => unknown]> {
+  return [
+    ['GET', /^\/api\/public\/log\/checkpoint$/, async () => {
+      const leaves = await logSeal(s)
+      const body = { origin: 'mane-maarga/log/v1', size: leaves.length, root: hex(await root(leaves)), timestamp: new Date().toISOString().replace(/\.\d+Z$/, '+00:00') }
+      const key = await crypto.subtle.importKey('jwk', s.logKey!.priv, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign'])
+      const sig = new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, new TextEncoder().encode(canonical(body))))
+      save()
+      return { ...body, signature: btoa(String.fromCharCode(...sig)), public_key: s.logKey!.spki, algorithm: 'ECDSA P-256 SHA-256, raw r||s' }
+    }],
+    ['GET', /^\/api\/public\/log\/entries$/, async (_m, _b, q) => {
+      const leaves = await logSeal(s); const start = Number(q.get('start') ?? 0), limit = Math.min(500, Number(q.get('limit') ?? 100))
+      return s.log!.slice(start, start + limit).map((body, i) => ({ index: start + i, leaf_hash: hex(leaves[start + i]), body, entry: JSON.parse(body) }))
+    }],
+    ['GET', /^\/api\/public\/log\/proof\/(\d+)$/, async (m, _b, q) => {
+      const leaves = await logSeal(s); const i = Number(m[1]); const n = Number(q.get('size') ?? leaves.length)
+      if (n > leaves.length || i >= n) throw new ApiError('No such entry in a tree of that size', 404)
+      return { index: i, size: n, leaf_hash: hex(leaves[i]), path: (await inclusionPath(i, leaves.slice(0, n))).map(hex), root: hex(await root(leaves.slice(0, n))) }
+    }],
+    ['GET', /^\/api\/public\/log\/consistency$/, async (_m, _b, q) => {
+      const leaves = await logSeal(s); const a = Number(q.get('first')), b = Number(q.get('second'))
+      if (a > b || b > leaves.length) throw new ApiError('Sizes out of range', 404)
+      return { first: a, second: b, proof: (await consistencyProof(a, leaves.slice(0, b))).map(hex), first_root: hex(await root(leaves.slice(0, a))), second_root: hex(await root(leaves.slice(0, b))) }
+    }],
+  ]
+}
 
 /* ---------------- seed ---------------- */
 function seed(): Store {
@@ -421,7 +472,7 @@ function routes(s: Store): Array<[string, RegExp, Handler]> {
     }],
     ['GET', /^\/api\/cases\/(\d+)\/stages$/, m => s.stages.filter(x => x.case_id === caseOr404(m[1]).id)],
     ['POST', /^\/api\/cases\/(\d+)\/stages$/, (m, b) => { const c = caseOr404(m[1]); if (!(Number(b.planned_cost) > 0)) throw new ApiError('planned_cost: must be greater than 0', 422); const st: Row = { id: s.seq++, case_id: c.id, planned_start: null, planned_end: null, notes: '', ...b, status: 'planned', created_by: 'demo_visitor', created_at: now() }; s.stages.push(st); audit(s, 'construction_stage_created', c.id, `stage_id=${st.id}; code=${st.stage_code}`); return st }],
-    ['PATCH', /^\/api\/stages\/(\d+)\/status$/, (m, b) => { const st = s.stages.find(x => x.id === Number(m[1])); if (!st) throw new ApiError('Construction stage not found', 404); if (b.status === 'verified' && st.status !== 'verified' && !s.evidence.some(e => e.stage_id === st.id && e.verification_status === 'accepted')) throw new ApiError('Accept a site photo for this stage before marking it verified.', 409); st.status = b.status; audit(s, 'construction_stage_status_updated', st.case_id, `stage_id=${st.id}; status=${b.status}`); return st }],
+    ['PATCH', /^\/api\/stages\/(\d+)\/status$/, (m, b) => { const st = s.stages.find(x => x.id === Number(m[1])); if (!st) throw new ApiError('Construction stage not found', 404); if (b.status === 'verified' && st.status !== 'verified' && !s.evidence.some(e => e.stage_id === st.id && e.verification_status === 'accepted')) throw new ApiError('Accept a site photo for this stage before marking it verified.', 409); const fresh = b.status === 'verified' && st.status !== 'verified'; st.status = b.status; if (fresh) logQueue(s, 'stage_verified', s.cases.find(c => c.id === st.case_id), { stage: st.stage_name, amount: st.planned_cost || null }, { stage_id: st.id }); audit(s, 'construction_stage_status_updated', st.case_id, `stage_id=${st.id}; status=${b.status}`); return st }],
     ['GET', /^\/api\/cases\/(\d+)\/construction-evidence$/, m => { const id = caseOr404(m[1]).id; return Promise.all(s.evidence.filter(e => e.case_id === id).map(e => evidenceOut(s, e))) }],
     ['POST', /^\/api\/cases\/(\d+)\/stages\/(\d+)\/evidence$/, (m, b) => {
       const c = caseOr404(m[1]); const st = s.stages.find(x => x.id === Number(m[2]) && x.case_id === c.id); if (!st) throw new ApiError('Case or stage not found', 404)
@@ -639,6 +690,7 @@ function executeApproval(s: Store, a: Row, actor: string) {
     result = { outbox_id: m.id, simulated: true }
   }
   a.status = 'executed'; a.executed_at = now(); a.result = result
+  logQueue(s, 'approval_executed', c, { action: a.action, amount: typeof p.amount_inr === 'number' ? p.amount_inr : null, clause: p.clause_id ?? null, approved_by: GATED[a.action]?.approver === 'family' ? 'family' : 'administrator' }, { approval_id: a.id, payload_hash: a.payload_hash, result })
   audit(s, 'gated_action_executed', a.case_id, `approval ${a.id}: ${a.action}`, actor)
   return result
 }
@@ -696,7 +748,7 @@ export function makeDemoClient(): Client {
   async function dispatch(method: string, path: string, body: unknown): Promise<unknown> {
     const s = db()
     const [p, query = ''] = path.split('?')
-    for (const [m, re, h] of [...approvalRoutes(s), ...progressRoutes(s), ...routes(s)] as Array<[string, RegExp, (m: RegExpMatchArray, b: Row, q: URLSearchParams) => unknown]>) {
+    for (const [m, re, h] of [...logRoutes(s), ...approvalRoutes(s), ...progressRoutes(s), ...routes(s)] as Array<[string, RegExp, (m: RegExpMatchArray, b: Row, q: URLSearchParams) => unknown]>) {
       if (m !== method) continue
       const match = p.match(re)
       if (match) { const out = await h(match, (body ?? {}) as Row, new URLSearchParams(query)); save(); return structuredClone(out) }

@@ -13,6 +13,7 @@ from . import (
     intelligence,
     progress,
     public_data,
+    public_log,
     speech,
     system,
     tools,
@@ -34,4 +35,5 @@ ROUTERS = [
     speech.router,
     public_data.router,
     progress.router,
+    public_log.router,
 ]

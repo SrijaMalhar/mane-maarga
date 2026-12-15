@@ -11,6 +11,7 @@ import CaseForm from './components/CaseForm'
 import Landing from './pages/Landing'
 import FamilyApproval from './pages/FamilyApproval'
 import FamilyProgress from './pages/FamilyProgress'
+import PublicLog from './pages/PublicLog'
 import AuthScreen from './pages/AuthScreen'
 import Overview from './pages/Overview'
 import Beneficiaries from './pages/Beneficiaries'
@@ -152,6 +153,7 @@ export default function App() {
   if (approve) return <I18nProvider fallback="kn"><PublicApproval key={approve[1]} token={approve[1]} /></I18nProvider>
   const progress = hash.match(/^#\/progress\/([\w-]+)/)
   if (progress) return <I18nProvider fallback="kn"><PublicProgress key={progress[1]} token={progress[1]} /></I18nProvider>
+  if (hash.startsWith('#/log')) return <I18nProvider><PublicLog /></I18nProvider>
   if (import.meta.env.DEV && hash === '#/kit') return <Kit />
   return <I18nProvider><Workspace /></I18nProvider>
 }

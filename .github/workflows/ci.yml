@@ -51,6 +51,9 @@ jobs:
       - name: Rule packs match the backend
         working-directory: frontend
         run: npm run check:rules
+      - name: Unit tests (money, language, sun, photo checks, public log, approval gate)
+        working-directory: frontend
+        run: npm test
       - name: Build frontend
         working-directory: frontend
         run: npm run build

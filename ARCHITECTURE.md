@@ -38,14 +38,14 @@ backend/
 │   ├── models.py, schemas.py
 ├── alembic/               10 migrations
 ├── benchmarks/            MaargaDocBench + results/
-└── tests/                 203 tests, fixtures shared with the frontend
+└── tests/                 208 tests, fixtures shared with the frontend
 frontend/
 ├── src/pages/             one screen per route
 ├── src/components/        shell, drawings, landing, shared UI
 ├── src/lib/               API client, language layer, demo API, and browser twins of the backend's
 │                          money ladder, sun, photo checks, Merkle proofs, linked cases and name matcher
-├── src/test/              63 unit tests (Vitest)
-├── e2e/                   9 end-to-end tests (Playwright) on the built demo
+├── src/test/              67 unit tests (Vitest)
+├── e2e/                   11 end-to-end tests (Playwright) on the built demo
 └── src/generated/rules/   rule packs synced from the backend (checked in CI)
 ```
 

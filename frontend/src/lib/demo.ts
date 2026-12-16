@@ -128,7 +128,7 @@ function seed(): Store {
   const doc = (case_id: number, name: string, lines: string[], status = 'pending') => { const id = s.seq++; s.docs.push({ id, case_id, original_name: name, content_type: 'application/pdf', size_bytes: 700 + lines.join('').length, verification_status: status, uploaded_by: 'demo_visitor', uploaded_at: now() }); s.docText[id] = lines; return id }
   const d1 = doc(1, 'rtc-pahani-hosahalli.pdf', ['RECORD OF RIGHTS (RTC) - SAMPLE', 'Survey No: 45/2', 'Village: Hosahalli', 'Taluk: Magadi', 'Owner: Lakshmamma (sample)', 'Extent: 0.10 acre'], 'verified')
   doc(1, 'pmayg-sanction-order.pdf', ['PMAY-G SANCTION ORDER - SAMPLE', 'Beneficiary: Lakshmamma (sample)', 'Reference No: KA-MGD-2025-0142', 'Unit assistance: Rs 1,20,000'])
-  const d3 = doc(2, 'land-record-kudur.pdf', ['ಪಹಣಿ (ಹಕ್ಕು ದಾಖಲೆ) - ಮಾದರಿ', 'ಸರ್ವೆ ನಂ: ೧೧೨/೧', 'ಗ್ರಾಮ: ಕುದೂರು', 'ತಾಲ್ಲೂಕು: ಮಾಗಡಿ', 'ಖಾತೆದಾರರ ಹೆಸರು: ಕೆ. ನಾಗರಾಜು'])
+  const d3 = doc(2, 'land-record-kudur.pdf', ['ಪಹಣಿ (ಹಕ್ಕು ದಾಖಲೆ) - ಮಾದರಿ', 'ಸರ್ವೆ ನಂ: ೧೧೨/೧', 'ಗ್ರಾಮ: ಕುದೂರು', 'ತಾಲ್ಲೂಕು: ಮಾಗಡಿ', 'ಖಾತೆದಾರರ ಹೆಸರು: ಕೆ. ನಾಗರಾಜ್'])
   doc(3, 'aadhaar-masked.pdf', ['IDENTITY PROOF - SAMPLE (masked)', 'Name: Shivamma (sample)', 'XXXX XXXX 4417'])
   ;[d1, d3].forEach(id => s.extractions.push(extract(s, id)))
   const fund = (case_id: number, source_type: string, source_name: string, amount: number, status: string, scheme_code: string | null = null, reference_number: string | null = null) => s.funding.push({ id: s.seq++, case_id, source_type, source_name, amount, status, scheme_code, reference_number, evidence_document_id: null, notes: '', created_by: 'demo_visitor', created_at: now() })

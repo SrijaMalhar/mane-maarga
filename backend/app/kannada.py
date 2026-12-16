@@ -180,6 +180,8 @@ def romanize(text: str) -> str:
 
 
 _SOUNDS = [
+    ("aiah", "aya"),  # Thimmaiah is Timmayya
+    ("iah", "ya"),
     ("ksh", "ks"),
     ("x", "ks"),
     ("chh", "c"),
@@ -210,7 +212,10 @@ def _token_key(token: str) -> str:
     t = re.sub(r"[^a-z]", "", t)
     for a, b in _SOUNDS:
         t = t.replace(a, b)
-    return re.sub(r"(.)\1+", r"\1", t)
+    t = re.sub(r"(.)\1+", r"\1", t)
+    # Kannada place endings written the English way: ಊರು (-ooru) is -ur (Kuduru, Kudur);
+    # ಪಟ್ಟಣ (-pattana, "town") is -patna (Channapattana, Channapatna).
+    return re.sub(r"patana$", "patna", re.sub(r"uru$", "ur", t))
 
 
 def tokens(name: str) -> list[str]:

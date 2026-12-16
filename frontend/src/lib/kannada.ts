@@ -56,6 +56,7 @@ export function romanize(text: string): string {
 }
 
 const SOUNDS: Array<[string, string]> = [
+  ['aiah', 'aya'], ['iah', 'ya'], // Thimmaiah is Timmayya
   ['ksh', 'ks'], ['x', 'ks'], ['chh', 'c'], ['ch', 'c'], ['sh', 's'], ['th', 't'], ['dh', 'd'],
   ['bh', 'b'], ['kh', 'k'], ['gh', 'g'], ['ph', 'p'], ['jh', 'j'], ['ow', 'au'], ['w', 'v'], ['z', 'j'], ['q', 'k'],
   ['ee', 'i'], ['ii', 'i'], ['oo', 'u'], ['uu', 'u'], ['aa', 'a'], ['ou', 'au'],
@@ -64,7 +65,10 @@ const SOUNDS: Array<[string, string]> = [
 function tokenKey(token: string): string {
   let t = token.normalize('NFKD').toLowerCase().replace(/[^a-z]/g, '')
   for (const [a, b] of SOUNDS) t = t.split(a).join(b)
-  return t.replace(/(.)\1+/g, '$1')
+  t = t.replace(/(.)\1+/g, '$1')
+  // Kannada place endings written the English way: ಊರು (-ooru) is -ur (Kuduru, Kudur);
+  // ಪಟ್ಟಣ (-pattana, "town") is -patna (Channapattana, Channapatna).
+  return t.replace(/uru$/, 'ur').replace(/patana$/, 'patna')
 }
 
 /** Sound keys of a name's words in written order, parenthetical notes dropped. */

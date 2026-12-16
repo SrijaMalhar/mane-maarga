@@ -41,10 +41,11 @@ def test_a_different_person_is_still_a_mismatch_needing_review():
     assert checks[0]["status"] == "mismatch" and checks[0]["severity"] == "review"
 
 
-def test_a_village_spelled_differently_is_flagged_for_a_person_not_passed():
-    checks = compare_case({"village": "ಕುದೂರು"}, {"village": "Kudur"})
-    assert (
-        checks[0]["status"] == "likely_match"
-        and checks[0]["severity"] == "review"
-        and checks[0]["reading"] == "Kudooru"
+def test_a_name_spelled_differently_is_flagged_for_a_person_not_passed():
+    checks = compare_case(
+        {"beneficiary_name": "ಕೆ. ನಾಗರಾಜ್", "village": "ಕುದೂರು"}, {"beneficiary_name": "Nagaraju K", "village": "Kudur"}
     )
+    by = {c["field"]: c for c in checks}
+    assert by["beneficiary_name"]["status"] == "likely_match" and by["beneficiary_name"]["severity"] == "review"
+    assert by["beneficiary_name"]["reading"] == "K. Nagaraj"
+    assert by["village"]["status"] == "match"  # ಕುದೂರು is Kudur: the -uru ending is written -ur in English

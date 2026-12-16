@@ -22,9 +22,18 @@ python backend/benchmarks/maargadocbench_v0.py --via-pdf               # round-t
 
 | Set | Documents | Field F1 | Mismatch recall | Mismatch precision | Variants sent to a person | Variants called a mismatch |
 |---|---:|---:|---:|---:|---:|---:|
-| seed 7 (CI) | 500 | **0.994** | **1.000** | 0.742 | 0.643 | **0.000** |
-| seed 1 | 2,000 | 0.994 | 1.000 | 0.753 | 0.640 | 0.000 |
-| seed 7, via PDF | 500 | 0.994 | 1.000 | 0.742 | 0.643 | 0.000 |
+| seed 7 (CI) | 500 | **0.994** | **1.000** | 0.763 | 0.571 | **0.000** |
+| seed 1 | 2,000 | 0.994 | 1.000 | 0.766 | 0.597 | 0.000 |
+| seed 7, via PDF | 500 | 0.994 | 1.000 | 0.763 | 0.571 | 0.000 |
+
+**Kannada-script land records.** The same land record printed in Kannada (ಖಾತೆದಾರರ ಹೆಸರು, ಗ್ರಾಮ, ತಾಲ್ಲೂಕು, ಸರ್ವೆ ನಂ with Kannada digits; initials written out, as in ಕೆ. ನಾಗರಾಜು), compared with the English case file. Half the records name a different person, village or taluk.
+
+| Set | Records | Fields read exactly | Mismatch recall | Same entity called different | Same entity sent to a person |
+|---|---:|---:|---:|---:|---:|
+| seed 7 | 250 | **1.000** | **1.000** | **0.000** | 0.000 |
+| seed 1 | 1,000 | 1.000 | 1.000 | 0.000 | 0.000 |
+
+Building this track found two gaps in the matcher, both fixed: ತಿಮ್ಮಯ್ಯ (Timmayya) was called a different person from Thimmaiah, and place endings written differently in English (ಕುದೂರು as Kudur, ಚನ್ನಪಟ್ಟಣ as Channapatna) went to a person every time. These are typed records with standard spellings; scans will add OCR errors this does not measure.
 
 Before names were compared by sound ([ADR 0011](adr/0011-kannada-names.md)), precision was 0.648 and every variant was called a mismatch (1.000).
 

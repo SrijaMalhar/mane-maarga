@@ -39,8 +39,8 @@
     }
   },
   "mismatch_recall": 1.0,
-  "mismatch_precision": 0.7416,
-  "variant_false_alarm_rate": 0.6429,
+  "mismatch_precision": 0.7635,
+  "variant_false_alarm_rate": 0.5714,
   "variant_called_different_rate": 0.0,
   "doc_type_accuracy": 1.0,
   "by_condition": {
@@ -65,7 +65,7 @@
     "variant": {
       "docs": 84,
       "field_f1": 0.6667,
-      "flag_rate": 0.6429,
+      "flag_rate": 0.5714,
       "mismatch_recall": null
     },
     "true_mismatch": {
@@ -317,5 +317,13 @@
       }
     }
   ],
-  "seed": 7
+  "seed": 7,
+  "kannada": {
+    "documents": 250,
+    "field_accuracy": 1.0,
+    "mismatch_recall": 1.0,
+    "same_called_different_rate": 0.0,
+    "same_sent_to_person_rate": 0.0,
+    "examples_called_different": []
+  }
 }

@@ -2,6 +2,12 @@
 
 Dates are build days of the Mane Maarga Master Plan v2. Each line names what changed and how it was checked.
 
+## Kannada-script land records in the benchmark · 16 Dec 2026
+- **MaargaDocBench now prints land records in Kannada script** and compares them with English case files: every field read exactly, every real mismatch caught, none of the same person or place called different (250 records, seed 7).
+- **It found two gaps, both fixed in the browser and on the server:** ತಿಮ್ಮಯ್ಯ (Timmayya) was called a different person from Thimmaiah; ಕುದೂರು and ಚನ್ನಪಟ್ಟಣ went to a person every time instead of matching Kudur and Channapatna.
+- The demo's reviewer now sees the village match across scripts and the name ಕೆ. ನಾಗರಾಜ್ marked likely the same as Nagaraju K.
+- The full-stack seed script plants the same two linked-case patterns as the demo.
+
 ## Before submission · 16 Dec 2026
 - **Accessibility: no WCAG 2 A or AA violations** on the landing page and ten screens, in both languages, now an end-to-end test. Secondary text, accents and the "likely the same" label were darkened just enough to reach 4.5:1; the case summary's figures are no longer buttons inside a description list; the landing tagline's label sits on an image role.
 - **Fixed: the sidebar cut off Leave demo / Sign out** on laptop screens under 900 px tall. It now tightens, and below 740 px shows icons with their names as tooltips.

@@ -20,9 +20,9 @@
 
 <br />
 
-| 18 | 6 | 11 | 85 | 266 | 0 |
+| 18 | 6 | 11 | 85 | 286 | 0 |
 |:---:|:---:|:---:|:---:|:---:|:---:|
-| **cited rule clauses**<br /><sub>every rupee has a source</sub> | **gated actions**<br /><sub>wait for the family's yes</sub> | **typed agent tools**<br /><sub>the model picks, code runs</sub> | **API routes**<br /><sub>each with who may call it</sub> | **tests**<br /><sub>203 backend, 63 frontend</sub> | **known vulnerabilities**<br /><sub>audited on every push</sub> |
+| **cited rule clauses**<br /><sub>every rupee has a source</sub> | **gated actions**<br /><sub>wait for the family's yes</sub> | **typed agent tools**<br /><sub>the model picks, code runs</sub> | **API routes**<br /><sub>each with who may call it</sub> | **tests**<br /><sub>208 backend, 78 frontend</sub> | **known vulnerabilities**<br /><sub>audited on every push</sub> |
 
 <br />
 
@@ -355,7 +355,7 @@ mane-maarga/
 │   ├── alembic/                 # migrations
 │   ├── benchmarks/              # MaargaDocBench (synthetic document benchmark)
 │   ├── scripts/                 # rules_lint.py, agent_demo.py
-│   └── tests/                   # 203 tests
+│   └── tests/                   # 208 tests
 ├── frontend/
 │   ├── src/
 │   │   ├── pages/               # Overview, Beneficiaries, CaseFile, Verification, Finance, …
@@ -424,7 +424,7 @@ Most bilingual apps translate labels and stop. Mane Maarga treats Kannada as a f
 
 ### Tests
 
-**203 backend tests and 63 frontend tests** run on every push, alongside ruff, mypy, the rule-pack lint, the benchmark, ESLint, a style lint that fails on any user-facing text without Kannada, and the frontend build. Eleven Playwright tests then drive the built demo in Chromium: each role's journey to its end (the family's code approval reaching the public log, a wrong code refused), every staff page in English with no Kannada and in Kannada with Kannada numerals, no page wider than a phone, a forged log entry rejected, and **no WCAG 2 A or AA violations** (axe) on the landing page and every main screen, in both languages. The frontend tests cover the parts that decide money, language and trust: the money ladder (pinned to the same numbers as the backend), the sun, the shadow and light checks, the Merkle log against the RFC 6962 vectors, DIGIPIN, the visit order, linked cases and the approval gate. Each suite was checked to fail when the code it guards is broken.
+**208 backend tests and 67 frontend unit tests** run on every push, alongside ruff, mypy, the rule-pack lint, the benchmark, ESLint, a style lint that fails on any user-facing text without Kannada, and the frontend build. Eleven Playwright tests then drive the built demo in Chromium: each role's journey to its end (the family's code approval reaching the public log, a wrong code refused), every staff page in English with no Kannada and in Kannada with Kannada numerals, no page wider than a phone, a forged log entry rejected, and **no WCAG 2 A or AA violations** (axe) on the landing page and every main screen, in both languages. The frontend tests cover the parts that decide money, language and trust: the money ladder (pinned to the same numbers as the backend), the sun, the shadow and light checks, the Merkle log against the RFC 6962 vectors, DIGIPIN, the visit order, linked cases and the approval gate. Each suite was checked to fail when the code it guards is broken.
 
 | Area | What the tests try |
 |---|---|
@@ -444,11 +444,13 @@ An open, synthetic benchmark for the document checks: Karnataka land records and
 |---|---:|---:|
 | Field F1 | **0.994** | ≥ 0.90 |
 | Mismatch recall | **1.000** | ≥ 0.90 |
-| Mismatch precision | 0.742 | — |
-| Spelling variants sent to a person (lower is better) | 0.643 | — |
+| Mismatch precision | 0.763 | — |
+| Spelling variants sent to a person (lower is better) | 0.571 | — |
 | Spelling variants called an outright mismatch | **0.000** | — |
+| Kannada-script land records: fields read exactly | **1.000** | — |
+| Kannada-script records of the same person or place called different | **0.000** | — |
 
-On its first run it caught a real bug: the village on every sanction order was read as "IN", because a pattern matched "GRAM" inside "GRAMIN". Fixing it took field F1 from 0.881 to 0.994. Spelling variants (*Kudur* and *Kuduru*) were flagged every time until names were compared by sound across Kannada and English ([ADR 0011](docs/adr/0011-kannada-names.md)); now none is called a mismatch, the ones that sound different are marked "likely the same" for a person, and every real mismatch is still caught.
+On its first run it caught a real bug: the village on every sanction order was read as "IN", because a pattern matched "GRAM" inside "GRAMIN". Fixing it took field F1 from 0.881 to 0.994. Spelling variants (*Kudur* and *Kuduru*) were flagged every time until names were compared by sound across Kannada and English ([ADR 0011](docs/adr/0011-kannada-names.md)); now none is called a mismatch, the ones that sound different are marked "likely the same" for a person, and every real mismatch is still caught. A second track prints the land record in Kannada script (Kannada labels, names, places and digits) and compares it with the English case file.
 
 ### Performance
 

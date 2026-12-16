@@ -14,11 +14,11 @@ test('field officer lands on Saroja’s four stages', async ({ page }) => {
 test('reviewer reads a Kannada land record against an English case, and verifies it', async ({ page }) => {
   const errors = watchErrors(page)
   await enter(page, 'Reviewer')
-  // ಕೆ. ನಾಗರಾಜು on the record is Nagaraju K in the case file; ಕುದೂರು is probably Kudur, for a person to confirm.
-  await expect(page.getByRole('row', { name: /Beneficiary name/ })).toContainText(/K\. Nagaraju.*Match/s)
-  const village = page.getByRole('row', { name: /Village/ })
-  await expect(village).toContainText('Kudooru')
-  await expect(village).toContainText('Likely the same')
+  // ಕುದೂರು on the record is Kudur in the case file; ಕೆ. ನಾಗರಾಜ್ is probably Nagaraju K, for a person to confirm.
+  await expect(page.getByRole('row', { name: /Village/ })).toContainText(/Kudooru.*Match/s)
+  const name = page.getByRole('row', { name: /Beneficiary name/ })
+  await expect(name).toContainText('K. Nagaraj')
+  await expect(name).toContainText('Likely the same')
   await page.getByRole('button', { name: 'Mark verified' }).click()
   await expect(page.getByRole('button', { name: /Pending review · 0/ })).toBeVisible()
   expect(errors).toEqual([])

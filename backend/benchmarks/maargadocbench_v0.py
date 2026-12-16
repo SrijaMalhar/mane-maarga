@@ -424,6 +424,143 @@ def run(docs: list[Doc], via_pdf: bool = False) -> dict:
     }
 
 
+# ---------------------------------------------------------------------------
+# Kannada-script land records. Real RTCs are written in Kannada; case files are typed in English.
+# Each record below is the same land record a Kannada office would print, compared with the English case.
+# ---------------------------------------------------------------------------
+KN = {
+    "Lakshmamma": "ಲಕ್ಷ್ಮಮ್ಮ",
+    "Nagaraju": "ನಾಗರಾಜು",
+    "Shivamma": "ಶಿವಮ್ಮ",
+    "Manjunath": "ಮಂಜುನಾಥ್",
+    "Gowramma": "ಗೌರಮ್ಮ",
+    "Ravi Kumar": "ರವಿ ಕುಮಾರ್",
+    "Saroja": "ಸರೋಜ",
+    "Thimmaiah": "ತಿಮ್ಮಯ್ಯ",
+    "Kamala": "ಕಮಲ",
+    "Venkatesh": "ವೆಂಕಟೇಶ್",
+    "Puttamma": "ಪುಟ್ಟಮ್ಮ",
+    "Siddaraju": "ಸಿದ್ದರಾಜು",
+    "Jayamma": "ಜಯಮ್ಮ",
+    "Mahadeva": "ಮಹದೇವ",
+    "Bhagya": "ಭಾಗ್ಯ",
+    "Chikkanna": "ಚಿಕ್ಕಣ್ಣ",
+    "Rangamma": "ರಂಗಮ್ಮ",
+    "Hanumanthappa": "ಹನುಮಂತಪ್ಪ",
+    "Yashoda": "ಯಶೋದ",
+    "Basavaraju": "ಬಸವರಾಜು",
+    "Hosahalli": "ಹೊಸಹಳ್ಳಿ",
+    "Kudur": "ಕುದೂರು",
+    "Tippasandra": "ತಿಪ್ಪಸಂದ್ರ",
+    "Solur": "ಸೋಲೂರು",
+    "Kalya": "ಕಲ್ಯ",
+    "Bidadi": "ಬಿಡದಿ",
+    "Kailancha": "ಕೈಲಾಂಚ",
+    "Harisandra": "ಹರಿಸಂದ್ರ",
+    "Kootagal": "ಕೂಟಗಲ್",
+    "Harohalli": "ಹಾರೋಹಳ್ಳಿ",
+    "Sathanur": "ಸಾತನೂರು",
+    "Kodihalli": "ಕೋಡಿಹಳ್ಳಿ",
+    "Maralawadi": "ಮರಳವಾಡಿ",
+    "Malur": "ಮಾಲೂರು",
+    "Virupakshipura": "ವಿರೂಪಾಕ್ಷಿಪುರ",
+    "Akkur": "ಅಕ್ಕೂರು",
+    "Nandagudi": "ನಂದಗುಡಿ",
+    "Sulibele": "ಸೂಲಿಬೆಲೆ",
+    "Anugondanahalli": "ಅನುಗೊಂಡನಹಳ್ಳಿ",
+    "Magadi": "ಮಾಗಡಿ",
+    "Ramanagara": "ರಾಮನಗರ",
+    "Kanakapura": "ಕನಕಪುರ",
+    "Channapatna": "ಚನ್ನಪಟ್ಟಣ",
+    "Hosakote": "ಹೊಸಕೋಟೆ",
+}
+KN_INITIAL = {"K": "ಕೆ.", "M": "ಎಂ.", "G": "ಜಿ.", "B": "ಬಿ.", "D": "ಡಿ.", "R": "ಆರ್.", "S": "ಎಸ್.", "N": "ಎನ್."}
+KN_DIGITS = str.maketrans("0123456789", "೦೧೨೩೪೫೬೭೮೯")
+KN_CONDITIONS = ["cross_script", "cross_script_mismatch"]
+
+
+def kn_name(latin: str) -> str:
+    """Nagaraju K is written ಕೆ. ನಾಗರಾಜು: initials first, spelled out."""
+    *words, last = latin.split(" ")
+    if last in KN_INITIAL:
+        return f"{KN_INITIAL[last]} {KN[' '.join(words)]}"
+    return KN[latin]
+
+
+def generate_kannada(n: int, seed: int) -> list[Doc]:
+    rng = random.Random(seed * 1000 + 11)
+    docs = []
+    for i in range(n):
+        condition = KN_CONDITIONS[i % 2]
+        name, (village, taluk) = person(rng), place(rng)
+        case = {"beneficiary_name": name, "village": village, "taluk": taluk}
+        truth = dict(case)
+        should_flag, planted = False, ""
+        if condition == "cross_script_mismatch":
+            key = rng.choice(COMPARED)
+            if key == "beneficiary_name":
+                other = name
+                while other.split(" ")[0] == name.split(" ")[0]:
+                    other = person(rng)
+                truth[key] = other
+            elif key == "village":
+                truth[key] = rng.choice([v for v in TALUKS[taluk] if v != village])
+            else:
+                truth[key] = rng.choice([t for t in TALUKS if t != taluk])
+            planted, should_flag = f"{key}: case {case[key]!r} vs record {truth[key]!r}", True
+        survey = f"{rng.randint(1, 240)}/{rng.randint(1, 9)}"
+        text = "\n".join(
+            [
+                "ಕರ್ನಾಟಕ ಸರ್ಕಾರ",
+                "ಪಹಣಿ (ಹಕ್ಕು ದಾಖಲೆ) - ಸಂಶ್ಲೇಷಿತ",
+                f"ಸರ್ವೆ ನಂ: {survey.translate(KN_DIGITS)}",
+                f"ಗ್ರಾಮ: {KN[truth['village']]}",
+                f"ತಾಲ್ಲೂಕು: {KN[truth['taluk']]}",
+                f"ಖಾತೆದಾರರ ಹೆಸರು: {kn_name(truth['beneficiary_name'])}",
+            ]
+        )
+        kn_truth = {
+            "survey_number": survey,
+            "village": KN[truth["village"]],
+            "taluk": KN[truth["taluk"]],
+            "beneficiary_name": kn_name(truth["beneficiary_name"]),
+        }
+        docs.append(Doc(f"mdb-kn-{seed}-{i:05d}", "land_record", condition, text, kn_truth, case, should_flag, planted))
+    return docs
+
+
+def run_kannada(docs: list[Doc]) -> dict:
+    """Fields read exactly, real differences caught, and the same person or place never called different."""
+    read = total = caught = should = called_different = sent = same = 0
+    examples = []
+    for d in docs:
+        doc_type, got = extract_fields(d.text)
+        for k, v in d.truth.items():
+            total += 1
+            read += got.get(k) == v
+        checks = compare_case(got, d.case)
+        statuses = [c["status"] for c in checks]
+        if d.should_flag:
+            should += 1
+            caught += "mismatch" in statuses
+        else:
+            same += 1
+            called_different += "mismatch" in statuses
+            sent += any(st != "match" for st in statuses)
+            if "mismatch" in statuses and len(examples) < 5:
+                examples.append(
+                    {c["field"]: (c["extracted"], c["case_value"]) for c in checks if c["status"] == "mismatch"}
+                )
+    return {
+        "documents": len(docs),
+        "field_accuracy": round(read / total, 4),
+        "mismatch_recall": round(caught / should, 4) if should else None,
+        "same_called_different_rate": round(called_different / same, 4) if same else None,
+        "same_sent_to_person_rate": round(sent / same, 4) if same else None,
+        "examples_called_different": examples,
+    }
+
+
 def report(r: dict) -> str:
     ok = lambda v, t: "meets" if v >= t else "below"  # noqa: E731
     rows = [
@@ -444,6 +581,15 @@ def report(r: dict) -> str:
     rows += ["", "  Per field:"] + [
         f"    {k:<17} P {v['precision']:.3f}  R {v['recall']:.3f}  F1 {v['f1']:.3f}" for k, v in r["per_field"].items()
     ]
+    if kn := r.get("kannada"):
+        rows += [
+            "",
+            f"  Kannada-script land records ({kn['documents']}, compared with English case files)",
+            f"    Fields read exactly        {kn['field_accuracy']:.3f}",
+            f"    Mismatch recall            {kn['mismatch_recall']:.3f}",
+            f"    Same entity called different {kn['same_called_different_rate']:.3f}  (lower is better)",
+            f"    Same entity sent to a person {kn['same_sent_to_person_rate']:.3f}  (lower is better)",
+        ]
     return "\n".join(rows)
 
 
@@ -465,6 +611,7 @@ def main(argv: list[str] | None = None) -> int:
                 fh.write(json.dumps(d.__dict__, ensure_ascii=False) + "\n")
     r = run(docs, via_pdf=a.via_pdf)
     r["seed"] = a.seed
+    r["kannada"] = run_kannada(generate_kannada(max(100, a.n // 2), a.seed))
     print(report(r))
     if a.json:
         a.json.write_text(json.dumps(r, indent=2, ensure_ascii=False), encoding="utf-8")

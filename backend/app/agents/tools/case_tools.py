@@ -174,7 +174,7 @@ def check_documents(ctx: ToolContext, a: CaseRef) -> DocumentCheck:
         {"document": names[e.document_id], **chk}
         for e in ext
         for chk in json.loads(e.checks_json or "[]")
-        if isinstance(chk, dict) and chk.get("status") == "mismatch"
+        if isinstance(chk, dict) and chk.get("status") in ("mismatch", "likely_match")
     ]
     f = result["findings"]
     return DocumentCheck(

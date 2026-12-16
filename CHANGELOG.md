@@ -2,6 +2,13 @@
 
 Dates are build days of the Mane Maarga Master Plan v2. Each line names what changed and how it was checked.
 
+## Kannada names · 16 Dec 2026
+- **Names compared by sound, across scripts.** A land record's ಕೆ. ನಾಗರಾಜು matches the case's Nagaraju K; Laxmamma matches Lakshmamma; Hosa Halli matches Hosahalli. Spellings that are probably the same (Kudooru and Kudur) are marked "likely the same" for the reviewer and the document still needs review. [ADR 0011](docs/adr/0011-kannada-names.md).
+- **Kannada field labels read** from land records (ಖಾತೆದಾರರ ಹೆಸರು, ಗ್ರಾಮ, ತಾಲ್ಲೂಕು, ಸರ್ವೆ ನಂ), with Kannada digits in survey numbers.
+- **MaargaDocBench:** variants called a mismatch went from 1.000 to 0.000, precision from 0.648 to 0.742, recall stays 1.000. A new metric separates variants sent to a person from variants called different.
+- The demo's reviewer now opens a land record written in Kannada. In English mode the desk shows how it reads; the original is in the document view.
+- Checked by: 30 backend and 28 frontend tests on one shared case list, the benchmark, and the end-to-end reviewer test.
+
 ## End-to-end tests · 16 Dec 2026
 - **Nine Playwright tests in CI**, driving the built demo through each role, both languages, phone widths, the public log and linked cases.
 - **Fixed, found by them:** the Reviewer entry opened a case with no documents to review; it now opens the land record whose village differs from the case. The Family entry opened the case summary; it now opens the approvals.

@@ -1,0 +1,131 @@
+{
+  "romanize": [
+    [
+      "ಲಕ್ಷ್ಮಮ್ಮ",
+      "Lakshmamma"
+    ],
+    [
+      "ನಾಗರಾಜು ಕೆ.",
+      "Nagaraju K."
+    ],
+    [
+      "ಹೊಸಹಳ್ಳಿ",
+      "Hosahalli"
+    ],
+    [
+      "ಮಾಗಡಿ",
+      "Magadi"
+    ],
+    [
+      "ಶಿವಮ್ಮ",
+      "Shivamma"
+    ],
+    [
+      "ಕುದೂರು",
+      "Kudooru"
+    ],
+    [
+      "ರಾಮನಗರ",
+      "Ramanagara"
+    ],
+    [
+      "ಗಂಗಮ್ಮ",
+      "Gangamma"
+    ],
+    [
+      "ಚಂಪಾ",
+      "Champa"
+    ],
+    [
+      "ಸರ್ವೆ ನಂ ೪೫/೨",
+      "Sarve Nan 45/2"
+    ]
+  ],
+  "compare": [
+    [
+      "ಲಕ್ಷ್ಮಮ್ಮ",
+      "Lakshmamma",
+      "match"
+    ],
+    [
+      "ಲಕ್ಷ್ಮಮ್ಮ",
+      "Laxmamma",
+      "match"
+    ],
+    [
+      "Lakshmamma (sample)",
+      "Lakshmamma",
+      "match"
+    ],
+    [
+      "ಕೆ. ನಾಗರಾಜು",
+      "Nagaraju K",
+      "match"
+    ],
+    [
+      "ಶಿವಮ್ಮ",
+      "Sivamma",
+      "match"
+    ],
+    [
+      "ಹೊಸಹಳ್ಳಿ",
+      "Hosahalli",
+      "match"
+    ],
+    [
+      "Gouramma S",
+      "Gowramma S",
+      "match"
+    ],
+    [
+      "Hosa Halli",
+      "Hosahalli",
+      "match"
+    ],
+    [
+      "ಗೌರಮ್ಮ",
+      "Gowramma",
+      "match"
+    ],
+    [
+      "ಕುದೂರು",
+      "Kudur",
+      "likely_match"
+    ],
+    [
+      "Kuduru",
+      "Kudur",
+      "likely_match"
+    ],
+    [
+      "Nagaraju K",
+      "Nagaraju Krishnappa",
+      "likely_match"
+    ],
+    [
+      "ಲಕ್ಷ್ಮಮ್ಮ",
+      "Lakshmidevi",
+      "mismatch"
+    ],
+    [
+      "ಲಕ್ಷ್ಮಮ್ಮ",
+      "Shivamma",
+      "mismatch"
+    ],
+    [
+      "Nagaraju K",
+      "Manjunath G",
+      "mismatch"
+    ],
+    [
+      "ಮಾಗಡಿ",
+      "Ramanagara",
+      "mismatch"
+    ],
+    [
+      "Hosahalli",
+      "Hosur",
+      "mismatch"
+    ]
+  ]
+}

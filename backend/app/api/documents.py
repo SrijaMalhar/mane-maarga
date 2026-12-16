@@ -131,7 +131,9 @@ def extract_document_fields(
         checks = compare_case(
             fields, {"beneficiary_name": case.beneficiary_name, "village": case.village, "taluk": case.taluk}
         )
-        status = "review_required" if any(c.get("status") == "mismatch" for c in checks) else "extracted"
+        status = (
+            "review_required" if any(c.get("status") in ("mismatch", "likely_match") for c in checks) else "extracted"
+        )
     except RuntimeError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
     if previous:

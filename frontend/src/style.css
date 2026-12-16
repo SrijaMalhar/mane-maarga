@@ -1048,8 +1048,12 @@ label.check { display: flex; gap: 8px; align-items: center; font-size: var(--t1)
 .vd-compare tr.mismatch td:first-child { box-shadow: inset 4px 0 0 var(--redpen); color: var(--redpen); font-weight: 600; }
 .vd-compare .res { width: 22%; }
 .vd-compare .res small { display: block; color: var(--ink-3); font-size: 12.5px; margin-top: 2px; }
-.vd-compare .ok, .vd-compare .bad { display: inline-flex; gap: 6px; align-items: center; font-weight: 600; font-size: 14px; }
-.vd-compare .ok { color: var(--neem); } .vd-compare .bad { color: var(--redpen); }
+.vd-compare .ok, .vd-compare .bad, .vd-compare .maybe { display: inline-flex; flex-wrap: wrap; gap: 0 6px; align-items: center; font-weight: 600; font-size: 14px; }
+.vd-compare .ok { color: var(--neem); } .vd-compare .bad { color: var(--redpen); } .vd-compare .maybe { color: var(--mustard); }
+.vd-compare .ok small, .vd-compare .maybe small { flex-basis: 100%; font-weight: 400; }
+.vd-compare tr.likely_match td { background: var(--mustard-tint); }
+.vd-compare tr.likely_match td:first-child { box-shadow: inset 4px 0 0 var(--mustard); font-weight: 600; }
+.vd-compare .vd-script { display: block; color: var(--ink-3); font-size: 12px; margin-top: 2px; }
 .vd-compare .redpen s { margin-right: 0; }
 .vd-meta { font-size: 13.5px; color: var(--ink-3); margin-top: var(--s3); display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
 .vd-later { display: flex; gap: 10px; flex-wrap: wrap; margin-top: var(--s3); }

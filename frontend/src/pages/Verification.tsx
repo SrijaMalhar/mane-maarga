@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { CheckCircle2, XCircle, ScanText, MessageSquareWarning, FileText, ExternalLink } from 'lucide-react'
+import { CheckCircle2, CircleHelp, XCircle, ScanText, MessageSquareWarning, FileText, ExternalLink } from 'lucide-react'
 import { DocStatus, Empty, Notice, PageHead, Skeleton } from '../components/ui'
 import { RedPen } from '../components/ledger'
 import Answer from '../components/Answer'
@@ -71,8 +71,8 @@ export default function Verification({ initialCase }: { initialCase?: number }) 
 
   const pendingCount = (docs ?? []).filter(d => d.verification_status === 'pending').length
   const rows = ext ? [
-    ...ext.checks.map(ch => ({ field: ch.field, doc: ch.extracted ?? ext.extracted_fields[ch.field] ?? '', cas: ch.case_value ?? '', status: ch.status, message: ch.message })),
-    ...Object.entries(ext.extracted_fields).filter(([k]) => !ext.checks.some(ch => ch.field === k)).map(([k, v]) => ({ field: k, doc: v, cas: '', status: 'only_document', message: '' })),
+    ...ext.checks.map(ch => ({ field: ch.field, doc: ch.extracted ?? ext.extracted_fields[ch.field] ?? '', cas: ch.case_value ?? '', status: ch.status, message: ch.message, reason: ch.reason, reading: ch.reading })),
+    ...Object.entries(ext.extracted_fields).filter(([k]) => !ext.checks.some(ch => ch.field === k)).map(([k, v]) => ({ field: k, doc: v, cas: '', status: 'only_document', message: '', reason: undefined, reading: undefined })),
   ] : []
   const differ = rows.filter(r => r.status !== 'match' && r.status !== 'only_document').length
   const compared = rows.filter(r => r.status !== 'only_document').length
@@ -143,9 +143,17 @@ export default function Verification({ initialCase }: { initialCase?: number }) 
                       {rows.map(r => (
                         <tr key={r.field} className={r.status}>
                           <td>{human(r.field)}</td>
-                          <td className="v">{r.status === 'mismatch' ? <RedPen was={r.doc} /> : r.doc || '—'}</td>
-                          <td className="v">{r.status === 'mismatch' ? <RedPen now={r.cas} /> : r.cas || <span className="muted">{tr('not in case file', 'ಕಡತದಲ್ಲಿ ಇಲ್ಲ')}</span>}</td>
-                          <td className="res">{r.status === 'match' ? <span className="ok"><CheckCircle2 size={15} /> {tr('Match', 'ಹೊಂದುತ್ತದೆ')}</span> : r.status === 'only_document' ? <span className="muted">{tr('Recorded only', 'ದಾಖಲೆಯಲ್ಲಿ ಮಾತ್ರ')}</span> : <span className="bad"><MessageSquareWarning size={15} /> {human(r.status)}</span>}{r.message && <small>{r.message}</small>}</td>
+                          <td className="v">{(() => {
+                            // A record in Kannada script: English mode shows how it reads, Kannada mode the original.
+                            const shown = lang === 'en' && r.reading ? r.reading : r.doc
+                            return <>{r.status === 'mismatch' || r.status === 'likely_match' ? <RedPen was={shown} /> : shown || '—'}{lang === 'en' && r.reading && <small className="vd-script">{tr('in Kannada script', 'ಕನ್ನಡ ಲಿಪಿಯಲ್ಲಿ')}</small>}</>
+                          })()}</td>
+                          <td className="v">{r.status === 'mismatch' || r.status === 'likely_match' ? <RedPen now={r.cas} /> : r.cas || <span className="muted">{tr('not in case file', 'ಕಡತದಲ್ಲಿ ಇಲ್ಲ')}</span>}</td>
+                          <td className="res">{r.status === 'match'
+                            ? <span className="ok"><CheckCircle2 size={15} /> {tr('Match', 'ಹೊಂದುತ್ತದೆ')}{r.reason === 'same_sound' && !r.reading && <small>{tr('Same name, spelled differently', 'ಒಂದೇ ಹೆಸರು, ಬೇರೆ ಕಾಗುಣಿತ')}</small>}</span>
+                            : r.status === 'only_document' ? <span className="muted">{tr('Recorded only', 'ದಾಖಲೆಯಲ್ಲಿ ಮಾತ್ರ')}</span>
+                            : r.status === 'likely_match' ? <span className="maybe"><CircleHelp size={15} /> {tr('Likely the same', 'ಬಹುಶಃ ಒಂದೇ')}<small>{r.reason === 'initial' ? tr('An initial on one side is written out on the other. Check before you decide.', 'ಒಂದು ಕಡೆ ಮೊದಲಕ್ಷರ, ಇನ್ನೊಂದು ಕಡೆ ಪೂರ್ತಿ ಹೆಸರು. ತೀರ್ಮಾನಿಸುವ ಮೊದಲು ನೋಡಿ.') : tr('Spelled differently. Check before you decide.', 'ಕಡತದ ಇಂಗ್ಲಿಷ್ ಕಾಗುಣಿತ ಬೇರೆ ಇದೆ. ತೀರ್ಮಾನಿಸುವ ಮೊದಲು ನೋಡಿ.')}</small></span>
+                            : <span className="bad"><MessageSquareWarning size={15} /> {human(r.status)}</span>}{r.message && <small>{r.message}</small>}</td>
                         </tr>
                       ))}
                     </tbody>

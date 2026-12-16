@@ -16,8 +16,11 @@ ground truth and planted problems, runs the real pipeline in ``app.document_ai``
 * **Mismatch precision** — of documents flagged, the share that really differ.
 * **Variant false-alarm rate** — of documents where the only difference is a spelling
   variant of the *same* person or place (Kudur / Kuduru, Lakshmamma / Laxmamma),
-  the share wrongly flagged. Exact comparison is expected to do badly here; this is
-  the gap a Kannada-aware name matcher should close.
+  the share sent to a person (as a mismatch or a likely match). Exact comparison
+  flagged all of them; the sound-based matcher in app/kannada.py passes the ones that
+  sound the same and marks the rest as likely matches.
+* **Variants called different** — the share of those same-entity variants called an
+  outright mismatch. This is the false alarm that misleads a reviewer.
 
 Results are broken down by condition (clean, OCR noise, missing field, variant, true mismatch).
 
@@ -318,7 +321,7 @@ def run(docs: list[Doc], via_pdf: bool = False) -> dict:
         lambda: {"docs": 0, "fields": Tally(), "flagged": 0, "should_flag": 0, "caught": 0}
     )
     flag = Tally()
-    variant_docs = variant_flagged = 0
+    variant_docs = variant_flagged = variant_different = 0
     type_correct = 0
     failures: list[dict] = []
 
@@ -355,7 +358,8 @@ def run(docs: list[Doc], via_pdf: bool = False) -> dict:
                     ft.fn += 1
 
         checks = compare_case(got, d.case)
-        flagged = any(c.get("status") == "mismatch" for c in checks)
+        # A likely match is still sent to a person, so it counts as a flag.
+        flagged = any(c.get("status") in ("mismatch", "likely_match") for c in checks)
         if flagged and d.should_flag:
             flag.tp += 1
         elif flagged:
@@ -365,6 +369,7 @@ def run(docs: list[Doc], via_pdf: bool = False) -> dict:
         if d.condition == "variant":
             variant_docs += 1
             variant_flagged += flagged
+            variant_different += any(c.get("status") == "mismatch" for c in checks)
 
         c = by_cond[d.condition]
         c["docs"] += 1
@@ -403,6 +408,7 @@ def run(docs: list[Doc], via_pdf: bool = False) -> dict:
         "mismatch_recall": round(flag.recall, 4),
         "mismatch_precision": round(flag.precision, 4),
         "variant_false_alarm_rate": round(variant_flagged / variant_docs, 4) if variant_docs else None,
+        "variant_called_different_rate": round(variant_different / variant_docs, 4) if variant_docs else None,
         "doc_type_accuracy": round(type_correct / len(docs), 4),
         "by_condition": {
             k: {
@@ -427,6 +433,7 @@ def report(r: dict) -> str:
         f"  Mismatch recall           {r['mismatch_recall']:.3f}  target 0.90: {ok(r['mismatch_recall'], 0.9)}",
         f"  Mismatch precision        {r['mismatch_precision']:.3f}",
         f"  Variant false-alarm rate  {r['variant_false_alarm_rate']:.3f}  (lower is better)",
+        f"  Variants called different {r['variant_called_different_rate']:.3f}  (lower is better)",
         f"  Document type accuracy    {r['doc_type_accuracy']:.3f}",
         "",
         "  Condition        docs  field F1  flagged  mismatch recall",

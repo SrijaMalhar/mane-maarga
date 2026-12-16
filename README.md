@@ -20,9 +20,9 @@
 
 <br />
 
-| 18 | 6 | 11 | 85 | 208 | 0 |
+| 18 | 6 | 11 | 85 | 266 | 0 |
 |:---:|:---:|:---:|:---:|:---:|:---:|
-| **cited rule clauses**<br /><sub>every rupee has a source</sub> | **gated actions**<br /><sub>wait for the family's yes</sub> | **typed agent tools**<br /><sub>the model picks, code runs</sub> | **API routes**<br /><sub>each with who may call it</sub> | **tests**<br /><sub>173 backend, 35 frontend</sub> | **known vulnerabilities**<br /><sub>audited on every push</sub> |
+| **cited rule clauses**<br /><sub>every rupee has a source</sub> | **gated actions**<br /><sub>wait for the family's yes</sub> | **typed agent tools**<br /><sub>the model picks, code runs</sub> | **API routes**<br /><sub>each with who may call it</sub> | **tests**<br /><sub>203 backend, 63 frontend</sub> | **known vulnerabilities**<br /><sub>audited on every push</sub> |
 
 <br />
 
@@ -132,6 +132,7 @@ On the **[landing page](https://mane-maarga.vercel.app)** you can try two of the
 - **The flight recorder.** Every agent step is sealed into a SHA-256 chain, so an edited record is caught at the exact step; replay re-runs the reads to show whether the advice still holds today.
 - **Accountability.** Admin, operator and viewer roles enforced on the server, an audit trail of every sensitive action, rate-limited sign-in, and consent that can be withdrawn.
 
+- **Kannada land records against English case files.** ಕೆ. ನಾಗರಾಜು on an RTC is Nagaraju K in the case file. Names, villages and taluks are read from Kannada script and compared by sound; a spelling that is probably the same is marked for the reviewer, never passed silently.
 - **Linked cases.** Patterns no single case shows: one photo filed for two families, two families pinned to one plot, a photo taken at another family's plot, an officer whose photos would need 190 km/h between villages. Each group is drawn as a small graph and every link is written out with its evidence. Leads for a reviewer, not findings: nothing here blocks money.
 - **From orbit.** Sentinel-2's cloud-masked green-cover and built-up indices at the plot, before the case opened against the latest passes: was the ground cleared and built on? Supporting evidence only, since a small house is smaller than one satellite pixel; off until a free Copernicus account is added.
 
@@ -354,7 +355,7 @@ mane-maarga/
 │   ├── alembic/                 # migrations
 │   ├── benchmarks/              # MaargaDocBench (synthetic document benchmark)
 │   ├── scripts/                 # rules_lint.py, agent_demo.py
-│   └── tests/                   # 173 tests
+│   └── tests/                   # 203 tests
 ├── frontend/
 │   ├── src/
 │   │   ├── pages/               # Overview, Beneficiaries, CaseFile, Verification, Finance, …
@@ -389,6 +390,7 @@ Each decision is recorded with its context, the alternatives considered and the 
 | [0007](docs/adr/0007-shadow-check.md) | Read the sun from the photo's shadows | A date in a file can be edited; the light in the picture cannot | A person must trace the shadow; overcast photos cannot be checked |
 | [0008](docs/adr/0008-transparency-log.md) | A public, signed Merkle log of approvals and verified stages | Outsiders can check the record without trusting the office | Entries must be pseudonymous; the signing key must be kept and pinned |
 | [0009](docs/adr/0009-linked-cases.md) | Show patterns across cases as explained links, not scores | A sentence per link can be checked in a minute; a score invites acting on a number | Every link can be innocent, so groups are leads only |
+| [0011](docs/adr/0011-kannada-names.md) | Compare names by sound across Kannada and English | Land records are in Kannada script, case files in English | Very different spellings are still mismatches; a person confirms likely matches |
 | [0010](docs/adr/0010-from-orbit.md) | Sentinel-2 indices as supporting evidence of building | An independent view nobody on the ground controls | Too coarse to see a stage; uncalibrated thresholds |
 
 ### Kannada all the way down
@@ -422,7 +424,7 @@ Most bilingual apps translate labels and stop. Mane Maarga treats Kannada as a f
 
 ### Tests
 
-**173 backend tests and 35 frontend tests** run on every push, alongside ruff, mypy, the rule-pack lint, the benchmark, ESLint, a style lint that fails on any user-facing text without Kannada, and the frontend build. Nine Playwright tests then drive the built demo in Chromium: each role's journey to its end (the family's code approval reaching the public log, a wrong code refused), every staff page in English with no Kannada and in Kannada with Kannada numerals, no page wider than a phone, and a forged log entry rejected. The frontend tests cover the parts that decide money, language and trust: the money ladder (pinned to the same numbers as the backend), the sun, the shadow and light checks, the Merkle log against the RFC 6962 vectors, DIGIPIN, the visit order, linked cases and the approval gate. Each suite was checked to fail when the code it guards is broken.
+**203 backend tests and 63 frontend tests** run on every push, alongside ruff, mypy, the rule-pack lint, the benchmark, ESLint, a style lint that fails on any user-facing text without Kannada, and the frontend build. Nine Playwright tests then drive the built demo in Chromium: each role's journey to its end (the family's code approval reaching the public log, a wrong code refused), every staff page in English with no Kannada and in Kannada with Kannada numerals, no page wider than a phone, and a forged log entry rejected. The frontend tests cover the parts that decide money, language and trust: the money ladder (pinned to the same numbers as the backend), the sun, the shadow and light checks, the Merkle log against the RFC 6962 vectors, DIGIPIN, the visit order, linked cases and the approval gate. Each suite was checked to fail when the code it guards is broken.
 
 | Area | What the tests try |
 |---|---|
@@ -442,10 +444,11 @@ An open, synthetic benchmark for the document checks: Karnataka land records and
 |---|---:|---:|
 | Field F1 | **0.994** | ≥ 0.90 |
 | Mismatch recall | **1.000** | ≥ 0.90 |
-| Mismatch precision | 0.648 | — |
-| Spelling-variant false-alarm rate (lower is better) | 1.000 | — |
+| Mismatch precision | 0.742 | — |
+| Spelling variants sent to a person (lower is better) | 0.643 | — |
+| Spelling variants called an outright mismatch | **0.000** | — |
 
-On its first run it caught a real bug: the village on every sanction order was read as "IN", because a pattern matched "GRAM" inside "GRAMIN". Fixing it took field F1 from 0.881 to 0.994. Spelling variants (*Kudur* and *Kuduru*) are the known weak spot, and the next component will be measured against them.
+On its first run it caught a real bug: the village on every sanction order was read as "IN", because a pattern matched "GRAM" inside "GRAMIN". Fixing it took field F1 from 0.881 to 0.994. Spelling variants (*Kudur* and *Kuduru*) were flagged every time until names were compared by sound across Kannada and English ([ADR 0011](docs/adr/0011-kannada-names.md)); now none is called a mismatch, the ones that sound different are marked "likely the same" for a person, and every real mismatch is still caught.
 
 ### Performance
 
@@ -496,7 +499,6 @@ Mane Maarga works with vulnerable families and public money, so the line between
 | Limitation | Impact | Plan |
 |---|---|---|
 | The per-stage instalment amounts are illustrative | The timing is cited (first instalment at sanction, at least three), but Karnataka's split of the ₹1,20,000 is not in a source we could verify | Cite the RGRHCL stage-wise order when it can be obtained |
-| Spelling variants are always flagged | Reviewers see false alarms (precision 0.65) | A Kannada-aware name matcher, measured by MaargaDocBench |
 | Extraction is tested on generated, typed documents | Real Kannada scans will score lower | Kannada OCR, and scanned documents in MaargaDocBench v1 |
 | The live preview is a mock API in the browser | It can drift from the real API | A hosted API with invented families only |
 | The satellite reading is uncalibrated | It is supporting evidence only, and off without a Copernicus account | Tune the thresholds on houses whose stages are known |
@@ -506,7 +508,7 @@ Mane Maarga works with vulnerable families and public money, so the line between
 
 | Done | Next | Later |
 |---|---|---|
-| Full Kannada and English modes, approval gate, flight recorder, photo checks with sun and shadow, public verifiable log, linked cases, satellite reading, frontend tests, family page, security automation | Karnataka's stage-wise instalment amounts, Kannada name matcher, Kannada OCR, calibrating the satellite reading, a local voice for intake | District-level access, OTP sign-in for staff, encrypted storage, real SMS and payment channels, more states |
+| Full Kannada and English modes, approval gate, flight recorder, photo checks with sun and shadow, public verifiable log, linked cases, satellite reading, Kannada name matching, frontend and end-to-end tests, family page, security automation | Karnataka's stage-wise instalment amounts, Kannada OCR on real scans, calibrating the satellite reading, a local voice for intake | District-level access, OTP sign-in for staff, encrypted storage, real SMS and payment channels, more states |
 
 The full list, with what each step means for a family: [ROADMAP.md](ROADMAP.md). Every change is recorded in [CHANGELOG.md](CHANGELOG.md).
 

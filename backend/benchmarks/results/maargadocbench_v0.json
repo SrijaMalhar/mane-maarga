@@ -39,8 +39,9 @@
     }
   },
   "mismatch_recall": 1.0,
-  "mismatch_precision": 0.6485,
-  "variant_false_alarm_rate": 1.0,
+  "mismatch_precision": 0.7416,
+  "variant_false_alarm_rate": 0.6429,
+  "variant_called_different_rate": 0.0,
   "doc_type_accuracy": 1.0,
   "by_condition": {
     "clean": {
@@ -64,7 +65,7 @@
     "variant": {
       "docs": 84,
       "field_f1": 0.6667,
-      "flag_rate": 1.0,
+      "flag_rate": 0.6429,
       "mismatch_recall": null
     },
     "true_mismatch": {

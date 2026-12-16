@@ -20,11 +20,13 @@ python backend/benchmarks/maargadocbench_v0.py --via-pdf               # round-t
 
 **Results.**
 
-| Set | Documents | Field F1 | Mismatch recall | Mismatch precision | Variant false-alarm rate |
-|---|---:|---:|---:|---:|---:|
-| seed 7 (CI) | 500 | **0.994** | **1.000** | 0.648 | 1.000 |
-| seed 1 | 2,000 | 0.994 | 1.000 | 0.662 | 1.000 |
-| seed 7, via PDF | 500 | 0.994 | 1.000 | 0.648 | 1.000 |
+| Set | Documents | Field F1 | Mismatch recall | Mismatch precision | Variants sent to a person | Variants called a mismatch |
+|---|---:|---:|---:|---:|---:|---:|
+| seed 7 (CI) | 500 | **0.994** | **1.000** | 0.742 | 0.643 | **0.000** |
+| seed 1 | 2,000 | 0.994 | 1.000 | 0.753 | 0.640 | 0.000 |
+| seed 7, via PDF | 500 | 0.994 | 1.000 | 0.742 | 0.643 | 0.000 |
+
+Before names were compared by sound ([ADR 0011](adr/0011-kannada-names.md)), precision was 0.648 and every variant was called a mismatch (1.000).
 
 Targets: field F1 ≥ 0.90 and mismatch recall ≥ 0.90. Both hold on every set. Scores were identical across five repeated runs of each set, as they should be for a seeded benchmark.
 
@@ -33,7 +35,7 @@ Per field on seed 7: survey number, village, taluk, beneficiary name and documen
 **What the numbers mean.**
 
 - **It found a real bug on its first run.** The village on every sanction order was read as "IN", because the pattern matched "GRAM" inside the "GRAMIN" header. Fixing it took field F1 from 0.881 to 0.994, and `tests/test_benchmark.py` now guards it.
-- **Spelling variants are the weak spot.** An exact comparison flags *Kudur* and *Kuduru*, or *Lakshmamma* and *Laxmamma*, as different every time. That is why precision is 0.65 and the variant false-alarm rate is 1.0 (lower is better). A Kannada-aware name matcher is the next component, and this is the number it will be judged on.
+- **Spelling variants now go to a person as "likely the same", not as mismatches.** *Kudur* and *Kuduru*, *Lakshmamma* and *Laxmamma*: those that sound the same pass as matches, the rest are marked for a reviewer, and none is called different. Recall stayed at 1.000, so no real mismatch was lost to the looser comparison.
 - **These are clean, typed layouts.** Real scanned land records in Kannada script will score lower. Version 1 will add rendered and photographed scans and Kannada-script fields.
 
 **Speed.** A full run is dominated by Python start-up: 0.06 s wall time for 500 documents and 0.12 s for 2,000 (median of five runs each), with a peak of about 21 MB of memory.

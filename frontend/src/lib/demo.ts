@@ -14,6 +14,7 @@ const KEY = 'mm_demo_store_v5'
 const now = () => new Date().toISOString()
 
 /* The same PMAY-G Karnataka rule pack the API reads, synced from backend/app/engine/rules_data (see scripts/sync-rules.mjs). */
+import { compareNames, kannadaDigitsToAscii } from './kannada'
 import { digits, tr } from './lang'
 import { formatINR } from './money'
 import KA_PMAYG from '../generated/rules/KA__pmayg__2024-25.json'
@@ -127,7 +128,7 @@ function seed(): Store {
   const doc = (case_id: number, name: string, lines: string[], status = 'pending') => { const id = s.seq++; s.docs.push({ id, case_id, original_name: name, content_type: 'application/pdf', size_bytes: 700 + lines.join('').length, verification_status: status, uploaded_by: 'demo_visitor', uploaded_at: now() }); s.docText[id] = lines; return id }
   const d1 = doc(1, 'rtc-pahani-hosahalli.pdf', ['RECORD OF RIGHTS (RTC) - SAMPLE', 'Survey No: 45/2', 'Village: Hosahalli', 'Taluk: Magadi', 'Owner: Lakshmamma (sample)', 'Extent: 0.10 acre'], 'verified')
   doc(1, 'pmayg-sanction-order.pdf', ['PMAY-G SANCTION ORDER - SAMPLE', 'Beneficiary: Lakshmamma (sample)', 'Reference No: KA-MGD-2025-0142', 'Unit assistance: Rs 1,20,000'])
-  const d3 = doc(2, 'land-record-kudur.pdf', ['RECORD OF RIGHTS (RTC) - SAMPLE', 'Survey No: 112/1', 'Village: Kuduru', 'Taluk: Magadi', 'Owner: Nagaraju K (sample)'])
+  const d3 = doc(2, 'land-record-kudur.pdf', ['ಪಹಣಿ (ಹಕ್ಕು ದಾಖಲೆ) - ಮಾದರಿ', 'ಸರ್ವೆ ನಂ: ೧೧೨/೧', 'ಗ್ರಾಮ: ಕುದೂರು', 'ತಾಲ್ಲೂಕು: ಮಾಗಡಿ', 'ಖಾತೆದಾರರ ಹೆಸರು: ಕೆ. ನಾಗರಾಜು'])
   doc(3, 'aadhaar-masked.pdf', ['IDENTITY PROOF - SAMPLE (masked)', 'Name: Shivamma (sample)', 'XXXX XXXX 4417'])
   ;[d1, d3].forEach(id => s.extractions.push(extract(s, id)))
   const fund = (case_id: number, source_type: string, source_name: string, amount: number, status: string, scheme_code: string | null = null, reference_number: string | null = null) => s.funding.push({ id: s.seq++, case_id, source_type, source_name, amount, status, scheme_code, reference_number, evidence_document_id: null, notes: '', created_by: 'demo_visitor', created_at: now() })
@@ -279,7 +280,6 @@ function affordability(b: Row) {
   return { income, cap_amount: cap, existing_emi: existing, headroom, max_new_loan: max_new, indicative_loan_within_cap: approved, no_loan_path: approved < b.requested, notes, disclaimer: DISCLAIMER }
 }
 
-const norm = (v: string) => v.replace(/[^\p{L}\p{N}\s]/gu, '').trim().toLowerCase()
 function extract(s: Store, docId: number): Row {
   const d = s.docs.find(x => x.id === docId)!
   const c = s.cases.find(x => x.id === d.case_id)!
@@ -297,13 +297,20 @@ function extract(s: Store, docId: number): Row {
   add('extent', pick(/extent\s*[:#-]?\s*([\d.]+\s*\w*)/i))
   add('beneficiary_name', pick(/(?:beneficiary|owner|name)\s*[:#-]?\s*([A-Za-z][A-Za-z .'-]{1,80})/i))
   add('document_number', pick(/reference\s*(?:no\.?|number)?\s*[:#-]?\s*([A-Z0-9/-]{3,30})/i))
+  // Karnataka land records label their fields in Kannada (backend/app/document_ai.py reads the same labels).
+  const kn = '([\u0c80-\u0cff][\u0c80-\u0cff .]{0,60})'
+  if (!fields.survey_number) add('survey_number', pick(/ಸರ್ವೆ\s*(?:ನಂಬರ್|ನಂ\.?|ಸಂಖ್ಯೆ)\s*[:#-]?\s*([\p{L}\p{N}\p{M}/-]+)/u))
+  if (!fields.village) add('village', pick(new RegExp('ಗ್ರಾಮ(?!\\s*ಪಂಚಾಯ)\\s*[:#-]?\\s*' + kn, 'u')))
+  if (!fields.taluk) add('taluk', pick(new RegExp('ತಾಲ್?ಲೂಕು\\s*[:#-]?\\s*' + kn, 'u')))
+  if (!fields.beneficiary_name) add('beneficiary_name', pick(new RegExp('(?:ಖಾತೆದಾರರ\\s*ಹೆಸರು|ಮಾಲೀಕರ\\s*ಹೆಸರು|ಫಲಾನುಭವಿ|ಹೆಸರು)\\s*[:#-]?\\s*' + kn, 'u')))
+  if (fields.survey_number) fields.survey_number = kannadaDigitsToAscii(fields.survey_number)
   const lower = text.toLowerCase()
-  const type = /rtc|record of rights|survey/.test(lower) ? 'land_record' : /sanction|pmay/.test(lower) ? 'scheme_sanction' : 'unknown'
+  const type = /rtc|record of rights|survey|ಪಹಣಿ|ಹಕ್ಕು ದಾಖಲೆ|ಸರ್ವೆ/.test(lower) ? 'land_record' : /sanction|pmay/.test(lower) ? 'scheme_sanction' : 'unknown'
   const checks = (['beneficiary_name', 'village', 'taluk'] as const).filter(k => fields[k]).map(k => {
-    const match = norm(fields[k]) === norm(String(c[k]).replace(/\s*\(sample\)$/i, ''))
-    return { field: k, status: match ? 'match' : 'mismatch', extracted: fields[k], case_value: c[k], severity: match ? 'info' : 'review' }
+    const seen = compareNames(fields[k], String(c[k]))
+    return { field: k, status: seen.status, extracted: fields[k], case_value: c[k], severity: seen.status === 'match' ? 'info' : 'review', reason: seen.reason, ...(seen.reading ? { reading: seen.reading } : {}) }
   })
-  return { id: s.seq++, document_id: docId, extraction_status: checks.some(x => x.status === 'mismatch') ? 'review_required' : 'extracted', document_type: type, extracted_fields: fields, checks, engine: 'demo-text', confidence: 0.55, extracted_at: now() }
+  return { id: s.seq++, document_id: docId, extraction_status: checks.some(x => x.status === 'mismatch' || x.status === 'likely_match') ? 'review_required' : 'extracted', document_type: type, extracted_fields: fields, checks, engine: 'demo-text', confidence: 0.55, extracted_at: now() }
 }
 
 /** What each read-only tool returns for a case right now. The agent and the replay both use this. */

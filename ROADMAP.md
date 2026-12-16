@@ -20,15 +20,21 @@ In the order they were built.
 | Plot map, DIGIPIN and the family progress page | They and their relatives can watch the house go up, without signing in |
 | Full Kannada and English modes | The whole product works in Kannada, numerals included |
 | Open-source groundwork | Contributing guide, security policy, issue forms, Dependabot, CodeQL, API and testing docs |
+| Sun and shadow checks on site photos | A photo claiming 9 am that shows noon shadows is caught |
+| Public, signed record (RFC 6962 Merkle log) | Anyone can check that an approval or a verified stage was not quietly changed |
+| First instalment at sanction, cited | They are shown the money they hold before building starts, as the framework requires |
+| Linked cases | One photo or one plot used for two families shows up as a pattern, with its reasons |
+| Satellite reading of the plot (Sentinel-2) | An independent view, nobody on the ground controls, of whether the plot was built on |
+| Names compared by sound across Kannada and English | A Kannada land record is not refused because the case file spells the name in English |
+| Frontend unit and end-to-end tests in CI | Each role's journey, in both languages, is checked on every change |
 
 ## Next
 
-1. **The official instalment schedule.** Replace the illustrative stage split with Karnataka's PMAY-G instalment order, cited like every other rule.
-2. **A Kannada-aware name matcher.** Treat *Kudur* and *Kuduru*, or *Lakshmamma* and *Laxmamma*, as the same. Measured by MaargaDocBench's variant false-alarm rate, now 1.0.
-3. **Kannada OCR for real land records.** Scanned and photographed RTCs in Kannada script, added to MaargaDocBench v1 first so improvement can be measured.
-4. **Frontend tests in CI.** Unit tests for the money and language layers, and end-to-end runs of the three roles in both languages.
-5. **A local voice.** Re-record the intake questions with a speaker from the area, such as an ASHA worker ([how](docs/voice.md)).
-6. **A hosted API for the live preview,** with seeded, invented families only.
+1. **Karnataka's stage-wise instalment amounts.** The timing is cited (first instalment at sanction, at least three); the split of ₹1,20,000 across stages stays illustrative until the RGRHCL order can be cited.
+2. **Kannada OCR for real land records.** Scanned and photographed RTCs in Kannada script, added to MaargaDocBench v1 first so improvement can be measured.
+3. **Calibrate the satellite reading** on houses whose stages are known, before anyone leans on it.
+4. **A local voice.** Re-record the intake questions with a speaker from the area, such as an ASHA worker ([how](docs/voice.md)).
+5. **A hosted API for the live preview,** with seeded, invented families only.
 
 ## Later
 
@@ -40,9 +46,9 @@ In the order they were built.
 ## Known limitations
 
 - **A prototype.** No independent security review; use synthetic records only.
-- **The instalment split is illustrative** until the official schedule is in the rule pack.
+- **The per-stage instalment amounts are illustrative** until Karnataka's order is in the rule pack.
 - **Extraction is tested on generated, typed documents.** Real scans in Kannada will score lower than the benchmark.
-- **Spelling variants are flagged as mismatches every time** (precision 0.65), so reviewers see false alarms until the name matcher lands.
-- **The live demo is a mock API in the browser.** It mirrors the real API's behaviour but can drift from it.
-- **No frontend tests yet;** the frontend is checked by type checking, linting, the build and manual runs in both languages.
+- **Names written very differently** (a nickname, a father's name in place of an initial) are still mismatches.
+- **The satellite reading is uncalibrated** and supporting evidence only; a house is smaller than one pixel.
+- **The live demo is a mock API in the browser.** It mirrors the real API's behaviour, and the end-to-end tests run against it, but it can drift from the server.
 - **Sign-in throttling is per process,** so more than one API process needs a shared store such as Redis.

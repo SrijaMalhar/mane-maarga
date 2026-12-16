@@ -127,7 +127,7 @@ On the **[landing page](https://mane-maarga.vercel.app)** you can try two of the
 
 ### For administrators and auditors
 
-- **Rules with receipts.** 17 clauses in a dated Karnataka rule pack, each with an ID, English and Kannada text and its government source. A missing fact gives *needs information*, never a guess.
+- **Rules with receipts.** 18 clauses in a dated Karnataka rule pack, each with an ID, English and Kannada text and its government source. A missing fact gives *needs information*, never a guess.
 - **No invented numbers.** An agent picks from 11 typed tools; code does the arithmetic. A citation guard withholds any answer with a rupee figure or clause it cannot trace.
 - **The flight recorder.** Every agent step is sealed into a SHA-256 chain, so an edited record is caught at the exact step; replay re-runs the reads to show whether the advice still holds today.
 - **Accountability.** Admin, operator and viewer roles enforced on the server, an audit trail of every sensitive action, rate-limited sign-in, and consent that can be withdrawn.

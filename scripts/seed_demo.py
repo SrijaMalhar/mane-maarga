@@ -16,6 +16,7 @@ import sys
 import urllib.error
 import urllib.request
 import uuid
+from pathlib import Path
 
 CASES = [
     # name, village, taluk, status, estimate, sanctioned, existing loan, notes
@@ -33,7 +34,7 @@ CASES = [
 
 def minimal_pdf(lines):
     """A tiny valid PDF with real text, so the document reader has something to read."""
-    text = "BT /F1 13 Tf 50 760 Td 18 TL " + " ".join(f"({l}) Tj T*" for l in lines) + " ET"
+    text = "BT /F1 13 Tf 50 760 Td 18 TL " + " ".join(f"({ln}) Tj T*" for ln in lines) + " ET"
     objs = [
         "<< /Type /Catalog /Pages 2 0 R >>",
         "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
@@ -77,6 +78,11 @@ class Api:
         return self.call("POST", path, raw=body, ctype=f"multipart/form-data; boundary={boundary}")
 
 
+# Sample site photos shipped with the demo (frontend/public/demo/families, credits in CREDITS.md).
+PHOTOS = Path(__file__).resolve().parent.parent / "frontend" / "public" / "demo" / "families"
+PHOTO_STAGE = {"plinth": "plinth", "lintel": "walls", "roof": "roof", "finish": "finishing"}
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--api", default="http://localhost:8000")
@@ -104,7 +110,7 @@ def main():
         if "Thimmaiah" not in name:  # leave one case without consent so the attention list has something real
             api.call("POST", f"/api/cases/{c['id']}/consent", {"consent_given": True, "consent_scope": "case_processing"})
 
-    # Documents: a land record that matches, and one with a village mismatch to show the review flow.
+    # Documents: a land record that matches, and one whose village is spelled differently (Kuduru, Kudur) for the reviewer.
     lak, nag, shi = ids["Lakshmamma (sample)"], ids["Nagaraju K (sample)"], ids["Shivamma (sample)"]
     d1 = api.upload(f"/api/cases/{lak}/documents", "rtc-pahani-hosahalli.pdf",
                     minimal_pdf(["RECORD OF RIGHTS (RTC) - SAMPLE", "Survey No: 45/2", "Village: Hosahalli", "Taluk: Magadi",
@@ -116,7 +122,7 @@ def main():
                             "Unit assistance: Rs 1,20,000"]), "application/pdf")
     d3 = api.upload(f"/api/cases/{nag}/documents", "land-record-kudur.pdf",
                     minimal_pdf(["RECORD OF RIGHTS (RTC) - SAMPLE", "Survey No: 112/1", "Village: Kuduru", "Taluk: Magadi",
-                                 "Owner: Nagaraju K (sample)"]), "application/pdf")
+                                 "Owner: Nagaraju K"]), "application/pdf")
     api.call("POST", f"/api/documents/{d3['id']}/extract", {"force": False})
     api.upload(f"/api/cases/{shi}/documents", "aadhaar-masked.pdf",
                minimal_pdf(["IDENTITY PROOF - SAMPLE (masked)", "Name: Shivamma (sample)", "XXXX XXXX 4417"]), "application/pdf")
@@ -134,7 +140,16 @@ def main():
         for i, (code, name, share) in enumerate((("plinth", "Plinth", .25), ("lintel", "Walls to lintel", .3), ("roof", "Roof", .3), ("finish", "Finishing and keys", .15))):
             s = api.call("POST", f"/api/cases/{cid}/stages", {"stage_code": code, "stage_name": name, "planned_cost": round(est * share)})
             if i < done:
-                api.call("PATCH", f"/api/stages/{s['id']}/status", {"status": "verified"})
+                # A stage is verified only on an accepted site photo (the same rule the app enforces).
+                who = next(c[0] for c in CASES if ids[c[0]] == cid).split()[0].lower()
+                photo = PHOTOS / f"{who}-{PHOTO_STAGE[code]}.jpg"
+                if photo.exists():
+                    ev = api.upload(f"/api/cases/{cid}/stages/{s['id']}/evidence", photo.name, photo.read_bytes(), "image/jpeg")
+                    api.call("PATCH", f"/api/construction-evidence/{ev['id']}/review",
+                             {"status": "accepted", "note": "Sample photo for the demo workspace; it carries no location or time."})
+                    api.call("PATCH", f"/api/stages/{s['id']}/status", {"status": "verified"})
+                else:
+                    api.call("PATCH", f"/api/stages/{s['id']}/status", {"status": "in_progress"})
             elif i == done and done < 4:
                 api.call("PATCH", f"/api/stages/{s['id']}/status", {"status": "in_progress"})
 

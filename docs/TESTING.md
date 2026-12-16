@@ -79,11 +79,12 @@ The frontend has no unit tests yet (it is on the [roadmap](../ROADMAP.md)). What
 
 ## End-to-end tests (Playwright, `npm run e2e`)
 
-Nine tests drive the built demo in Chromium, in CI after the build:
+Eleven tests drive the built demo in Chromium, in CI after the build:
 
 - **Roles.** The field officer lands on Saroja's four stages. The reviewer reads a Kannada land record against an English case (the name matches by sound, the village is marked likely the same) and verifies it. The family approves the loan with the code from the simulated SMS, and the approval appears in the public log. A wrong code is refused and nothing reaches the log.
 - **Language.** Every staff page in English has no Kannada script. In Kannada, headings are Kannada and no rupee amount uses Western digits.
 - **Phones.** At 390 px no page is wider than the screen.
+- **Accessibility.** axe finds no WCAG 2 A or AA violation on the landing page and ten main screens, in English and in Kannada.
 - **Public log and linked cases.** The checkpoint signature and an inclusion proof verify in the browser, and a forged amount is rejected. Linked cases shows both sample patterns with their reasons.
 
 The first run caught a real bug: the Reviewer entry opened a case with no documents. Setting the entry back to that case makes the reviewer test fail.

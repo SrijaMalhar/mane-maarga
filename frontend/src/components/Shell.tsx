@@ -35,7 +35,7 @@ export default function Shell({ route, onSignOut, children, demo = false, onRese
   const mobileMore = items.slice(4)
 
   const link = (i: Item, cls: string) => (
-    <a key={i.key} href={i.to ?? href({ name: i.key } as Route)} className={`${cls} ${active === i.key ? 'active' : ''}`} aria-current={active === i.key ? 'page' : undefined} onClick={() => setMoreOpen(false)}>
+    <a key={i.key} href={i.to ?? href({ name: i.key } as Route)} className={`${cls} ${active === i.key ? 'active' : ''}`} aria-current={active === i.key ? 'page' : undefined} title={i.label} onClick={() => setMoreOpen(false)}>
       <i.Icon /><span>{i.label}</span>
     </a>
   )

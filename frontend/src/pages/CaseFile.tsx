@@ -127,12 +127,12 @@ export default function CaseFile({ id }: { id: number }) {
             </div>
             <div className="cf-house"><House level={statusLevel[c.status]} size={200} label={tr(`House at stage: ${t(`status.${c.status}` as never)}`, `ಮನೆಯ ಹಂತ: ${t(`status.${c.status}` as never)}`)} /></div>
           </div>
-          <dl className="cf-facts">
-            <button onClick={() => setTab('money')}><dt>{tr('Still to find', 'ಇನ್ನೂ ಹೊಂದಿಸಬೇಕಾದ್ದು')}</dt><dd className={fin.funding_gap > 0 ? 'bad' : ''}>{fin.estimated_cost > 0 ? inr(fin.funding_gap) : '—'}</dd><small>{fin.estimated_cost > 0 ? tr(`of ${inr(fin.estimated_cost)}`, `${inr(fin.estimated_cost)} ರಲ್ಲಿ`) : tr('no estimate yet', 'ಅಂದಾಜು ಇಲ್ಲ')}</small></button>
-            <button onClick={() => setTab('construction')}><dt>{tr('Stages done', 'ಮುಗಿದ ಹಂತಗಳು')}</dt><dd>{digits(`${stagesDone} / ${stages.length || 0}`)}</dd><small>{current ? stg(current.stage_name) : tr('no stage in progress', 'ಯಾವ ಹಂತವೂ ನಡೆಯುತ್ತಿಲ್ಲ')}</small></button>
-            <button onClick={() => setTab('documents')}><dt>{t('case.documents')}</dt><dd>{digits(String(docs.length))}</dd><small>{docsPending ? tr(`${docsPending} waiting for review`, digits(`${docsPending} ಪರಿಶೀಲನೆಗೆ ಬಾಕಿ`)) : docs.length ? tr('all reviewed', 'ಎಲ್ಲ ಪರಿಶೀಲಿತ') : tr('none yet', 'ಇನ್ನೂ ಇಲ್ಲ')}</small></button>
-            <button onClick={() => setTab('consent')}><dt>{t('case.consent')}</dt><dd className={c.consent_status !== 'given' ? 'bad' : ''}>{c.consent_status === 'given' ? tr('Given', 'ನೀಡಲಾಗಿದೆ') : tr('Not recorded', 'ದಾಖಲಾಗಿಲ್ಲ')}</dd><small>{consent[0] ? dateShort(consent[0].recorded_at, lang) : '—'}</small></button>
-          </dl>
+          <div className="cf-facts">
+            <button onClick={() => setTab('money')}><span className="cf-k">{tr('Still to find', 'ಇನ್ನೂ ಹೊಂದಿಸಬೇಕಾದ್ದು')}</span><span className={`cf-v ${fin.funding_gap > 0 ? 'bad' : ''}`}>{fin.estimated_cost > 0 ? inr(fin.funding_gap) : '—'}</span><small>{fin.estimated_cost > 0 ? tr(`of ${inr(fin.estimated_cost)}`, `${inr(fin.estimated_cost)} ರಲ್ಲಿ`) : tr('no estimate yet', 'ಅಂದಾಜು ಇಲ್ಲ')}</small></button>
+            <button onClick={() => setTab('construction')}><span className="cf-k">{tr('Stages done', 'ಮುಗಿದ ಹಂತಗಳು')}</span><span className="cf-v">{digits(`${stagesDone} / ${stages.length || 0}`)}</span><small>{current ? stg(current.stage_name) : tr('no stage in progress', 'ಯಾವ ಹಂತವೂ ನಡೆಯುತ್ತಿಲ್ಲ')}</small></button>
+            <button onClick={() => setTab('documents')}><span className="cf-k">{t('case.documents')}</span><span className="cf-v">{digits(String(docs.length))}</span><small>{docsPending ? tr(`${docsPending} waiting for review`, digits(`${docsPending} ಪರಿಶೀಲನೆಗೆ ಬಾಕಿ`)) : docs.length ? tr('all reviewed', 'ಎಲ್ಲ ಪರಿಶೀಲಿತ') : tr('none yet', 'ಇನ್ನೂ ಇಲ್ಲ')}</small></button>
+            <button onClick={() => setTab('consent')}><span className="cf-k">{t('case.consent')}</span><span className={`cf-v ${c.consent_status !== 'given' ? 'bad' : ''}`}>{c.consent_status === 'given' ? tr('Given', 'ನೀಡಲಾಗಿದೆ') : tr('Not recorded', 'ದಾಖಲಾಗಿಲ್ಲ')}</span><small>{consent[0] ? dateShort(consent[0].recorded_at, lang) : '—'}</small></button>
+          </div>
           {c.notes && <Block title={tr('Field notes', 'ಕ್ಷೇತ್ರ ಟಿಪ್ಪಣಿಗಳು')}><p className="cf-notes">“{c.notes}”</p></Block>}
         </TabPanel>
       )}

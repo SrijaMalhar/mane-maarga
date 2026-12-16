@@ -6,7 +6,7 @@ How to run, change and check Mane Maarga on your own machine. For deploying it, 
 
 | You want to | Run | Needs |
 |---|---|---|
-| Try the app with no setup | `cd frontend && npm install && npm run dev`, then **Open the demo** | Node 20 |
+| Try the app with no setup | `cd frontend && npm install && npm run dev`, then **Access the platform** | Node 22 |
 | Work on the whole stack | `docker compose up --build` | Docker with Compose |
 | Work on the backend without Docker | see below | Python 3.12, optionally Tesseract |
 

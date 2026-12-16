@@ -1,31 +1,33 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { API_BASE, makeClient, type AuthUser, type CaseItem } from './lib/api'
 import { DEMO_USER, makeDemoClient, resetDemo } from './lib/demo'
 import { setTourStep } from './lib/tour'
-import Kit from './pages/Kit'
 import { AppContext, href, parseRoute, type Route } from './lib/app-context'
 import { I18nProvider, useI18n } from './lib/i18n'
 import { Loading, useToast } from './components/ui'
 import Shell from './components/Shell'
 import CaseForm from './components/CaseForm'
 import Landing from './pages/Landing'
-import FamilyApproval from './pages/FamilyApproval'
-import FamilyProgress from './pages/FamilyProgress'
-import PublicLog from './pages/PublicLog'
-import LinkedCases from './pages/LinkedCases'
 import AuthScreen from './pages/AuthScreen'
-import Overview from './pages/Overview'
-import Beneficiaries from './pages/Beneficiaries'
-import CaseFile from './pages/CaseFile'
-import Verification from './pages/Verification'
-import Finance from './pages/Finance'
-import Construction from './pages/Construction'
-import Intelligence from './pages/Intelligence'
-import FlightRecorder from './pages/FlightRecorder'
-import Tour from './pages/Tour'
 import TourBar from './components/TourBar'
-import Audit from './pages/Audit'
-import Team from './pages/Team'
+
+// Screens load when first opened, so the landing page arrives without them.
+const Kit = lazy(() => import('./pages/Kit'))
+const FamilyApproval = lazy(() => import('./pages/FamilyApproval'))
+const FamilyProgress = lazy(() => import('./pages/FamilyProgress'))
+const PublicLog = lazy(() => import('./pages/PublicLog'))
+const LinkedCases = lazy(() => import('./pages/LinkedCases'))
+const Overview = lazy(() => import('./pages/Overview'))
+const Beneficiaries = lazy(() => import('./pages/Beneficiaries'))
+const CaseFile = lazy(() => import('./pages/CaseFile'))
+const Verification = lazy(() => import('./pages/Verification'))
+const Finance = lazy(() => import('./pages/Finance'))
+const Construction = lazy(() => import('./pages/Construction'))
+const Intelligence = lazy(() => import('./pages/Intelligence'))
+const FlightRecorder = lazy(() => import('./pages/FlightRecorder'))
+const Tour = lazy(() => import('./pages/Tour'))
+const Audit = lazy(() => import('./pages/Audit'))
+const Team = lazy(() => import('./pages/Team'))
 
 const TOKEN_KEY = 'mm_token'
 const DEMO_KEY = 'mm_demo'
@@ -128,7 +130,7 @@ function Workspace() {
 
   return (
     <AppContext.Provider value={ctx}>
-      <Shell route={route} onSignOut={signOut} demo={demo} onResetDemo={() => { resetDemo(); void reloadCases(); go({ name: 'overview' }) }}>{page}<TourBar routeKey={route.name} /></Shell>
+      <Shell route={route} onSignOut={signOut} demo={demo} onResetDemo={() => { resetDemo(); void reloadCases(); go({ name: 'overview' }) }}><Suspense fallback={<Loading />}>{page}</Suspense><TourBar routeKey={route.name} /></Shell>
       {caseForm.open && <CaseForm existing={caseForm.existing} onClose={() => setCaseForm({ open: false })} />}
       {toast.node}
     </AppContext.Provider>
@@ -138,13 +140,13 @@ function Workspace() {
 function PublicApproval({ token }: { token: string }) {
   // Opened from an SMS on the family's phone: no login, just the link and the one-time code.
   const client = useMemo(() => (readDemo() ? makeDemoClient() : makeClient('', () => {})), [])
-  return <FamilyApproval token={token} client={client} />
+  return <Suspense fallback={<Loading />}><FamilyApproval token={token} client={client} /></Suspense>
 }
 
 function PublicProgress({ token }: { token: string }) {
   // Opened from an SMS, a QR code or a shared link: no login, read-only, verified progress only.
   const client = useMemo(() => (readDemo() ? makeDemoClient() : makeClient('', () => {})), [])
-  return <FamilyProgress token={token} client={client} />
+  return <Suspense fallback={<Loading />}><FamilyProgress token={token} client={client} /></Suspense>
 }
 
 export default function App() {
@@ -155,7 +157,7 @@ export default function App() {
   if (approve) return <I18nProvider fallback="kn"><PublicApproval key={approve[1]} token={approve[1]} /></I18nProvider>
   const progress = hash.match(/^#\/progress\/([\w-]+)/)
   if (progress) return <I18nProvider fallback="kn"><PublicProgress key={progress[1]} token={progress[1]} /></I18nProvider>
-  if (hash.startsWith('#/log')) return <I18nProvider><PublicLog /></I18nProvider>
-  if (import.meta.env.DEV && hash === '#/kit') return <Kit />
+  if (hash.startsWith('#/log')) return <I18nProvider><Suspense fallback={<Loading />}><PublicLog /></Suspense></I18nProvider>
+  if (import.meta.env.DEV && hash === '#/kit') return <Suspense fallback={null}><Kit /></Suspense>
   return <I18nProvider><Workspace /></I18nProvider>
 }

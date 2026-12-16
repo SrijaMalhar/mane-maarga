@@ -26,7 +26,7 @@ export default function Landing({ onEnter, onTour }: { onEnter: () => void; onTo
 
       <section className="l-hero" id="top">
         {/* The Kannada tagline is the one Kannada line the English page keeps: here it is the picture itself. */}
-        <p className="l-mark" lang="kn" aria-label="ಮನೆಗೆ ದಾರಿ, ಬದುಕಿಗೆ ಭರವಸೆ">
+        <p className="l-mark" lang="kn" role="img" aria-label="ಮನೆಗೆ ದಾರಿ, ಬದುಕಿಗೆ ಭರವಸೆ">
           <span className="l-mark-photo" aria-hidden>ಮನೆಗೆ ದಾರಿ,</span>
           <span className="l-mark-ink" aria-hidden>ಬದುಕಿಗೆ ಭರವಸೆ</span>
         </p>

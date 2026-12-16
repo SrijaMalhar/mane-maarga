@@ -2,6 +2,14 @@
 
 Dates are build days of the Mane Maarga Master Plan v2. Each line names what changed and how it was checked.
 
+## Before submission · 16 Dec 2026
+- **Accessibility: no WCAG 2 A or AA violations** on the landing page and ten screens, in both languages, now an end-to-end test. Secondary text, accents and the "likely the same" label were darkened just enough to reach 4.5:1; the case summary's figures are no longer buttons inside a description list; the landing tagline's label sits on an image role.
+- **Fixed: the sidebar cut off Leave demo / Sign out** on laptop screens under 900 px tall. It now tightens, and below 740 px shows icons with their names as tooltips.
+- **Faster first load:** each screen loads when first opened, so the first download fell from 699 kB to 401 kB (211 to 128 kB compressed).
+- **Link previews:** title, description and a 1200×630 image for chat apps and social sites.
+- **Fixed: the full-stack seed script failed** at the first construction stage, because stages now need an accepted site photo. It uploads the matching sample photo and accepts it with a note first. Checked from a fresh clone: migrations, first admin, seed, public log and document checks.
+- Node 22 in the Docker images and setup docs, matching CI.
+
 ## Kannada names · 16 Dec 2026
 - **Names compared by sound, across scripts.** A land record's ಕೆ. ನಾಗರಾಜು matches the case's Nagaraju K; Laxmamma matches Lakshmamma; Hosa Halli matches Hosahalli. Spellings that are probably the same (Kudooru and Kudur) are marked "likely the same" for the reviewer and the document still needs review. [ADR 0011](docs/adr/0011-kannada-names.md).
 - **Kannada field labels read** from land records (ಖಾತೆದಾರರ ಹೆಸರು, ಗ್ರಾಮ, ತಾಲ್ಲೂಕು, ಸರ್ವೆ ನಂ), with Kannada digits in survey numbers.

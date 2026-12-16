@@ -274,7 +274,7 @@ Every dependency is pinned or ranged in `frontend/package.json` and `backend/req
 
 | To | You need |
 |---|---|
-| Try the in-browser demo locally | Node 20 |
+| Try the in-browser demo locally | Node 22 |
 | Run the full stack | Docker with Compose, and Git |
 | Work on the backend without Docker | Python 3.12; Tesseract with Kannada data for scanned documents |
 
@@ -424,7 +424,7 @@ Most bilingual apps translate labels and stop. Mane Maarga treats Kannada as a f
 
 ### Tests
 
-**203 backend tests and 63 frontend tests** run on every push, alongside ruff, mypy, the rule-pack lint, the benchmark, ESLint, a style lint that fails on any user-facing text without Kannada, and the frontend build. Nine Playwright tests then drive the built demo in Chromium: each role's journey to its end (the family's code approval reaching the public log, a wrong code refused), every staff page in English with no Kannada and in Kannada with Kannada numerals, no page wider than a phone, and a forged log entry rejected. The frontend tests cover the parts that decide money, language and trust: the money ladder (pinned to the same numbers as the backend), the sun, the shadow and light checks, the Merkle log against the RFC 6962 vectors, DIGIPIN, the visit order, linked cases and the approval gate. Each suite was checked to fail when the code it guards is broken.
+**203 backend tests and 63 frontend tests** run on every push, alongside ruff, mypy, the rule-pack lint, the benchmark, ESLint, a style lint that fails on any user-facing text without Kannada, and the frontend build. Eleven Playwright tests then drive the built demo in Chromium: each role's journey to its end (the family's code approval reaching the public log, a wrong code refused), every staff page in English with no Kannada and in Kannada with Kannada numerals, no page wider than a phone, a forged log entry rejected, and **no WCAG 2 A or AA violations** (axe) on the landing page and every main screen, in both languages. The frontend tests cover the parts that decide money, language and trust: the money ladder (pinned to the same numbers as the backend), the sun, the shadow and light checks, the Merkle log against the RFC 6962 vectors, DIGIPIN, the visit order, linked cases and the approval gate. Each suite was checked to fail when the code it guards is broken.
 
 | Area | What the tests try |
 |---|---|

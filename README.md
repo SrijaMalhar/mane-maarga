@@ -20,9 +20,9 @@
 
 <br />
 
-| 17 | 6 | 11 | 83 | 154 | 0 |
+| 18 | 6 | 11 | 85 | 208 | 0 |
 |:---:|:---:|:---:|:---:|:---:|:---:|
-| **cited rule clauses**<br /><sub>every rupee has a source</sub> | **gated actions**<br /><sub>wait for the family's yes</sub> | **typed agent tools**<br /><sub>the model picks, code runs</sub> | **API routes**<br /><sub>each with who may call it</sub> | **backend tests**<br /><sub>many try to break a safeguard</sub> | **known vulnerabilities**<br /><sub>audited on every push</sub> |
+| **cited rule clauses**<br /><sub>every rupee has a source</sub> | **gated actions**<br /><sub>wait for the family's yes</sub> | **typed agent tools**<br /><sub>the model picks, code runs</sub> | **API routes**<br /><sub>each with who may call it</sub> | **tests**<br /><sub>173 backend, 35 frontend</sub> | **known vulnerabilities**<br /><sub>audited on every push</sub> |
 
 <br />
 
@@ -132,6 +132,9 @@ On the **[landing page](https://mane-maarga.vercel.app)** you can try two of the
 - **The flight recorder.** Every agent step is sealed into a SHA-256 chain, so an edited record is caught at the exact step; replay re-runs the reads to show whether the advice still holds today.
 - **Accountability.** Admin, operator and viewer roles enforced on the server, an audit trail of every sensitive action, rate-limited sign-in, and consent that can be withdrawn.
 
+- **Linked cases.** Patterns no single case shows: one photo filed for two families, two families pinned to one plot, a photo taken at another family's plot, an officer whose photos would need 190 km/h between villages. Each group is drawn as a small graph and every link is written out with its evidence. Leads for a reviewer, not findings: nothing here blocks money.
+- **From orbit.** Sentinel-2's cloud-masked green-cover and built-up indices at the plot, before the case opened against the latest passes: was the ground cleared and built on? Supporting evidence only, since a small house is smaller than one satellite pixel; off until a free Copernicus account is added.
+
 ### For the public
 
 - **A record anyone can check.** Every executed approval and every verified stage goes into a public, append-only log with no names or phone numbers: the taluk, the amount, the clause and a hash of the full record. The tree's root is signed. The **[public record](https://mane-maarga.vercel.app/#/log)** checks, in the visitor's own browser, that each entry is in the signed tree and that nothing earlier was edited or removed since their last visit, the way Certificate Transparency keeps HTTPS certificates honest.
@@ -148,7 +151,7 @@ flowchart LR
         DEMO["In-browser demo API<br/>(hosted preview)"]
     end
     subgraph Server["FastAPI"]
-        API["REST API<br/>83 routes · JWT · roles"]
+        API["REST API<br/>85 routes · JWT · roles"]
         ENG["Rules engine<br/>rule packs · ladder · 30% cap"]
         RT["Agent runtime<br/>11 tools · citation guard"]
         GATE["Approval gate<br/>one executor"]
@@ -316,7 +319,7 @@ To stop: `docker compose down`. Data stays in Docker volumes; `docker compose do
 | `make eval` | runs MaargaDocBench |
 | `make demo` | prints agent traces (happy path, recovery, blocked) with no API key |
 
-The API has 83 routes, each checking who may call it. The full list is generated from the code into [docs/API.md](docs/API.md) and pinned by a contract test.
+The API has 85 routes, each checking who may call it. The full list is generated from the code into [docs/API.md](docs/API.md) and pinned by a contract test.
 
 <details>
 <summary><b>Environment variables</b></summary>
@@ -351,7 +354,7 @@ mane-maarga/
 │   ├── alembic/                 # migrations
 │   ├── benchmarks/              # MaargaDocBench (synthetic document benchmark)
 │   ├── scripts/                 # rules_lint.py, agent_demo.py
-│   └── tests/                   # 154 tests
+│   └── tests/                   # 173 tests
 ├── frontend/
 │   ├── src/
 │   │   ├── pages/               # Overview, Beneficiaries, CaseFile, Verification, Finance, …
@@ -385,6 +388,8 @@ Each decision is recorded with its context, the alternatives considered and the 
 | [0006](docs/adr/0006-in-browser-demo.md) | The hosted demo runs in the browser | One click to try, no running costs, no real data on a server | The mock must be kept in step with the API |
 | [0007](docs/adr/0007-shadow-check.md) | Read the sun from the photo's shadows | A date in a file can be edited; the light in the picture cannot | A person must trace the shadow; overcast photos cannot be checked |
 | [0008](docs/adr/0008-transparency-log.md) | A public, signed Merkle log of approvals and verified stages | Outsiders can check the record without trusting the office | Entries must be pseudonymous; the signing key must be kept and pinned |
+| [0009](docs/adr/0009-linked-cases.md) | Show patterns across cases as explained links, not scores | A sentence per link can be checked in a minute; a score invites acting on a number | Every link can be innocent, so groups are leads only |
+| [0010](docs/adr/0010-from-orbit.md) | Sentinel-2 indices as supporting evidence of building | An independent view nobody on the ground controls | Too coarse to see a stage; uncalibrated thresholds |
 
 ### Kannada all the way down
 
@@ -408,6 +413,7 @@ Most bilingual apps translate labels and stop. Mane Maarga treats Kannada as a f
 - **Photo fingerprint.** A 16 × 16 greyscale thumbnail, compared by normalised RMS distance, separates a re-sent photo (about 0.02) from the nearest different photo (about 0.13). A 64-bit perceptual hash was tried first and could not.
 - **Sun and shadow.** NOAA's solar position equations, in Python and identically in TypeScript, agree with an independent library to 0.001°. Height over shadow length gives the sun's elevation; it counts as fitting within ±10°, because a shadow seen at an angle measures roughly. Capture times are read as the phone's local clock (its EXIF offset, or India time), since a 5½-hour error would move the sun by 80°.
 - **The public log.** Leaves and nodes are hashed as RFC 6962 specifies (`0x00 || entry`, `0x01 || left || right`), and the roots match its published test vectors. Proofs are verified with RFC 9162's algorithms, in Python and again in the browser with WebCrypto; a checkpoint signed by the server with ECDSA P-256 verifies in the browser as raw r‖s.
+- **The first instalment at sanction.** The framework pays the first instalment within 7 working days of sanction (TM-01), before any building. The ladder counts it before the plinth, so a family with no savings needs ₹45,000 before the plinth instalment rather than the plinth's full ₹75,000.
 - **Sealed runs.** Each agent step stores `sha256(previous seal + canonical step)` and the outcome is sealed last, so changing one stored figure breaks the chain at that exact step.
 - **Family links.** The link token is an HMAC of a stored nonce and is never stored itself; photos are re-encoded without GPS or camera data on the way out.
 - **Visit routing.** Held-Karp gives the exact shortest visit order for up to 12 plots, and 2-opt beyond that.
@@ -416,7 +422,7 @@ Most bilingual apps translate labels and stop. Mane Maarga treats Kannada as a f
 
 ### Tests
 
-**154 backend tests** run on every push, alongside ruff, mypy, the rule-pack lint, the benchmark, ESLint, a style lint that fails on any user-facing text without Kannada, and the frontend build.
+**173 backend tests and 35 frontend tests** run on every push, alongside ruff, mypy, the rule-pack lint, the benchmark, ESLint, a style lint that fails on any user-facing text without Kannada, and the frontend build. The frontend tests cover the parts that decide money, language and trust: the money ladder (pinned to the same numbers as the backend), the sun, the shadow and light checks, the Merkle log against the RFC 6962 vectors, DIGIPIN, the visit order, linked cases and the approval gate. Each suite was checked to fail when the code it guards is broken.
 
 | Area | What the tests try |
 |---|---|
@@ -453,7 +459,7 @@ Hardware, method and how to reproduce every number: [docs/BENCHMARKS.md](docs/BE
 
 ### Continuous integration
 
-Every push runs two workflows. **CI:** ruff and mypy, the rule-pack lint, the backend tests and MaargaDocBench; ESLint, the style lint, the rule-pack sync and the production build. **Security**, also every Monday: pip-audit, npm audit and CodeQL for Python and TypeScript.
+Every push runs two workflows. **CI:** ruff and mypy, the rule-pack lint, the backend tests and MaargaDocBench; ESLint, the style lint, the rule-pack sync, the frontend tests and the production build. **Security**, also every Monday: pip-audit, npm audit and CodeQL for Python and TypeScript.
 
 ## 10 — Security and privacy
 
@@ -467,6 +473,7 @@ Mane Maarga works with vulnerable families and public money, so the line between
 | An approval is replayed or its payload changed | The payload hash is re-checked at execution, and an executed approval cannot run again | `test_tampered_payload_is_refused`, `test_happy_path_family_otp_runs_exactly_once` |
 | A model invents a figure or a rule | The citation guard withholds any answer whose numbers or clauses no tool returned | `test_invented_figure_and_clause_are_blocked` |
 | Someone quietly edits a record | Agent runs are sealed in a SHA-256 chain; the first changed step is named | `test_editing_a_stored_step_breaks_the_seal_at_that_step` |
+| One photo or plot is used for two families | Linked cases joins cases by fingerprint, pin, place and an officer's travel time, and says why for each link | `test_rings.py` |
 | The office rewrites history after the fact | Approvals and verified stages go into a signed Merkle log; any edit breaks the consistency proof against an earlier checkpoint | `test_the_log_only_grows_and_old_checkpoints_stay_provable` |
 | Instructions hidden in an uploaded document | Document text reaches the model only as quoted, untrusted data, and is flagged | `test_injection_guard_wraps_document_text_and_flags_instructions` |
 | A reused, back-dated or wrong-site photo releases money | Where, when, reuse and sun checks; a shadow traced on the photo against the sun at the claimed time; overruling needs a written reason | `test_photo_checks.py` |
@@ -488,18 +495,19 @@ Mane Maarga works with vulnerable families and public money, so the line between
 
 | Limitation | Impact | Plan |
 |---|---|---|
-| The instalment split is illustrative | Per-stage ladder amounts are indicative | Cite Karnataka's official PMAY-G instalment order in the rule pack |
+| The per-stage instalment amounts are illustrative | The timing is cited (first instalment at sanction, at least three), but Karnataka's split of the ₹1,20,000 is not in a source we could verify | Cite the RGRHCL stage-wise order when it can be obtained |
 | Spelling variants are always flagged | Reviewers see false alarms (precision 0.65) | A Kannada-aware name matcher, measured by MaargaDocBench |
 | Extraction is tested on generated, typed documents | Real Kannada scans will score lower | Kannada OCR, and scanned documents in MaargaDocBench v1 |
 | The live preview is a mock API in the browser | It can drift from the real API | A hosted API with invented families only |
-| No frontend unit or end-to-end tests | UI regressions are caught in review | Unit tests for the money and language layers; end-to-end runs of each role |
+| No end-to-end browser tests in CI | Screen regressions are caught by hand | Playwright runs of each role in CI |
+| The satellite reading is uncalibrated | It is supporting evidence only, and off without a Copernicus account | Tune the thresholds on houses whose stages are known |
 | Sign-in throttling is per process | More than one API process needs shared state | Redis-backed throttling |
 
 ### Roadmap
 
 | Done | Next | Later |
 |---|---|---|
-| Full Kannada and English modes, approval gate, flight recorder, photo checks with sun and shadow, public verifiable log, family page, security automation | Official instalment schedule, Kannada name matcher, Kannada OCR, frontend tests, a local voice for intake | District-level access, OTP sign-in for staff, encrypted storage, real SMS and payment channels, more states |
+| Full Kannada and English modes, approval gate, flight recorder, photo checks with sun and shadow, public verifiable log, linked cases, satellite reading, frontend tests, family page, security automation | Karnataka's stage-wise instalment amounts, Kannada name matcher, Kannada OCR, calibrating the satellite reading, a local voice for intake | District-level access, OTP sign-in for staff, encrypted storage, real SMS and payment channels, more states |
 
 The full list, with what each step means for a family: [ROADMAP.md](ROADMAP.md). Every change is recorded in [CHANGELOG.md](CHANGELOG.md).
 

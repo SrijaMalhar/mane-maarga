@@ -6,7 +6,7 @@ What is tested, how, and what is not. Everything here runs in CI on every push a
 
 ```bash
 make test                                   # backend tests, then frontend type check and build
-cd backend && python -m pytest -q           # backend only: 154 tests, about 15 seconds
+cd backend && python -m pytest -q           # backend 173 tests; frontend 35 (Vitest), about 15 seconds
 cd backend && python -m pytest -q tests/test_approvals.py -k replay   # one area
 make lint && make rules-lint && make eval   # the rest of CI's backend job
 ```
@@ -45,11 +45,13 @@ Tests use a throwaway SQLite database and a temporary upload folder created per 
 | `test_approvals.py` | 11 | the approval gate: bypass, replay, tampering, expiry, wrong approver |
 | `test_engine.py`, `test_rules.py` | 20 | money ladder, affordability, eligibility, rule packs |
 | `test_recorder.py`, `test_runtime.py`, `test_agents.py` | 16 | agent runtime, citation guard, sealing, tamper detection, replay |
+| `test_rings.py` | 9 | linked cases: each kind of link, the weak-link threshold, chaining, and that only reviewers see names |
+| `test_satellite.py` | 9 | the Sentinel-2 request, reading responses, changed, unchanged and cloudy readings, staying off without keys |
 | `test_translog.py` | 6 | the public log: RFC 6962 test vectors, every proof for every size up to 33, forgeries, signatures, what gets logged and that it holds no names |
 | `test_photo_checks.py` | 15 | where, when, reused-picture, light and shadow checks; the sun's position against reference values |
 | `test_engine_api.py`, `test_speech.py`, `test_benchmark.py`, `test_routes.py` | 13 | engine endpoints, speech, benchmark regression, route contract |
 
-Counts are test functions; pytest reports 154 because some are parametrised.
+Counts are test functions; pytest reports 173 because some are parametrised.
 
 ## Frontend checks
 
@@ -68,3 +70,8 @@ The frontend has no unit tests yet (it is on the [roadmap](../ROADMAP.md)). What
 - Tests run on SQLite; production uses PostgreSQL. Migrations are exercised by Docker Compose, not by the test suite.
 - OCR is tested on generated documents, not real scanned Kannada land records, so real-world extraction will be weaker than the benchmark suggests.
 - Bhashini and Lyzr are tested against mocks; their live APIs are not called in CI.
+
+
+## Frontend tests (Vitest, `npm test`)
+
+35 tests in `frontend/src/test`, run in CI: the sun against reference values; the Merkle log against the RFC 6962 vectors, every proof up to 17 leaves, forgeries, signatures and Python-identical JSON; one language at a time and Kannada numerals; Indian rupee grouping; light and shadow checks; DIGIPIN against India Post's own example; the shortest visit order against every permutation; linked cases; the satellite chart; the money ladder pinned to the backend's numbers, including the first instalment at sanction; and the approval gate in the demo API (staff refused, codes and tries, runs once, logged publicly). Each suite was checked to fail when its code is deliberately broken.

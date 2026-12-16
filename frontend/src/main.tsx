@@ -17,4 +17,13 @@ class AppErrorBoundary extends React.Component<{children:React.ReactNode},{hasEr
     return this.props.children
   }
 }
+// After a new deploy, a page opened earlier can ask for a screen file that no longer exists.
+// Reload once to pick up the new version instead of showing an error.
+window.addEventListener('vite:preloadError', e => {
+  try { if (sessionStorage.getItem('mm_reloaded')) return; sessionStorage.setItem('mm_reloaded', '1') } catch { /* storage blocked: reload anyway */ }
+  e.preventDefault()
+  window.location.reload()
+})
+window.addEventListener('load', () => { setTimeout(() => { try { sessionStorage.removeItem('mm_reloaded') } catch { /* ignore */ } }, 10_000) })
+
 ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode><AppErrorBoundary><App /></AppErrorBoundary></React.StrictMode>)

@@ -30,11 +30,12 @@ In the order they were built.
 
 ## Next
 
-1. **Karnataka's stage-wise instalment amounts.** The timing is cited (first instalment at sanction, at least three); the split of ₹1,20,000 across stages stays illustrative until the RGRHCL order can be cited.
-2. **Kannada OCR for real land records.** Scanned and photographed RTCs in Kannada script, added to MaargaDocBench v1 first so improvement can be measured.
-3. **Calibrate the satellite reading** on houses whose stages are known, before anyone leans on it.
-4. **A local voice.** Re-record the intake questions with a speaker from the area, such as an ASHA worker ([how](docs/voice.md)).
-5. **A hosted API for the live preview,** with seeded, invented families only.
+1. **Put it in front of one field officer and one family,** using the [10-minute session](docs/FIELD-FEEDBACK.md), and fix what they find first.
+2. **Karnataka's stage-wise instalment amounts.** The timing is cited (first instalment at sanction, at least three); the split of ₹1,20,000 across stages stays illustrative until the RGRHCL order can be cited.
+3. **Kannada OCR for real land records.** Scanned and photographed RTCs in Kannada script, added to MaargaDocBench v1 first so improvement can be measured.
+4. **Calibrate the satellite reading** on houses whose stages are known, before anyone leans on it.
+5. **A local voice.** Re-record the intake questions with a speaker from the area, such as an ASHA worker ([how](docs/voice.md)).
+6. **A hosted API for the live preview,** with seeded, invented families only.
 
 ## Later
 
@@ -46,6 +47,7 @@ In the order they were built.
 ## Known limitations
 
 - **A prototype.** No independent security review; use synthetic records only.
+- **Not yet used by field staff or families.** The [field session](docs/FIELD-FEEDBACK.md) is how that starts.
 - **The per-stage instalment amounts are illustrative** until Karnataka's order is in the rule pack.
 - **Extraction is tested on generated, typed documents.** Real scans in Kannada will score lower than the benchmark.
 - **Names written very differently** (a nickname, a father's name in place of an initial) are still mismatches.

@@ -6,7 +6,7 @@ What is tested, how, and what is not. Everything here runs in CI on every push a
 
 ```bash
 make test                                   # backend tests, then frontend type check and build
-cd backend && python -m pytest -q           # backend 208 tests; frontend 67 (Vitest) and 11 end-to-end (Playwright), about 15 seconds
+cd backend && python -m pytest -q           # backend 208 tests; frontend 67 (Vitest) and 12 end-to-end (Playwright), about 15 seconds
 cd backend && python -m pytest -q tests/test_approvals.py -k replay   # one area
 make lint && make rules-lint && make eval   # the rest of CI's backend job
 ```
@@ -79,7 +79,7 @@ The frontend has no unit tests yet (it is on the [roadmap](../ROADMAP.md)). What
 
 ## End-to-end tests (Playwright, `npm run e2e`)
 
-Eleven tests drive the built demo in Chromium, in CI after the build:
+Twelve tests drive the built demo in Chromium, in CI after the build:
 
 - **Roles.** The field officer lands on Saroja's four stages. The reviewer reads a Kannada land record against an English case (the name matches by sound, the village is marked likely the same) and verifies it. The family approves the loan with the code from the simulated SMS, and the approval appears in the public log. A wrong code is refused and nothing reaches the log.
 - **Language.** Every staff page in English has no Kannada script. In Kannada, headings are Kannada and no rupee amount uses Western digits.

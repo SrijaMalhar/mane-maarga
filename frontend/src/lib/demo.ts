@@ -125,7 +125,7 @@ function seed(): Store {
     s.cases.push({ id, site_photo_url: st === 'construction' || st === 'completed' ? null : homePhoto(id), beneficiary_name: n, village: v, taluk: t, phone_last4: id === 1 || id === 9 ? '7310' : '', status: st, estimated_cost: est, sanctioned_amount: sanc, existing_loan: loan, gap_amount: Math.max(0, est - sanc), consent_status: n.startsWith('Thimmaiah') ? 'pending' : 'given', notes, plot_lat: pin ? +(pin[0] + own).toFixed(6) : null, plot_lon: pin ? +(pin[1] - own).toFixed(6) : null, created_at: now() })
     if (!n.startsWith('Thimmaiah')) s.consent.push({ id: s.seq++, case_id: id, consent_given: true, consent_scope: 'case_processing', consent_text_version: 'v1', recorded_by: 'demo_visitor', notes: '', recorded_at: now() })
   })
-  const doc = (case_id: number, name: string, lines: string[], status = 'pending') => { const id = s.seq++; s.docs.push({ id, case_id, original_name: name, content_type: 'application/pdf', size_bytes: 700 + lines.join('').length, verification_status: status, uploaded_by: 'demo_visitor', uploaded_at: now() }); s.docText[id] = lines; return id }
+  const doc = (case_id: number, name: string, lines: string[], status = 'pending') => { const id = s.seq++; const scan = lines.some(l => /[\u0c80-\u0cff]/.test(l)); s.docs.push({ id, case_id, original_name: scan ? name.replace(/\.pdf$/, '.png') : name, content_type: scan ? 'image/png' : 'application/pdf', size_bytes: 700 + lines.join('').length, verification_status: status, uploaded_by: 'demo_visitor', uploaded_at: now() }); s.docText[id] = lines; return id }
   const d1 = doc(1, 'rtc-pahani-hosahalli.pdf', ['RECORD OF RIGHTS (RTC) - SAMPLE', 'Survey No: 45/2', 'Village: Hosahalli', 'Taluk: Magadi', 'Owner: Lakshmamma (sample)', 'Extent: 0.10 acre'], 'verified')
   doc(1, 'pmayg-sanction-order.pdf', ['PMAY-G SANCTION ORDER - SAMPLE', 'Beneficiary: Lakshmamma (sample)', 'Reference No: KA-MGD-2025-0142', 'Unit assistance: Rs 1,20,000'])
   const d3 = doc(2, 'land-record-kudur.pdf', ['ಪಹಣಿ (ಹಕ್ಕು ದಾಖಲೆ) - ಮಾದರಿ', 'ಸರ್ವೆ ನಂ: ೧೧೨/೧', 'ಗ್ರಾಮ: ಕುದೂರು', 'ತಾಲ್ಲೂಕು: ಮಾಗಡಿ', 'ಖಾತೆದಾರರ ಹೆಸರು: ಕೆ. ನಾಗರಾಜ್'])
@@ -453,6 +453,24 @@ const PROMPTS: Record<string, Record<string, string>> = {
 PROMPTS.te = PROMPTS.en
 
 /** A tiny valid PDF with real text, so the preview shows a document. */
+/** A record printed in Kannada, as a page image: the simple PDF writer below has no Kannada font. */
+async function pageImage(lines: string[]): Promise<Blob | null> {
+  if (typeof document === 'undefined') return null
+  const kn = '"Anek Kannada Variable", "Tiro Kannada", sans-serif'
+  try { await document.fonts.load(`28px ${kn}`, 'ಕನ್ನಡ') } catch { /* draw with what is available */ }
+  const c = document.createElement('canvas'); c.width = 1000; c.height = 640
+  const g = c.getContext('2d'); if (!g) return null
+  g.fillStyle = '#F7F4EC'; g.fillRect(0, 0, c.width, c.height)
+  g.strokeStyle = '#8C8578'; g.lineWidth = 2; g.strokeRect(24, 24, c.width - 48, c.height - 48); g.beginPath(); g.moveTo(90, 124); g.lineTo(c.width - 90, 124); g.stroke()
+  g.fillStyle = '#2B2823'; g.textBaseline = 'top'
+  lines.forEach((l, i) => {
+    g.font = `${i === 0 ? 600 : 450} ${i === 0 ? 36 : 30}px ${kn}`
+    if (i === 0) { g.textAlign = 'center'; g.fillText(l, c.width / 2, 64) } else { g.textAlign = 'left'; g.fillText(l, 90, 150 + (i - 1) * 76) }
+  })
+  g.fillStyle = '#A5452A'; g.font = `500 20px ${kn}`; g.textAlign = 'right'; g.fillText('ಮಾದರಿ · SAMPLE', c.width - 60, c.height - 70)
+  return new Promise(res => c.toBlob(b => res(b), 'image/png'))
+}
+
 function pdf(lines: string[]): Blob {
   const esc = (l: string) => l.replace(/[\\()]/g, m => '\\' + m)
   const text = 'BT /F1 13 Tf 50 760 Td 18 TL ' + lines.map(l => `(${esc(l)}) Tj T*`).join(' ') + ' ET'
@@ -810,7 +828,7 @@ export function makeDemoClient(): Client {
     }
     const dl = path.match(/^\/api\/documents\/(\d+)\/download$/)
     if (dl) {
-      const id = Number(dl[1]); const lines = db().docText[id]; const blob = blobs.get(id) ?? (lines ? pdf(lines) : null)
+      const id = Number(dl[1]); const lines = db().docText[id]; const blob = blobs.get(id) ?? (lines ? (lines.some(l => /[\u0c80-\u0cff]/.test(l)) ? await pageImage(lines) : pdf(lines)) : null)
       return blob ? new Response(blob, { status: 200 }) : new Response(null, { status: 404 })
     }
     try { return new Response(JSON.stringify(await json(path, init)), { status: 200 }) } catch (e) { return new Response(JSON.stringify({ detail: (e as Error).message }), { status: (e as ApiError).status ?? 500 }) }

@@ -85,6 +85,11 @@ function Workspace() {
     return () => { cancelled = true }
   }, [token, demo])
 
+  // A shared link such as /?demo#/verification?case=2 opens that screen in the demo directly, with no server to sign in to.
+  useEffect(() => {
+    if (authState === 'offline' && new URLSearchParams(window.location.search).has('demo')) startDemo()
+  }, [authState, startDemo])
+
   const reloadCases = useCallback(async () => {
     setCasesLoading(true)
     try { setCases(await api.get<CaseItem[]>('/api/cases')); setCasesError('') }

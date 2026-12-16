@@ -2,6 +2,13 @@
 
 Dates are build days of the Mane Maarga Master Plan v2. Each line names what changed and how it was checked.
 
+## Two minutes with Mane Maarga · 16 Dec 2026
+- **One-click links into the live demo.** `/?demo#/…` opens that screen directly, with no role picker. The README starts with four of them: the family's yes, a Kannada land record, a forged public record, one photo filed for two families.
+- **A 30-second clip of those checks** (`docs/assets/checks.mp4`), recorded from the real app by `scripts/record_clip.py`.
+- **Fixed: a land record written in Kannada showed as broken characters** in the document view, because the demo's simple PDF writer has no Kannada font. Such records are now a page image drawn with the app's Kannada font.
+- **A 10-minute field session** ([docs/FIELD-FEEDBACK.md](docs/FIELD-FEEDBACK.md)) for putting the demo in front of one field officer or family and recording what they say, word for word. No session has happened yet, and the README says so.
+- Searched again for Karnataka's stage-wise instalment order: third-party sites give at least three different splits and none cites an order, so the stage amounts stay marked illustrative.
+
 ## Kannada-script land records in the benchmark · 16 Dec 2026
 - **MaargaDocBench now prints land records in Kannada script** and compares them with English case files: every field read exactly, every real mismatch caught, none of the same person or place called different (250 records, seed 7).
 - **It found two gaps, both fixed in the browser and on the server:** ತಿಮ್ಮಯ್ಯ (Timmayya) was called a different person from Thimmaiah; ಕುದೂರು and ಚನ್ನಪಟ್ಟಣ went to a person every time instead of matching Kudur and Channapatna.

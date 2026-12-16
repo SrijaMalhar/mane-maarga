@@ -45,7 +45,7 @@ frontend/
 ├── src/lib/               API client, language layer, demo API, and browser twins of the backend's
 │                          money ladder, sun, photo checks, Merkle proofs, linked cases and name matcher
 ├── src/test/              67 unit tests (Vitest)
-├── e2e/                   11 end-to-end tests (Playwright) on the built demo
+├── e2e/                   12 end-to-end tests (Playwright) on the built demo
 └── src/generated/rules/   rule packs synced from the backend (checked in CI)
 ```
 

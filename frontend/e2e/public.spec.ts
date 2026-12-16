@@ -19,3 +19,15 @@ test('linked cases shows the two sample patterns, each link explained', async ({
   await expect(page.locator('main')).toContainText(/same plot|within/i)
   await expect(page.locator('main')).toContainText(/km\/h/)
 })
+
+test('the README’s one-click links open their screens in the demo', async ({ page }) => {
+  for (const [link, heading] of [
+    ['/?demo#/case/1?tab=consent', /Lakshmamma/],
+    ['/?demo#/verification?case=2', /Verification desk/],
+    ['/?demo#/log', /The public record/],
+    ['/?demo#/linked', /Linked cases/],
+  ] as const) {
+    await page.goto(link)
+    await expect(page.locator('h1').first()).toHaveText(heading)
+  }
+})

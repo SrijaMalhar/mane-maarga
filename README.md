@@ -20,15 +20,31 @@
 
 <br />
 
-| 18 | 6 | 11 | 85 | 286 | 0 |
+| 18 | 6 | 11 | 85 | 287 | 0 |
 |:---:|:---:|:---:|:---:|:---:|:---:|
-| **cited rule clauses**<br /><sub>every rupee has a source</sub> | **gated actions**<br /><sub>wait for the family's yes</sub> | **typed agent tools**<br /><sub>the model picks, code runs</sub> | **API routes**<br /><sub>each with who may call it</sub> | **tests**<br /><sub>208 backend, 78 frontend</sub> | **known vulnerabilities**<br /><sub>audited on every push</sub> |
+| **cited rule clauses**<br /><sub>every rupee has a source</sub> | **gated actions**<br /><sub>wait for the family's yes</sub> | **typed agent tools**<br /><sub>the model picks, code runs</sub> | **API routes**<br /><sub>each with who may call it</sub> | **tests**<br /><sub>208 backend, 79 frontend</sub> | **known vulnerabilities**<br /><sub>audited on every push</sub> |
 
 <br />
 
 <a href="docs/assets/film.mp4"><img src="docs/assets/film.gif" width="860" alt="Two screens, one decision: a short film. A house draws itself, plinth, walls, roof: a sanction is not a home. A ₹70,000 loan is requested on the officer's desk and waits as Pending. A thread carries the code to Lakshmamma's phone, where she reads the loan in Kannada, types her own one-time code and agrees. The thread returns; the desk shows Executed, ran once. Four sealed steps line up below; one figure is changed to ₹7,00,000 and every seal from step one turns red. The family's Kannada page shows their house at 25%." /></a>
 <br /><sub><b>Two screens, one decision.</b> One ₹70,000 loan, from the officer's desk to the family's phone and back, sealed at every step. Real screens from the app. <a href="docs/assets/film.mp4">Watch in full quality (MP4, 35 s)</a></sub>
 
+</div>
+
+### Two minutes with Mane Maarga
+
+Each link opens the live demo on that screen. Nothing to install or sign in to; every family is invented.
+
+| | Try this | What to notice |
+|:---:|---|---|
+| 1 | [**Say yes to a loan, as the family**](https://mane-maarga.vercel.app/?demo#/case/1?tab=consent) | Open the family's phone view, press *I agree* and type the code from the simulated SMS. Staff cannot approve it for them. |
+| 2 | [**Check a land record written in Kannada**](https://mane-maarga.vercel.app/?demo#/verification?case=2) | ಕುದೂರು matches *Kudur* across scripts. ಕೆ. ನಾಗರಾಜ್ is marked *likely the same* as *Nagaraju K*, for a person to confirm. |
+| 3 | [**Try to forge the public record**](https://mane-maarga.vercel.app/?demo#/log) | Press *Verify* on an entry, then *Try a forged entry*. The proof fails, checked in your own browser. |
+| 4 | [**Find one photo filed for two families**](https://mane-maarga.vercel.app/?demo#/linked) | Every link between cases is a sentence with its evidence, never a score. |
+
+<div align="center">
+<a href="docs/assets/checks.mp4"><img src="docs/assets/checks.gif" width="860" alt="Three checks in the live demo. A land record printed in Kannada is compared with an English case file: the village ಕುದೂರು matches Kudur, and the name ಕೆ. ನಾಗರಾಜ್ is marked likely the same as Nagaraju K. An entry in the public record is verified, then a forged copy with ten times the amount is rejected. Linked cases shows one photo filed for two families, each link with its reason." /></a>
+<br /><sub><b>Three checks, 30 seconds.</b> Real screens from the live demo. <a href="docs/assets/checks.mp4">Watch in full quality</a>.</sub>
 </div>
 
 ---
@@ -424,7 +440,7 @@ Most bilingual apps translate labels and stop. Mane Maarga treats Kannada as a f
 
 ### Tests
 
-**208 backend tests and 67 frontend unit tests** run on every push, alongside ruff, mypy, the rule-pack lint, the benchmark, ESLint, a style lint that fails on any user-facing text without Kannada, and the frontend build. Eleven Playwright tests then drive the built demo in Chromium: each role's journey to its end (the family's code approval reaching the public log, a wrong code refused), every staff page in English with no Kannada and in Kannada with Kannada numerals, no page wider than a phone, a forged log entry rejected, and **no WCAG 2 A or AA violations** (axe) on the landing page and every main screen, in both languages. The frontend tests cover the parts that decide money, language and trust: the money ladder (pinned to the same numbers as the backend), the sun, the shadow and light checks, the Merkle log against the RFC 6962 vectors, DIGIPIN, the visit order, linked cases and the approval gate. Each suite was checked to fail when the code it guards is broken.
+**208 backend tests and 67 frontend unit tests** run on every push, alongside ruff, mypy, the rule-pack lint, the benchmark, ESLint, a style lint that fails on any user-facing text without Kannada, and the frontend build. Twelve Playwright tests then drive the built demo in Chromium: each role's journey to its end (the family's code approval reaching the public log, a wrong code refused), every staff page in English with no Kannada and in Kannada with Kannada numerals, no page wider than a phone, a forged log entry rejected, and **no WCAG 2 A or AA violations** (axe) on the landing page and every main screen, in both languages. The frontend tests cover the parts that decide money, language and trust: the money ladder (pinned to the same numbers as the backend), the sun, the shadow and light checks, the Merkle log against the RFC 6962 vectors, DIGIPIN, the visit order, linked cases and the approval gate. Each suite was checked to fail when the code it guards is broken.
 
 | Area | What the tests try |
 |---|---|
@@ -503,6 +519,7 @@ Mane Maarga works with vulnerable families and public money, so the line between
 | The per-stage instalment amounts are illustrative | The timing is cited (first instalment at sanction, at least three), but Karnataka's split of the ₹1,20,000 is not in a source we could verify | Cite the RGRHCL stage-wise order when it can be obtained |
 | Extraction is tested on generated, typed documents | Real Kannada scans will score lower | Kannada OCR, and scanned documents in MaargaDocBench v1 |
 | The live preview is a mock API in the browser | It can drift from the real API | A hosted API with invented families only |
+| Not yet used by field staff or families | Every screen is designed from the scheme's rules, not from watching people use it | A 10-minute session with one field officer or family, recorded word for word ([kit](docs/FIELD-FEEDBACK.md)) |
 | The satellite reading is uncalibrated | It is supporting evidence only, and off without a Copernicus account | Tune the thresholds on houses whose stages are known |
 | Sign-in throttling is per process | More than one API process needs shared state | Redis-backed throttling |
 

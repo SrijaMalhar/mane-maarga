@@ -36,7 +36,6 @@ jobs:
     permissions:
       actions: read
       contents: read
-      security-events: write
     strategy:
       fail-fast: false
       matrix:
@@ -47,6 +46,32 @@ jobs:
         with:
           languages: ${{ matrix.language }}
           queries: security-and-quality
+      # The repo is private and code scanning is not enabled, so results are not uploaded to GitHub.
+      # The job reads the SARIF itself and fails on any security finding, listing each one.
       - uses: github/codeql-action/analyze@v3
         with:
           category: /language:${{ matrix.language }}
+          upload: never
+          output: codeql-results
+      - name: Fail on security findings
+        run: |
+          python3 - <<'PY'
+          import glob, json, sys
+          bad = []
+          for f in glob.glob('codeql-results/*.sarif'):
+              for run in json.load(open(f))['runs']:
+                  rules = {r['id']: r for r in run['tool']['driver'].get('rules', [])}
+                  for r in run.get('results', []):
+                      rule = rules.get(r['ruleId'], {})
+                      if 'security' not in rule.get('properties', {}).get('tags', []):
+                          continue
+                      loc = r['locations'][0]['physicalLocation']
+                      bad.append(f"{loc['artifactLocation']['uri']}:{loc.get('region', {}).get('startLine', '?')}  {r['ruleId']}  {r['message']['text']}")
+          print('\n'.join(bad) or 'No security findings.')
+          sys.exit(1 if bad else 0)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: codeql-${{ matrix.language }}
+          path: codeql-results

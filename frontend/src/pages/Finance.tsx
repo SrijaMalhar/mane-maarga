@@ -184,7 +184,7 @@ function LadderAnswer({ c, estimate, savings, loan, confirmed }: { c: CaseItem; 
                     <i className="lad-cost" style={{ width: `${(r.cum_cost / max) * 100}%` }} />
                     <i className="lad-in" style={{ width: `${(Math.min(r.cum_cost, r.cum_cost - r.cash_gap_before_instalment) / max) * 100}%` }} />
                   </span>
-                  <span className="lad-gap"><b>{inr(r.cash_gap_before_instalment)}</b><small>{tr(`before the ${inr(r.instalment_after)} instalment`, `${inr(r.instalment_after)} ಕಂತಿನ ಮೊದಲು`)}</small></span>
+                  <span className="lad-gap"><b>{inr(r.cash_gap_before_instalment)}</b><small>{r.instalment_when === 'at_sanction' ? tr(`to finish it, with the ${inr(r.instalment_after)} paid at sanction in hand`, `ಮಂಜೂರಾತಿಯಲ್ಲಿ ಬಂದ ${inr(r.instalment_after)} ಕೈಯಲ್ಲಿದ್ದರೂ, ಇದನ್ನು ಮುಗಿಸಲು`) : tr(`before the ${inr(r.instalment_after)} instalment`, `${inr(r.instalment_after)} ಕಂತಿನ ಮೊದಲು`)}</small></span>
                 </li>
               ))}
             </ol>

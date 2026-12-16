@@ -9,7 +9,9 @@ from .rules import RulePack
 def build_ladder(
     pack: RulePack, total_cost: float, own_savings: float = 0.0, scheme_loan: float = 0.0, extra_grants: float = 0.0
 ) -> dict:
-    """Stage k's cost must be paid before instalment k arrives (released after stage k is verified).
+    """Stage k's cost must be paid before instalment k+1 arrives (released after stage k is verified).
+    When the pack says so (PMAY-G Framework 5.4.1, 5.7.2), the first instalment is paid at sanction, before
+    any building; otherwise it, too, follows its stage.
     gap_k = max(0, cumulative cost through k - (savings + loan + grants + instalments received before k)).
     funding gap F = max(0, total cost - all inflows). timing gap_k = max(0, gap_k - F)."""
     if total_cost <= 0:
@@ -20,19 +22,24 @@ def build_ladder(
     cum_cost = cum_received = 0.0
     rows = []
     gaps = []
-    for s in pack.stages:
+    for i, s in enumerate(pack.stages):
         cost = total_cost * s["cost_share"]
         inst = subsidy * s["instalment_share"]
+        at_sanction = i == 0 and pack.first_instalment_at_sanction
+        if at_sanction:
+            cum_received += inst
         cum_cost += cost
         gap = max(0.0, cum_cost - (base_inflow + cum_received))
         gaps.append(gap)
-        cum_received += inst
+        if not at_sanction:
+            cum_received += inst
         rows.append(
             {
                 "stage": s["id"],
                 "label": s["label"],
                 "cost": round(cost),
                 "instalment_after": round(inst),
+                "instalment_when": "at_sanction" if at_sanction else "after_stage",
                 "cum_cost": round(cum_cost),
                 "cum_instalments": round(cum_received),
             }

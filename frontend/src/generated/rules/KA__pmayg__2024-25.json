@@ -119,7 +119,7 @@
   ],
   "stages": {
     "verified": false,
-    "note": "ILLUSTRATIVE split of cost and instalments per stage. Karnataka's official stage-wise instalment order has not been obtained; secondary sources disagree. Replace from the RGRHCL order before any real use.",
+    "note": "Timing verified: the first instalment is paid at sanction (TM-01) and there are at least three instalments (TM-02). The split of cost and of the Rs 1,20,000 between stages is still ILLUSTRATIVE: Karnataka's stage-wise instalment order is set by the State and was not found in a published official source; secondary sources disagree. Replace from the RGRHCL order before any real use.",
     "items": [
       {
         "id": "plinth",
@@ -149,6 +149,11 @@
         "cost_share": 0.15,
         "instalment_share": 0.15
       }
+    ],
+    "first_instalment_at_sanction": true,
+    "timing_clauses": [
+      "KA-PMAYG-2024-25:TM-01",
+      "KA-PMAYG-2024-25:TM-02"
     ]
   },
   "eligibility_rules": [
@@ -423,6 +428,21 @@
         "official": true,
         "locator": "Chapter III, para on PMAY-G FFI 5.4.1",
         "quote": "within a week (seven working days) from the date of issue of sanction order"
+      }
+    },
+    {
+      "id": "KA-PMAYG-2024-25:TM-02",
+      "verified": true,
+      "value": 3,
+      "text_en": "Each State decides how many instalments to pay, but there must be at least three, the first at sanction.",
+      "text_kn": "ಎಷ್ಟು ಕಂತುಗಳಲ್ಲಿ ಹಣ ಕೊಡಬೇಕು ಎಂದು ಪ್ರತಿ ರಾಜ್ಯ ನಿರ್ಧರಿಸುತ್ತದೆ, ಆದರೆ ಕನಿಷ್ಠ ಮೂರು ಕಂತುಗಳಿರಬೇಕು; ಮೊದಲನೆಯದು ಮಂಜೂರಾತಿಯ ಸಮಯದಲ್ಲಿ.",
+      "source": {
+        "title": "NIPFP, Evaluation of Governance Parameters of PMAY-G (third report, for the Ministry of Rural Development), quoting the PMAY-G Framework for Implementation",
+        "url": "https://pmayg.dord.gov.in/netiayHome/Document/NiPFP-final-3rd-Report.pdf",
+        "accessed": "2026-12-16",
+        "official": true,
+        "locator": "Section 4.7.1, Progress in Release of Instalments",
+        "quote": "there should be a minimum three instalments"
       }
     }
   ],

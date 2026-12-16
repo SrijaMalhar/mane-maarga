@@ -92,6 +92,17 @@
           "items": {
             "$ref": "#/$defs/stage"
           }
+        },
+        "first_instalment_at_sanction": {
+          "type": "boolean",
+          "description": "The first instalment is paid at sanction, before any stage is built (PMAY-G Framework 5.4.1, 5.7.2)."
+        },
+        "timing_clauses": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/clause_id"
+          },
+          "description": "Clauses that set when instalments are paid."
         }
       }
     },

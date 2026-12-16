@@ -12,6 +12,12 @@ describe('money ladder', () => {
     expect(r.rungs.map(x => x.cash_gap_before_instalment)).toEqual([0, 35000, 83000, 98000])
     expect(r.rungs.map(x => x.cum_instalments)).toEqual([30000, 72000, 102000, 120000])
   })
+  it('pays the first instalment at sanction, before any building (TM-01)', () => {
+    const r = ladder(300000, 0, 0)
+    expect(r.rungs[0].instalment_when).toBe('at_sanction')
+    expect(r.rungs[0].cash_gap_before_instalment).toBe(45000) // the ₹75,000 plinth less the ₹30,000 paid at sanction
+    expect(r.rungs.map(x => x.cash_gap_before_instalment)).toEqual([45000, 135000, 183000, 198000])
+  })
   it('caps the scheme loan at the rule pack’s maximum', () => {
     expect(ladder(300000, 0, 500000).scheme_loan).toBe(70000)
   })

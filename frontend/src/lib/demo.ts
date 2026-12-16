@@ -29,6 +29,7 @@ const PACK = {
   stages_verified: KA_PMAYG.stages.verified,
   stages: KA_PMAYG.stages.items.map(s => ({ ...s, label: s.label_en })),
   stage_note: KA_PMAYG.stages.note,
+  first_at_sanction: Boolean((KA_PMAYG.stages as { first_instalment_at_sanction?: boolean }).first_instalment_at_sanction),
 }
 const DISCLAIMER = 'Indicative calculation from illustrative assumptions. Not an eligibility, credit or payment decision; verify current scheme rules and lender terms before relying on it.'
 
@@ -241,12 +242,14 @@ export function ladder(total: number, savings = 0, loan = 0, grants = 0) {
   const base = savings + loan + grants
   let cumCost = 0, cumIn = 0
   const gaps: number[] = []
-  const rungs: Row[] = PACK.stages.map(st => {
-    const cost = total * st.cost_share, inst = PACK.unit_assistance * st.instalment_share
+  const rungs: Row[] = PACK.stages.map((st, i) => {
+    // As in backend/app/engine/ladder.py: the first instalment is paid at sanction, before any building (TM-01).
+    const cost = total * st.cost_share, inst = PACK.unit_assistance * st.instalment_share, atSanction = i === 0 && PACK.first_at_sanction
+    if (atSanction) cumIn += inst
     cumCost += cost
     gaps.push(Math.max(0, cumCost - (base + cumIn)))
-    cumIn += inst
-    return { stage: st.id, label: st.label, cost: Math.round(cost), instalment_after: Math.round(inst), cum_cost: Math.round(cumCost), cum_instalments: Math.round(cumIn) }
+    if (!atSanction) cumIn += inst
+    return { stage: st.id, label: st.label, cost: Math.round(cost), instalment_after: Math.round(inst), instalment_when: atSanction ? 'at_sanction' : 'after_stage', cum_cost: Math.round(cumCost), cum_instalments: Math.round(cumIn) }
   })
   const funding_gap = Math.max(0, total - (base + PACK.unit_assistance))
   rungs.forEach((r, i) => { r.cash_gap_before_instalment = Math.round(gaps[i]); r.timing_gap = Math.round(Math.max(0, gaps[i] - funding_gap)) })

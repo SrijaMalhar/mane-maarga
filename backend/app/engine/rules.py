@@ -48,6 +48,10 @@ class RulePack:
         return bool(self.raw["stages"]["verified"])
 
     @property
+    def first_instalment_at_sanction(self) -> bool:
+        return bool(self.raw["stages"].get("first_instalment_at_sanction"))
+
+    @property
     def stage_note(self) -> str:
         return self.raw["stages"]["note"]
 

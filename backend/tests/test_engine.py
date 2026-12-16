@@ -72,3 +72,17 @@ def test_scheme_loan_rate_needs_a_lender_base_rate():
 def test_ladder_reports_unverified_stage_split():
     out = build_ladder(PACK, 500000)
     assert out["assumptions"] and "ILLUSTRATIVE" in out["assumptions"][0]
+
+
+def test_first_instalment_is_paid_at_sanction_before_any_building():
+    """TM-01 (Framework 5.4.1): the first instalment arrives within 7 working days of sanction, so a family with
+    no savings needs the plinth cost less that instalment, not the whole plinth cost, before the next one."""
+    from app.engine.ladder import build_ladder
+    from app.engine.rules import load_pack
+
+    pack = load_pack()
+    assert pack.first_instalment_at_sanction
+    r = build_ladder(pack, 300000)
+    assert r["rungs"][0]["instalment_when"] == "at_sanction"
+    assert [x["cash_gap_before_instalment"] for x in r["rungs"]] == [45000, 135000, 183000, 198000]
+    assert {"KA-PMAYG-2024-25:TM-01", "KA-PMAYG-2024-25:TM-02"} <= {c["id"] for c in pack.raw["timelines"]}

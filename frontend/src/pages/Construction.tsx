@@ -4,6 +4,7 @@ import House from '../components/House'
 import PlotPanel from '../components/PlotPanel'
 import ProgressShare from '../components/ProgressShare'
 import SiteVisits from '../components/SiteVisits'
+import FromOrbit from '../components/FromOrbit'
 import { ShadowCanvas, ShadowPanel, lightText } from '../components/ShadowCheck'
 import type { Pt, Shadow } from '../lib/photo-check'
 import { CasePicker, Dialog, Empty, HowItWorks, Notice, PageHead, Skeleton, Tag, TabPanel, Tabs, useTab } from '../components/ui'
@@ -239,7 +240,7 @@ function CaseBuild({ c, tab }: { c: CaseItem; tab: typeof TABS[number] }) {
   if (!stages) return <div className="panel"><Skeleton lines={5} /></div>
 
   if (stages.length === 0) {
-    if (tab === 'plot') return <PlotPanel c={c} stages={stages} evidence={evidence} onPinSaved={() => void load()} />
+    if (tab === 'plot') return <><PlotPanel c={c} stages={stages} evidence={evidence} onPinSaved={() => void load()} /><FromOrbit caseId={c.id} /></>
     if (tab === 'family') return <ProgressShare c={c} />
     return (
       <>
@@ -320,7 +321,7 @@ function CaseBuild({ c, tab }: { c: CaseItem; tab: typeof TABS[number] }) {
         })}
       </ol>
       </>}
-      {tab === 'plot' && <PlotPanel c={c} stages={stages} evidence={evidence} onOpenPhoto={setOpen} onPinSaved={() => void load()} />}
+      {tab === 'plot' && <><PlotPanel c={c} stages={stages} evidence={evidence} onOpenPhoto={setOpen} onPinSaved={() => void load()} /><FromOrbit caseId={c.id} /></>}
       {tab === 'family' && <ProgressShare c={c} />}
       {open !== null && (() => { const e = evidence.find(x => x.id === open); const st = e && stages.find(x => x.id === e.stage_id); return e && st ? <ReviewPhoto e={e} stage={st} onClose={() => setOpen(null)} onDone={msg => { setOpen(null); toast(msg); void load() }} /> : null })()}
     </div>

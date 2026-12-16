@@ -61,6 +61,10 @@ async function logSeal(s: Store) {
   }
   return Promise.all(s.log.map(b => leafHash(b)))
 }
+function orbitRoutes(): Array<[string, RegExp, () => unknown]> {
+  // Satellite reading needs a Copernicus account and a server; the demo says so rather than inventing a reading.
+  return [['GET', /^\/api\/cases\/\d+\/satellite$/, () => ({ configured: false, state: 'off', demo: true })]]
+}
 function ringRoutes(s: Store): Array<[string, RegExp, (m: RegExpMatchArray, b: Row) => unknown]> {
   return [['GET', /^\/api\/linked-cases$/, async () => {
     await Promise.all(s.evidence.map(ensureMeta))
@@ -766,7 +770,7 @@ export function makeDemoClient(): Client {
   async function dispatch(method: string, path: string, body: unknown): Promise<unknown> {
     const s = db()
     const [p, query = ''] = path.split('?')
-    for (const [m, re, h] of [...ringRoutes(s), ...logRoutes(s), ...approvalRoutes(s), ...progressRoutes(s), ...routes(s)] as Array<[string, RegExp, (m: RegExpMatchArray, b: Row, q: URLSearchParams) => unknown]>) {
+    for (const [m, re, h] of [...orbitRoutes(), ...ringRoutes(s), ...logRoutes(s), ...approvalRoutes(s), ...progressRoutes(s), ...routes(s)] as Array<[string, RegExp, (m: RegExpMatchArray, b: Row, q: URLSearchParams) => unknown]>) {
       if (m !== method) continue
       const match = p.match(re)
       if (match) { const out = await h(match, (body ?? {}) as Row, new URLSearchParams(query)); save(); return structuredClone(out) }

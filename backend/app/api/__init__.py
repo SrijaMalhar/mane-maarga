@@ -15,6 +15,7 @@ from . import (
     public_data,
     public_log,
     rings,
+    satellite,
     speech,
     system,
     tools,
@@ -38,4 +39,5 @@ ROUTERS = [
     progress.router,
     public_log.router,
     rings.router,
+    satellite.router,
 ]

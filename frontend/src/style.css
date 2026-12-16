@@ -1762,3 +1762,18 @@ html[lang='kn'] .dd-seal code, html[lang='kn'] .sg-read dd { font-family: var(--
 .lc-open { display: flex; gap: 8px; flex-wrap: wrap; margin-top: var(--s4); }
 .linked .how { margin-top: var(--s7); }
 @media (max-width: 860px) { .lc-group { grid-template-columns: 1fr; } .lc-graph { max-width: 340px; } }
+
+/* ---------- From orbit ---------- */
+.orbit { margin-top: var(--s5); padding: var(--s4) var(--s5); }
+.orbit h3 { display: inline-flex; gap: 8px; align-items: center; font-size: var(--t3); font-weight: 600; }
+.orbit h3 svg { color: var(--stamp); }
+.orbit-off, .orbit-verdict { margin-top: var(--s3); font-size: 15px; color: var(--ink-2); max-width: 70ch; }
+.orbit-verdict.changed { color: var(--neem); font-weight: 560; }
+.orbit-verdict.unchanged { color: var(--redpen); font-weight: 560; }
+.orbit-chart { width: 100%; max-width: 520px; height: auto; margin-top: var(--s3); display: block; }
+.oc-ndvi { fill: none; stroke: var(--neem); stroke-width: 2.5; }
+.oc-ndbi { fill: none; stroke: var(--laterite); stroke-width: 2.5; }
+.oc-since { stroke: var(--ink-3); stroke-dasharray: 3 4; }
+.oc-tick { font: 500 10.5px var(--font-mono); fill: var(--ink-3); }
+.lad-key i.ndvi { background: var(--neem); }
+.lad-key i.ndbi { background: var(--laterite); }

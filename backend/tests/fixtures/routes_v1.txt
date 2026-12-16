@@ -18,6 +18,7 @@ GET /api/cases/{case_id}/finance-summary
 GET /api/cases/{case_id}/funding
 GET /api/cases/{case_id}/progress-link
 GET /api/cases/{case_id}/recovery-tasks
+GET /api/cases/{case_id}/satellite
 GET /api/cases/{case_id}/stages
 GET /api/construction-evidence/{evidence_id}/file
 GET /api/documents/{document_id}/download

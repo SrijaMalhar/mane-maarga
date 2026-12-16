@@ -75,3 +75,14 @@ The frontend has no unit tests yet (it is on the [roadmap](../ROADMAP.md)). What
 ## Frontend tests (Vitest, `npm test`)
 
 35 tests in `frontend/src/test`, run in CI: the sun against reference values; the Merkle log against the RFC 6962 vectors, every proof up to 17 leaves, forgeries, signatures and Python-identical JSON; one language at a time and Kannada numerals; Indian rupee grouping; light and shadow checks; DIGIPIN against India Post's own example; the shortest visit order against every permutation; linked cases; the satellite chart; the money ladder pinned to the backend's numbers, including the first instalment at sanction; and the approval gate in the demo API (staff refused, codes and tries, runs once, logged publicly). Each suite was checked to fail when its code is deliberately broken.
+
+## End-to-end tests (Playwright, `npm run e2e`)
+
+Nine tests drive the built demo in Chromium, in CI after the build:
+
+- **Roles.** The field officer lands on Saroja's four stages. The reviewer sees the land record's village marked as a mismatch and verifies it. The family approves the loan with the code from the simulated SMS, and the approval appears in the public log. A wrong code is refused and nothing reaches the log.
+- **Language.** Every staff page in English has no Kannada script. In Kannada, headings are Kannada and no rupee amount uses Western digits.
+- **Phones.** At 390 px no page is wider than the screen.
+- **Public log and linked cases.** The checkpoint signature and an inclusion proof verify in the browser, and a forged amount is rejected. Linked cases shows both sample patterns with their reasons.
+
+The first run caught a real bug: the Reviewer entry opened a case with no documents. Setting the entry back to that case makes the reviewer test fail.

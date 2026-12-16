@@ -13,9 +13,9 @@ type Props = { mode: 'signin' | 'bootstrap' | 'offline'; onAuthenticated: (token
 const roles = (): Array<{ id: Role; who: string; does: string; hash: string; caption: string }> => [
   { id: 'officer', who: tr('Field officer', 'ಕ್ಷೇತ್ರ ಅಧಿಕಾರಿ'), does: tr('Walk Saroja’s plot and send in the walls photo', 'ಸರೋಜಾ ಅವರ ನಿವೇಶನಕ್ಕೆ ಹೋಗಿ, ಗೋಡೆಯ ಫೋಟೋ ಕಳುಹಿಸಿ'), hash: '#/construction?case=7',
     caption: tr('Every site photo is checked for where it was taken, when, and whether it was used before.', 'ಪ್ರತಿ ಸ್ಥಳದ ಫೋಟೋವನ್ನು ಎಲ್ಲಿ, ಯಾವಾಗ ತೆಗೆದದ್ದು, ಮತ್ತು ಹಿಂದೆ ಬಳಸಲಾಗಿತ್ತೇ ಎಂದು ಪರಿಶೀಲಿಸಲಾಗುತ್ತದೆ.') },
-  { id: 'reviewer', who: tr('Reviewer', 'ಪರಿಶೀಲಕರು'), does: tr('Check a land record against the case, in red pen', 'ಭೂ ದಾಖಲೆಯನ್ನು ಕಡತದೊಂದಿಗೆ ಕೆಂಪು ಶಾಯಿಯಲ್ಲಿ ಪರಿಶೀಲಿಸಿ'), hash: '#/verification?case=7',
+  { id: 'reviewer', who: tr('Reviewer', 'ಪರಿಶೀಲಕರು'), does: tr('Check a land record against the case, in red pen', 'ಭೂ ದಾಖಲೆಯನ್ನು ಕಡತದೊಂದಿಗೆ ಕೆಂಪು ಶಾಯಿಯಲ್ಲಿ ಪರಿಶೀಲಿಸಿ'), hash: '#/verification?case=2',
     caption: tr('The software reads the document and marks what differs. A person decides.', 'ತಂತ್ರಾಂಶ ದಾಖಲೆಯನ್ನು ಓದಿ ಭಿನ್ನವಾದದ್ದನ್ನು ಗುರುತಿಸುತ್ತದೆ. ತೀರ್ಮಾನ ವ್ಯಕ್ತಿಯದು.') },
-  { id: 'family', who: tr('Family', 'ಕುಟುಂಬ'), does: tr('Say yes to a loan on Lakshmamma’s phone', 'ಲಕ್ಷ್ಮಮ್ಮ ಅವರ ಫೋನ್‌ನಲ್ಲಿ ಸಾಲಕ್ಕೆ ಒಪ್ಪಿಗೆ ನೀಡಿ'), hash: '#/case/1',
+  { id: 'family', who: tr('Family', 'ಕುಟುಂಬ'), does: tr('Say yes to a loan on Lakshmamma’s phone', 'ಲಕ್ಷ್ಮಮ್ಮ ಅವರ ಫೋನ್‌ನಲ್ಲಿ ಸಾಲಕ್ಕೆ ಒಪ್ಪಿಗೆ ನೀಡಿ'), hash: '#/case/1?tab=consent',
     caption: tr('No money moves until the family agrees, with a one-time code on their own phone.', 'ಕುಟುಂಬ ತಮ್ಮ ಫೋನ್‌ನ ಒಂದು ಬಾರಿಯ ಸಂಕೇತದಿಂದ ಒಪ್ಪುವವರೆಗೆ ಯಾವ ಹಣವೂ ಚಲಿಸದು.') },
 ]
 

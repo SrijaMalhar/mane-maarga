@@ -2,6 +2,12 @@
 
 Dates are build days of the Mane Maarga Master Plan v2. Each line names what changed and how it was checked.
 
+## End-to-end tests · 16 Dec 2026
+- **Nine Playwright tests in CI**, driving the built demo through each role, both languages, phone widths, the public log and linked cases.
+- **Fixed, found by them:** the Reviewer entry opened a case with no documents to review; it now opens the land record whose village differs from the case. The Family entry opened the case summary; it now opens the approvals.
+- **Fixed:** the simulated approval SMS showed both languages; it now follows the chosen one.
+- **Security workflow:** CodeQL runs again. Code scanning is not available for this private repository, so the job reads its own results and fails on any security finding.
+
 ## Linked cases, from orbit, and tests for the frontend · 16 Dec 2026
 - **Linked cases** (`#/linked`, operators and admins). Cases joined into a graph by shared evidence: the same picture filed for two families, two plot pins within 15 m, a photo taken at another family's plot, one officer's photos too far apart for the time between them, and shared phone digits in a village (weak; never shows a group alone). Every link is a sentence with its photo IDs. [ADR 0009](docs/adr/0009-linked-cases.md). The demo plants two clearly sample patterns.
 - **From orbit.** Sentinel-2 green-cover (NDVI) and built-up (NDBI) means at the plot, clouds masked, before the case opened against the latest passes. Supporting evidence only, off without a Copernicus Data Space account, and not yet calibrated. [ADR 0010](docs/adr/0010-from-orbit.md).

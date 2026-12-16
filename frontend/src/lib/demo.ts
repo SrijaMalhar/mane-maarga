@@ -14,6 +14,7 @@ const KEY = 'mm_demo_store_v5'
 const now = () => new Date().toISOString()
 
 /* The same PMAY-G Karnataka rule pack the API reads, synced from backend/app/engine/rules_data (see scripts/sync-rules.mjs). */
+import { digits, tr } from './lang'
 import { formatINR } from './money'
 import KA_PMAYG from '../generated/rules/KA__pmayg__2024-25.json'
 import { evaluate, fingerprint, readExif, shadowCheck, type Pt, type Shadow } from './photo-check'
@@ -742,7 +743,7 @@ function approvalRoutes(s: Store): Array<[string, RegExp, (m: RegExpMatchArray, 
       const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1_000_000).padStart(6, '0')
       a.otp = { code, expires: Date.now() + 300_000, attempts: 0 }; a.otps_sent += 1
       const c = s.cases.find(x => x.id === a.case_id)!
-      send(s, 'sms', masked(c), 'Approval code', `ಮನೆ ಮಾರ್ಗ: ನಿಮ್ಮ ಒಪ್ಪಿಗೆ ಸಂಕೇತ ${code}. ಇದು 5 ನಿಮಿಷ ಮಾತ್ರ. ಯಾರಿಗೂ ಹೇಳಬೇಡಿ. Mane Maarga approval code ${code}. Valid 5 minutes. Do not share it.`, a.case_id, a.id)
+      send(s, 'sms', masked(c), 'Approval code', tr(`Mane Maarga approval code ${code}. Valid 5 minutes. Do not share it.`, `ಮನೆ ಮಾರ್ಗ: ನಿಮ್ಮ ಒಪ್ಪಿಗೆ ಸಂಕೇತ ${code}. ಇದು ${digits(5)} ನಿಮಿಷ ಮಾತ್ರ. ಯಾರಿಗೂ ಹೇಳಬೇಡಿ.`), a.case_id, a.id)
       return { sent_to: masked(c), expires_in_seconds: 300, channel: 'sms', simulated: true }
     }],
     ['POST', /^\/api\/public\/approvals\/([\w-]+)\/decision$/, (m, b) => {

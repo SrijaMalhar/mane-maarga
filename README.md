@@ -422,7 +422,7 @@ Most bilingual apps translate labels and stop. Mane Maarga treats Kannada as a f
 
 ### Tests
 
-**173 backend tests and 35 frontend tests** run on every push, alongside ruff, mypy, the rule-pack lint, the benchmark, ESLint, a style lint that fails on any user-facing text without Kannada, and the frontend build. The frontend tests cover the parts that decide money, language and trust: the money ladder (pinned to the same numbers as the backend), the sun, the shadow and light checks, the Merkle log against the RFC 6962 vectors, DIGIPIN, the visit order, linked cases and the approval gate. Each suite was checked to fail when the code it guards is broken.
+**173 backend tests and 35 frontend tests** run on every push, alongside ruff, mypy, the rule-pack lint, the benchmark, ESLint, a style lint that fails on any user-facing text without Kannada, and the frontend build. Nine Playwright tests then drive the built demo in Chromium: each role's journey to its end (the family's code approval reaching the public log, a wrong code refused), every staff page in English with no Kannada and in Kannada with Kannada numerals, no page wider than a phone, and a forged log entry rejected. The frontend tests cover the parts that decide money, language and trust: the money ladder (pinned to the same numbers as the backend), the sun, the shadow and light checks, the Merkle log against the RFC 6962 vectors, DIGIPIN, the visit order, linked cases and the approval gate. Each suite was checked to fail when the code it guards is broken.
 
 | Area | What the tests try |
 |---|---|
@@ -459,7 +459,7 @@ Hardware, method and how to reproduce every number: [docs/BENCHMARKS.md](docs/BE
 
 ### Continuous integration
 
-Every push runs two workflows. **CI:** ruff and mypy, the rule-pack lint, the backend tests and MaargaDocBench; ESLint, the style lint, the rule-pack sync, the frontend tests and the production build. **Security**, also every Monday: pip-audit, npm audit and CodeQL for Python and TypeScript.
+Every push runs two workflows. **CI:** ruff and mypy, the rule-pack lint, the backend tests and MaargaDocBench; ESLint, the style lint, the rule-pack sync, the frontend tests, the production build and the end-to-end tests. **Security**, also every Monday: pip-audit, npm audit and CodeQL for Python and TypeScript.
 
 ## 10 — Security and privacy
 
@@ -499,7 +499,6 @@ Mane Maarga works with vulnerable families and public money, so the line between
 | Spelling variants are always flagged | Reviewers see false alarms (precision 0.65) | A Kannada-aware name matcher, measured by MaargaDocBench |
 | Extraction is tested on generated, typed documents | Real Kannada scans will score lower | Kannada OCR, and scanned documents in MaargaDocBench v1 |
 | The live preview is a mock API in the browser | It can drift from the real API | A hosted API with invented families only |
-| No end-to-end browser tests in CI | Screen regressions are caught by hand | Playwright runs of each role in CI |
 | The satellite reading is uncalibrated | It is supporting evidence only, and off without a Copernicus account | Tune the thresholds on houses whose stages are known |
 | Sign-in throttling is per process | More than one API process needs shared state | Redis-backed throttling |
 

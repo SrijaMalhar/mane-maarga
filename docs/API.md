@@ -21,7 +21,7 @@ The API is FastAPI. When it runs, the full schema with request and response mode
 
 ## Routes
 
-83 routes, generated from the code. `backend/tests/fixtures/routes_v1.txt` holds the same list, and a test fails if a route is added or removed without updating it.
+84 routes, generated from the code. `backend/tests/fixtures/routes_v1.txt` holds the same list, and a test fails if a route is added or removed without updating it.
 
 ### Sign-in and people
 
@@ -114,6 +114,7 @@ The API is FastAPI. When it runs, the full schema with request and response mode
 | `POST` | `/api/public/approvals/{token}/otp` | anyone |
 | `GET` | `/api/public/progress/{token}` | anyone |
 | `GET` | `/api/public/progress/{token}/photos/{evidence_id}` | anyone |
+| `GET` | `/api/linked-cases` | operator or admin |
 | `GET` | `/api/public/log/checkpoint` | anyone |
 | `GET` | `/api/public/log/entries` | anyone |
 | `GET` | `/api/public/log/proof/{index}` | anyone |

@@ -28,6 +28,7 @@ GET /api/intelligence/intake/{session_token}
 GET /api/intelligence/overview
 GET /api/intelligence/schemes
 GET /api/intelligence/state-packs
+GET /api/linked-cases
 GET /api/outbox
 GET /api/public-data/pmayg/karnataka
 GET /api/public/approvals/{token}

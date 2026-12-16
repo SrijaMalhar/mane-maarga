@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { BookOpenCheck, LogOut, MoreHorizontal, RotateCcw, X } from 'lucide-react'
+import { BookOpenCheck, LogOut, MoreHorizontal, RotateCcw, Waypoints, X } from 'lucide-react'
 import Mascot from './Mascot'
 import { IconBuild, IconFinance, IconInsight, IconLedger, IconOverview, IconPeople, IconRecorder, IconTour, IconTeam, IconVerify } from './NavIcons'
 import { href, useApp, type Route } from '../lib/app-context'
@@ -7,13 +7,14 @@ import { LanguageSwitch, useI18n } from '../lib/i18n'
 import { tr } from '../lib/lang'
 import { human } from '../lib/format'
 
-type Item = { key: Route['name'] | 'log'; label: string; Icon: (p: { size?: number }) => JSX.Element; adminOnly?: boolean; to?: string }
+type Item = { key: Route['name'] | 'log'; label: string; Icon: (p: { size?: number }) => JSX.Element; adminOnly?: boolean; staffOnly?: boolean; to?: string }
 
+const LinkedIcon = () => <Waypoints size={20} aria-hidden />
 const PublicRecordIcon = () => <BookOpenCheck size={20} aria-hidden />
 
 export default function Shell({ route, onSignOut, children, demo = false, onResetDemo }: { route: Route; onSignOut: () => void; children: ReactNode; demo?: boolean; onResetDemo?: () => void }) {
   const { t, lang } = useI18n()
-  const { user, isAdmin } = useApp()
+  const { user, isAdmin, canEdit } = useApp()
   const [moreOpen, setMoreOpen] = useState(false)
   const items: Item[] = [
     ...(demo ? [{ key: 'tour', label: t('nav.tour'), Icon: IconTour }] : []),
@@ -24,10 +25,11 @@ export default function Shell({ route, onSignOut, children, demo = false, onRese
     { key: 'construction', label: t('nav.construction'), Icon: IconBuild },
     { key: 'intelligence', label: t('nav.intelligence'), Icon: IconInsight },
     { key: 'recorder', label: t('nav.recorder'), Icon: IconRecorder },
+    { key: 'linked', label: tr('Linked cases', 'ಸಂಪರ್ಕಿತ ಕಡತಗಳು'), Icon: LinkedIcon, staffOnly: true },
     { key: 'log', label: tr('Public record', 'ಸಾರ್ವಜನಿಕ ದಾಖಲೆ'), Icon: PublicRecordIcon, to: '#/log' },
     { key: 'audit', label: t('nav.audit'), Icon: IconLedger, adminOnly: true },
     { key: 'team', label: t('nav.team'), Icon: IconTeam, adminOnly: true },
-  ].filter(i => !i.adminOnly || isAdmin) as Item[]
+  ].filter(i => (!i.adminOnly || isAdmin) && (!i.staffOnly || canEdit)) as Item[]
   const active = route.name === 'case' ? 'beneficiaries' : route.name
   const mobilePrimary = items.slice(0, 4)
   const mobileMore = items.slice(4)

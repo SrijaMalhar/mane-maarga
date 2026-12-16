@@ -1739,3 +1739,26 @@ html[lang='kn'] .dd-seal code, html[lang='kn'] .sg-read dd { font-family: var(--
 .plog-how { margin-top: var(--s8, 64px); max-width: 70ch; color: var(--ink-2); display: grid; gap: var(--s3); font-size: 15px; }
 @media (max-width: 700px) { .plog-cp dl { grid-template-columns: repeat(2, minmax(0, 1fr)); } .plog-climb { padding-left: 4px; } .plog-path li { flex-direction: column; gap: 2px; } }
 .cf-two > .cf-consent, .cf-two > .cf-approvals { grid-column: auto; }
+
+/* ---------- Linked cases ---------- */
+.lc-group { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: var(--s6); align-items: start; margin-top: var(--s6); padding: var(--s5); background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r-data); }
+.lc-graph { width: 100%; height: auto; background: var(--paper); border-radius: var(--r-data); }
+.lc-edge { fill: none; stroke-width: 3; }
+.lc-edge.strong { stroke: var(--redpen); }
+.lc-edge.medium { stroke: var(--turmeric); }
+.lc-edge.weak { stroke: var(--ink-3); stroke-dasharray: 4 5; stroke-width: 2; }
+.lc-node { fill: var(--neem); stroke: var(--surface); stroke-width: 3; }
+.lc-label { font: 600 12.5px var(--font-ui); fill: var(--ink); }
+.lc-body header { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s4); flex-wrap: wrap; padding-bottom: var(--s3); border-bottom: 1px solid var(--rule); }
+.lc-body h2 { font-size: var(--t4); font-weight: 600; color: var(--ink); }
+.lc-strength { font: 500 13px var(--font-mono); color: var(--redpen); }
+.lc-links { list-style: none; margin: var(--s3) 0 0; padding: 0; display: grid; gap: var(--s3); }
+.lc-links li { padding-left: 14px; border-left: 3px solid var(--rule-strong); }
+.lc-links li.strong { border-color: var(--redpen); }
+.lc-links li.medium { border-color: var(--turmeric); }
+.lc-kind { font-size: 12.5px; font-weight: 600; color: var(--ink-3); }
+.lc-links p { margin: 2px 0 0; color: var(--ink); font-size: 15px; line-height: 1.45; }
+.lc-links small { color: var(--ink-3); font: 500 12px var(--font-mono); }
+.lc-open { display: flex; gap: 8px; flex-wrap: wrap; margin-top: var(--s4); }
+.linked .how { margin-top: var(--s7); }
+@media (max-width: 860px) { .lc-group { grid-template-columns: 1fr; } .lc-graph { max-width: 340px; } }

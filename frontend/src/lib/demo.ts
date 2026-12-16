@@ -18,6 +18,7 @@ import { formatINR } from './money'
 import KA_PMAYG from '../generated/rules/KA__pmayg__2024-25.json'
 import { evaluate, fingerprint, readExif, shadowCheck, type Pt, type Shadow } from './photo-check'
 import CREDITS from './photo-credits.json'
+import { findGroups } from './rings'
 import { canonical, consistencyProof, hex, inclusionPath, leafHash, root } from './merkle'
 const amount = (key: string) => KA_PMAYG.amounts.find(a => a.key === key)!
 const PACK = {
@@ -58,6 +59,14 @@ async function logSeal(s: Store) {
     s.logKey = { priv: await crypto.subtle.exportKey('jwk', k.privateKey), spki: btoa(String.fromCharCode(...spki)) }
   }
   return Promise.all(s.log.map(b => leafHash(b)))
+}
+function ringRoutes(s: Store): Array<[string, RegExp, (m: RegExpMatchArray, b: Row) => unknown]> {
+  return [['GET', /^\/api\/linked-cases$/, async () => {
+    await Promise.all(s.evidence.map(ensureMeta))
+    const groups = findGroups(s.cases.map(c => ({ id: c.id, plot_lat: c.plot_lat, plot_lon: c.plot_lon, village: c.village, phone_last4: c.phone_last4 })),
+      s.evidence.map(e => ({ id: e.id, case_id: e.case_id, fingerprint: e.fingerprint, gps: e.gps, taken_at: e.taken_at, uploaded_by: e.uploaded_by })))
+    return groups.map(g => ({ ...g, names: Object.fromEntries(g.cases.map(i => [String(i), s.cases.find(c => c.id === i)?.beneficiary_name ?? ''])) }))
+  }]]
 }
 function logRoutes(s: Store): Array<[string, RegExp, (m: RegExpMatchArray, b: Row, q: URLSearchParams) => unknown]> {
   return [
@@ -104,8 +113,9 @@ function seed(): Store {
     const id = i + 1
     // Sample plot pins: the three families with site photos sit on the pins the photos were drawn for; neighbours a little apart.
     const pin = PLOT_PIN[String(v).toLowerCase()]
-    const own = [1, 5, 7].includes(id) ? 0 : (id % 5 + 1) * 0.0011
-    s.cases.push({ id, site_photo_url: st === 'construction' || st === 'completed' ? null : homePhoto(id), beneficiary_name: n, village: v, taluk: t, phone_last4: id === 1 ? '7310' : '', status: st, estimated_cost: est, sanctioned_amount: sanc, existing_loan: loan, gap_amount: Math.max(0, est - sanc), consent_status: n.startsWith('Thimmaiah') ? 'pending' : 'given', notes, plot_lat: pin ? +(pin[0] + own).toFixed(6) : null, plot_lon: pin ? +(pin[1] - own).toFixed(6) : null, created_at: now() })
+    // Sample pattern for the linked-cases page: Kamala's plot is pinned 5 m from Lakshmamma's, with the same phone digits.
+    const own = [1, 5, 7].includes(id) ? 0 : id === 9 ? 0.00005 : (id % 5 + 1) * 0.0011
+    s.cases.push({ id, site_photo_url: st === 'construction' || st === 'completed' ? null : homePhoto(id), beneficiary_name: n, village: v, taluk: t, phone_last4: id === 1 || id === 9 ? '7310' : '', status: st, estimated_cost: est, sanctioned_amount: sanc, existing_loan: loan, gap_amount: Math.max(0, est - sanc), consent_status: n.startsWith('Thimmaiah') ? 'pending' : 'given', notes, plot_lat: pin ? +(pin[0] + own).toFixed(6) : null, plot_lon: pin ? +(pin[1] - own).toFixed(6) : null, created_at: now() })
     if (!n.startsWith('Thimmaiah')) s.consent.push({ id: s.seq++, case_id: id, consent_given: true, consent_scope: 'case_processing', consent_text_version: 'v1', recorded_by: 'demo_visitor', notes: '', recorded_at: now() })
   })
   const doc = (case_id: number, name: string, lines: string[], status = 'pending') => { const id = s.seq++; s.docs.push({ id, case_id, original_name: name, content_type: 'application/pdf', size_bytes: 700 + lines.join('').length, verification_status: status, uploaded_by: 'demo_visitor', uploaded_at: now() }); s.docText[id] = lines; return id }
@@ -130,10 +140,15 @@ function seed(): Store {
         s.evidence.push({ id: s.seq++, case_id: cid, stage_id: st.id, original_name: `${code}-site.jpg`, caption: '', sample_url: familyPhoto(cid, code as string), verification_status: 'accepted', uploaded_by: 'field_officer_magadi', uploaded_at: day, reviewed_by: 'field_supervisor', review_note: '', reviewed_at: day })
       } else if (i === done) {
         // The stage being built now: the field officer's latest photo, waiting for a reviewer.
-        s.evidence.push({ id: s.seq++, case_id: cid, stage_id: st.id, original_name: `${code}-site.jpg`, caption: '', sample_url: familyPhoto(cid, code as string), taken_override: istAt(1, 8, 12), verification_status: 'pending_review', uploaded_by: 'field_officer_magadi', uploaded_at: now(), reviewed_by: null, review_note: '', reviewed_at: null })
+        s.evidence.push({ id: s.seq++, case_id: cid, stage_id: st.id, original_name: `${code}-site.jpg`, caption: '', sample_url: familyPhoto(cid, code as string), taken_override: cid === 1 ? istAt(1, 7, 40) : istAt(1, 8, 12), verification_status: 'pending_review', uploaded_by: 'field_officer_magadi', uploaded_at: now(), reviewed_by: null, review_note: '', reviewed_at: null })
       }
     })
   })
+  // Sample pattern for the linked-cases page: Nagaraju's plinth photo is Gowramma's plinth photo, filed 12 minutes
+  // after the same officer's photo in Bidadi, 38 km away.
+  const ng = { id: s.seq++, case_id: 2, stage_code: 'plinth', stage_name: 'Plinth', planned_cost: Math.round(s.cases[1].estimated_cost * 0.25), planned_start: null, planned_end: null, notes: '', status: 'in_progress' }
+  s.stages.push(ng)
+  s.evidence.push({ id: s.seq++, case_id: 2, stage_id: ng.id, original_name: 'plinth-site.jpg', caption: '', sample_url: familyPhoto(5, 'plinth'), taken_override: istAt(1, 8, 24), verification_status: 'pending_review', uploaded_by: 'field_officer_magadi', uploaded_at: now(), reviewed_by: null, review_note: '', reviewed_at: null })
   s.tasks.push({ id: s.seq++, case_id: 1, title: 'Confirm roof material quote with mason', description: '', category: 'construction', status: 'open', owner: '', due_date: null, created_at: now() })
   s.cases.forEach(c => audit(s, 'case_created', c.id, 'Beneficiary case created'))
   const loan = s.funding.find(f => f.case_id === 1 && f.source_type === 'loan')!
@@ -748,7 +763,7 @@ export function makeDemoClient(): Client {
   async function dispatch(method: string, path: string, body: unknown): Promise<unknown> {
     const s = db()
     const [p, query = ''] = path.split('?')
-    for (const [m, re, h] of [...logRoutes(s), ...approvalRoutes(s), ...progressRoutes(s), ...routes(s)] as Array<[string, RegExp, (m: RegExpMatchArray, b: Row, q: URLSearchParams) => unknown]>) {
+    for (const [m, re, h] of [...ringRoutes(s), ...logRoutes(s), ...approvalRoutes(s), ...progressRoutes(s), ...routes(s)] as Array<[string, RegExp, (m: RegExpMatchArray, b: Row, q: URLSearchParams) => unknown]>) {
       if (m !== method) continue
       const match = p.match(re)
       if (match) { const out = await h(match, (body ?? {}) as Row, new URLSearchParams(query)); save(); return structuredClone(out) }

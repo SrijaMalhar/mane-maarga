@@ -12,6 +12,7 @@ import Landing from './pages/Landing'
 import FamilyApproval from './pages/FamilyApproval'
 import FamilyProgress from './pages/FamilyProgress'
 import PublicLog from './pages/PublicLog'
+import LinkedCases from './pages/LinkedCases'
 import AuthScreen from './pages/AuthScreen'
 import Overview from './pages/Overview'
 import Beneficiaries from './pages/Beneficiaries'
@@ -118,6 +119,7 @@ function Workspace() {
     case 'construction': page = <Construction initialCase={route.caseId} />; break
     case 'intelligence': page = <Intelligence initialCase={route.caseId} />; break
     case 'tour': page = <Tour />; break
+    case 'linked': page = ctx.canEdit ? <LinkedCases /> : <Overview />; break
     case 'recorder': page = <FlightRecorder runId={route.runId} initialCase={route.caseId} />; break
     case 'audit': page = <Audit />; break
     case 'team': page = <Team />; break

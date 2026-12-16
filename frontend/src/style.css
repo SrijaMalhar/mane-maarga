@@ -1738,3 +1738,4 @@ html[lang='kn'] .dd-seal code, html[lang='kn'] .sg-read dd { font-family: var(--
 .plog-path li.bad code { color: var(--redpen); font-weight: 600; text-decoration: line-through; }
 .plog-how { margin-top: var(--s8, 64px); max-width: 70ch; color: var(--ink-2); display: grid; gap: var(--s3); font-size: 15px; }
 @media (max-width: 700px) { .plog-cp dl { grid-template-columns: repeat(2, minmax(0, 1fr)); } .plog-climb { padding-left: 4px; } .plog-path li { flex-direction: column; gap: 2px; } }
+.cf-two > .cf-consent, .cf-two > .cf-approvals { grid-column: auto; }

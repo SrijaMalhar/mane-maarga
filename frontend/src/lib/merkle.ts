@@ -6,7 +6,8 @@ const enc = new TextEncoder()
 export const hex = (b: Uint8Array) => [...b].map(x => x.toString(16).padStart(2, '0')).join('')
 export const unhex = (h: string) => new Uint8Array(h.match(/../g)!.map(x => parseInt(x, 16)))
 const cat = (...parts: Uint8Array[]) => { const o = new Uint8Array(parts.reduce((n, p) => n + p.length, 0)); let i = 0; for (const p of parts) { o.set(p, i); i += p.length } return o }
-async function sha(b: Uint8Array) { return new Uint8Array(await crypto.subtle.digest('SHA-256', b)) }
+// WebCrypto takes bytes backed by a plain ArrayBuffer; newer DOM typings say so explicitly.
+async function sha(b: Uint8Array) { return new Uint8Array(await crypto.subtle.digest('SHA-256', b as Uint8Array<ArrayBuffer>)) }
 
 export const leafHash = (data: string | Uint8Array) => sha(cat(new Uint8Array([0]), typeof data === 'string' ? enc.encode(data) : data))
 export const nodeHash = (l: Uint8Array, r: Uint8Array) => sha(cat(new Uint8Array([1]), l, r))
@@ -85,9 +86,9 @@ const b64 = (s: string) => Uint8Array.from(atob(s), c => c.charCodeAt(0))
 /** Checks the checkpoint's ECDSA P-256 signature against the public key it names. */
 export async function verifyCheckpoint(cp: Checkpoint) {
   try {
-    const key = await crypto.subtle.importKey('spki', b64(cp.public_key), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify'])
+    const key = await crypto.subtle.importKey('spki', b64(cp.public_key) as Uint8Array<ArrayBuffer>, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify'])
     const body = canonical({ origin: cp.origin, root: cp.root, size: cp.size, timestamp: cp.timestamp })
-    return await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, b64(cp.signature), enc.encode(body))
+    return await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, b64(cp.signature) as Uint8Array<ArrayBuffer>, enc.encode(body) as Uint8Array<ArrayBuffer>)
   } catch { return false }
 }
 

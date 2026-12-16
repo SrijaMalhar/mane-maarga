@@ -13,7 +13,8 @@ authors:
 repository-code: "https://github.com/SrijaMalhar/mane-maarga"
 url: "https://mane-maarga.vercel.app"
 license: MIT
-date-released: "2026-11-30"
+version: "1.0.0"
+date-released: "2026-12-16"
 keywords:
   - PMAY-G
   - rural housing

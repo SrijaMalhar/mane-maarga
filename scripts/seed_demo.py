@@ -81,6 +81,8 @@ class Api:
 # Sample site photos shipped with the demo (frontend/public/demo/families, credits in CREDITS.md).
 PHOTOS = Path(__file__).resolve().parent.parent / "frontend" / "public" / "demo" / "families"
 PHOTO_STAGE = {"plinth": "plinth", "lintel": "walls", "roof": "roof", "finish": "finishing"}
+# Sample plot pins by village, the same as the in-browser demo (frontend/src/lib/demo.ts).
+PLOT_PIN = {"hosahalli": (12.942, 77.215), "bidadi": (12.796, 77.3905), "kudur": (13.049, 77.147), "harohalli": (12.683, 77.474)}
 
 
 def main():
@@ -104,8 +106,13 @@ def main():
 
     ids = {}
     for name, village, taluk, st, est, sanc, loan, notes in CASES:
+        n = len(ids) + 1
+        lat, lon = PLOT_PIN[village.lower()]
+        own = 0 if n in (1, 5, 7) else 0.00005 if n == 9 else (n % 5 + 1) * 0.0011
         c = api.call("POST", "/api/cases", {"beneficiary_name": name, "village": village, "taluk": taluk, "status": st,
-                                            "estimated_cost": est, "sanctioned_amount": sanc, "existing_loan": loan, "notes": notes})
+                                            "estimated_cost": est, "sanctioned_amount": sanc, "existing_loan": loan, "notes": notes,
+                                            "phone_last4": "7310" if n in (1, 9) else "",
+                                            "plot_lat": round(lat + own, 6), "plot_lon": round(lon - own, 6)})
         ids[name] = c["id"]
         if "Thimmaiah" not in name:  # leave one case without consent so the attention list has something real
             api.call("POST", f"/api/cases/{c['id']}/consent", {"consent_given": True, "consent_scope": "case_processing"})
@@ -152,6 +159,13 @@ def main():
                     api.call("PATCH", f"/api/stages/{s['id']}/status", {"status": "in_progress"})
             elif i == done and done < 4:
                 api.call("PATCH", f"/api/stages/{s['id']}/status", {"status": "in_progress"})
+
+    # Sample patterns for Linked cases, the same as the demo: Kamala's plot is pinned 5 m from Lakshmamma's with the
+    # same phone digits, and Nagaraju's plinth photo is the picture already filed for Gowramma's plinth.
+    plinth = api.call("POST", f"/api/cases/{nag}/stages", {"stage_code": "plinth", "stage_name": "Plinth", "planned_cost": 87500})
+    reused = PHOTOS / "gowramma-plinth.jpg"
+    if reused.exists():
+        api.upload(f"/api/cases/{nag}/stages/{plinth['id']}/evidence", "plinth-site.jpg", reused.read_bytes(), "image/jpeg")
 
     api.call("POST", f"/api/cases/{lak}/recovery-tasks", {"title": "Confirm roof material quote with mason", "category": "construction"})
     print(f"Seeded {len(CASES)} synthetic cases. Sign in as {a.username}.")
